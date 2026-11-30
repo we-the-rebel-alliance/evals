@@ -18,9 +18,9 @@ verdicts, and a ledger that refuses to compare two runs that are not comparable.
 
 - **For:** the people who measure OpenCode skills, tools and plugins, and the release operator who reads the result: one case format, one trace schema, code-decided verdicts and a ledger that refuses incomparable runs.
 - **Not for:** the plugins themselves, their skills, tools or sign-in; each plugin's own repository (`<name>-plugin`) holds those, and OpenCode holds its host and SDK. It is not a hosted service and it publishes no results: the store stays outside the repository.
-- **Publishes:** the `v0.1.0` tag and its GitHub Release, whose notes are the `CHANGELOG.md` section. No assets are uploaded and nothing is published to npm; the tag installs as the package `@joe-broadhead/opencode-evals` at `0.1.0`. The formats it writes are `oc-case/1`, `oc-trace/1` and `oc-pack/1`; the pack sidecars carry `oc-inputs/2`, `oc-live/1`, `oc-registered/1`, `oc-plugin-rules/1`, `oc-reach/1` and `oc-mcp-catalog/1`.
+- **Publishes:** no release yet. Its `release` workflow cuts a `v<version>` tag and a GitHub Release from a green `master`, with the `CHANGELOG.md` section as the notes; the first will be `v0.1.0`. The package `@joe-broadhead/opencode-evals` at `0.1.0` is not on npm and is installed from a checkout until then. The formats it writes are `oc-case/1`, `oc-trace/1` and `oc-pack/1`; the pack sidecars carry `oc-inputs/2`, `oc-live/1`, `oc-registered/1`, `oc-plugin-rules/1`, `oc-reach/1` and `oc-mcp-catalog/1`.
 - **Consumes:** the plugin releases it derives packs from, each pinned in `packs/<id>/pack.json` by `release.version`, `release.tag` and `release.commit`, with the pack's own SHA-256 `digest`; and, by version through configuration, the OpenCode SDK (`@opencode/sdk` and `@opencode/plugin`) and the stock hosts 2.2.3 to 2.2.6. A plugin checkout named by `EVALS_REPO_<ID>` or `EVALS_PLUGIN_ROOT` is read for its declaration, and its built code is loaded by T1.
-- **Run by:** its own workflows: `ci` runs the tests, the selftest, the compile check and the pack check, and `release` cuts the tag and Release. The eval lanes run it from a checkout or the package installed from a Release tag. No deployment pins it.
+- **Run by:** its own workflows: `ci` runs the tests, the selftest, the compile check and the pack check, and `release` is the workflow that cuts the tag and Release. The eval lanes run it from a checkout until the first Release tag exists. No deployment pins it.
 
 The full page is [docs/reference/contract.md](docs/reference/contract.md).
 
@@ -36,13 +36,18 @@ The full page is [docs/reference/contract.md](docs/reference/contract.md).
 
 ## Install
 
-evals is not on npm. Install it from a GitHub Release tag (the [Releases](https://github.com/joe-broadhead/opencode-evals/releases) page lists them):
+No tag and no Release has been cut yet. Run it from a checkout:
 
 ```sh
-npm install --save-dev github:joe-broadhead/opencode-evals#v0.1.0
+git clone https://github.com/we-the-rebel-alliance/evals
+node evals/bin/evals <command>
 ```
 
-Use the latest Release's tag in place of `v0.1.0`. Or run it from a checkout: `node bin/evals <command>`.
+`release.yml` cuts the first `v0.1.0` tag and GitHub Release from a green `master`. After that, install the tag:
+
+```sh
+npm install --save-dev github:we-the-rebel-alliance/evals#v0.1.0
+```
 
 The installed package carries the harness, the packs, the cost map and the sandbox's Dockerfile. It does not carry
 the repository's case corpora (`cases/`, `live/`), its worlds, or its tests. To compile, run or grade those corpora, use a
