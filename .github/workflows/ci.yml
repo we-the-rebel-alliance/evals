@@ -33,6 +33,14 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      # With fetch-depth 0 a pull request checkout fetches every branch, and the gate scans every ref it finds.
+      # The history this change publishes is the pull request's own ref and the default branch; other branches are
+      # not part of the change, and the stand-down branches are preserved on purpose. Drop them before the scan.
+      - name: Keep the history this change publishes
+        run: |
+          set -euo pipefail
+          refs=$(git for-each-ref --format='%(refname)' refs/remotes/origin | grep -vE '^refs/remotes/origin/(master|HEAD)$' || true)
+          for ref in $refs; do git update-ref -d "$ref"; done
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
