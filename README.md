@@ -5,6 +5,25 @@ verdicts, and a ledger that refuses to compare two runs that are not comparable.
 
 **Unofficial; not affiliated with OpenCode or Anomaly.**
 
+## What it does
+
+- Compiles a one-screen markdown case into strict `oc-case/1` JSON, and refuses a clause it cannot settle.
+- Runs each case in its own Docker sandbox against a real model, and keeps every recording.
+- Normalises a recording into `oc-trace/1`, reducing text, handles and ids to structure.
+- Grades each item in code, with a judge only where code cannot decide, and never turns an unsettled item into a pass.
+- Compares two batches only when every axis but the one under test is equal, and says ship, hold or ask with the reasons.
+- Reports strict pass, `pass^k`, cost per passing case and latency from the stored runs.
+
+## Contract
+
+- **For:** the people who measure OpenCode skills, tools and plugins, and the release operator who reads the result: one case format, one trace schema, code-decided verdicts and a ledger that refuses incomparable runs.
+- **Not for:** the plugins themselves, their skills, tools or sign-in; each plugin's own repository (`<name>-plugin`) holds those, and OpenCode holds its host and SDK. It is not a hosted service and it publishes no results: the store stays outside the repository.
+- **Publishes:** the `v0.1.0` tag and its GitHub Release, whose notes are the `CHANGELOG.md` section. No assets are uploaded and nothing is published to npm; the tag installs as the package `@joe-broadhead/opencode-evals` at `0.1.0`. The formats it writes are `oc-case/1`, `oc-trace/1` and `oc-pack/1`; the pack sidecars carry `oc-inputs/2`, `oc-live/1`, `oc-registered/1`, `oc-plugin-rules/1`, `oc-reach/1` and `oc-mcp-catalog/1`.
+- **Consumes:** the plugin releases it derives packs from, each pinned in `packs/<id>/pack.json` by `release.version`, `release.tag` and `release.commit`, with the pack's own SHA-256 `digest`; and, by version through configuration, the OpenCode SDK (`@opencode/sdk` and `@opencode/plugin`) and the stock hosts 2.2.3 to 2.2.6. A plugin checkout named by `EVALS_REPO_<ID>` or `EVALS_PLUGIN_ROOT` is read for its declaration, and its built code is loaded by T1.
+- **Run by:** its own workflows: `ci` runs the tests, the selftest, the compile check and the pack check, and `release` cuts the tag and Release. The eval lanes run it from a checkout or the package installed from a Release tag. No deployment pins it.
+
+The full page is [docs/reference/contract.md](docs/reference/contract.md).
+
 ## Requirements
 
 - Node 22.
