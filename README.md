@@ -1,4 +1,4 @@
-# opencode-evals
+# evals
 
 Deterministic evals for OpenCode skills, tools and plugins: one case format, one trace schema, code-decided
 verdicts, and a ledger that refuses to compare two runs that are not comparable.
@@ -17,13 +17,13 @@ verdicts, and a ledger that refuses to compare two runs that are not comparable.
 
 ## Install
 
-evals is not on npm. Install it from a GitHub Release tag (the [Releases](https://github.com/joe-broadhead/opencode-evals/releases) page lists them):
+evals is not on npm. Install it from a GitHub Release tag (the [Releases](https://github.com/we-the-rebel-alliance/evals/releases) page lists them):
 
 ```sh
-npm install --save-dev github:joe-broadhead/opencode-evals#v0.1.0
+npm install --save-dev github:we-the-rebel-alliance/evals#v0.0.0
 ```
 
-Use the latest Release's tag in place of `v0.1.0`. Or run it from a checkout: `node bin/evals <command>`.
+Use the latest Release's tag in place of `v0.0.0`. Or run it from a checkout: `node bin/evals <command>`.
 
 The installed package carries the harness, the packs, the cost map and the sandbox's Dockerfile. It does not carry
 the repository's case corpora (`cases/`, `live/`), its worlds, or its tests. To compile, run or grade those corpora, use a
@@ -104,7 +104,7 @@ CI, the gate and how a plugin's own `npm run check` calls it: [docs/ci.md](docs/
 | `not comparable` | the case set, the rules, the model or the grader differ: the tool names the fields |
 | `cost.source: missing` | no price entry; add one with a source and a date rather than a guess |
 | `refusing a run with --isolation none` | every run is confined in a container; `--isolation none` needs `--unsafe-no-isolation` as well: see [docs/running.md](docs/running.md#isolation) |
-| `no image opencode-evals-sandbox:…` | build the sandbox image once: `evals isolation build` |
+| `no image evals-sandbox:…` | build the sandbox image once: `evals isolation build` |
 | `Docker is not usable by this user` | start Docker, and add your user to the `docker` group (root-equivalent: see [docs/running.md](docs/running.md#running-live-evals-safely)) |
 | `cannot make /var/tmp/evals` | `sudo install -d -m 700 -o "$USER" -g "$USER" /var/tmp/evals`, or set `EVALS_TMP` to a directory on disk |
 | `run cap: … would reach …` | the batch does not fit this month's run caps; nothing ran. `evals budget` shows what is reserved |
@@ -114,7 +114,7 @@ CI, the gate and how a plugin's own `npm run check` calls it: [docs/ci.md](docs/
 ## Uninstall
 
 ```sh
-npm uninstall @joe-broadhead/opencode-evals
+npm uninstall @we-the-rebel-alliance/evals
 ```
 
 This removes the GitHub install by its package name. Nothing is fetched from npm.

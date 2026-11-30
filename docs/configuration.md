@@ -55,7 +55,7 @@ committed, and nothing in the repository may reference a machine path: `evals pr
 | `EVALS_DISK_FLOOR_MB`, `EVALS_INODE_FLOOR` | 2048, 100000 | a trial is stopped when the filesystem under the sandboxes has less free space, or fewer free inodes |
 | `EVALS_EGRESS_TUNNELS_PER_TRIAL`, `EVALS_EGRESS_TUNNELS_TOTAL` | 16, 64 | the egress proxy's caps on open tunnels |
 | `EVALS_PROXY_NODE` | the Node running the harness | the Node binary the egress proxy runs on, mounted read-only |
-| `EVALS_CONTAINER_IMAGE` | `opencode-evals-sandbox:<digest of docker/>` | the sandbox image, when not the one `evals isolation build` makes |
+| `EVALS_CONTAINER_IMAGE` | `evals-sandbox:<digest of docker/>` | the sandbox image, when not the one `evals isolation build` makes |
 | `EVALS_DOCKER` | `docker` on `PATH` | the docker client |
 | `EVALS_CLAUDE_BIN` | `claude` on `PATH` | the `claude` mounted into a trial for the Claude Agent provider |
 | `EVALS_NODE_BIN` | `node` on `PATH` | the Node mounted at `/opt/evals/bin/node` in a trial that uses browse (its MCP server, `bin/mcp.mjs`, runs on Node; the image has none) |
@@ -77,7 +77,7 @@ committed, and nothing in the repository may reference a machine path: `evals pr
     "memory_mb": 4096, "cpus": 2, "pids": 512, "tmpfs_mb": 256,
     "disk_mb": 2048, "disk_floor_mb": 2048, "inodes": 200000, "inode_floor": 100000, "measure_s": 10,
     "max_parallel": 8, "tunnels_per_trial": 16, "tunnels_total": 64,
-    "image": "opencode-evals-sandbox:<tag>",
+    "image": "evals-sandbox:<tag>",
     "assets": [
       { "name": "browse-bin", "host": "/abs/path/browse-bin" },
       { "name": "native-cache", "host": "/abs/path/native-cache", "copyTo": ".cache" }

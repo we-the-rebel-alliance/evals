@@ -646,7 +646,7 @@ test("offline: a trial that fails to start leaves no network; old Docker, no ima
   await assert.rejects(old.backend.prepare({ batchRoot: old.batchRoot, caller: old.caller }), /Docker 27\.5\.1 is too old/)
   old.cleanup()
   const bare = offlineFixture({ image: false })
-  await assert.rejects(bare.backend.prepare({ batchRoot: bare.batchRoot, caller: bare.caller }), /no image opencode-evals-sandbox:[0-9a-f]{16}; build it with `evals isolation build`/)
+  await assert.rejects(bare.backend.prepare({ batchRoot: bare.batchRoot, caller: bare.caller }), /no image evals-sandbox:[0-9a-f]{16}; build it with `evals isolation build`/)
   bare.cleanup()
   const comma = offlineFixture()
   await assert.rejects(comma.backend.prepare({ batchRoot: "/tmp/a,b", caller: comma.caller }), /comma, quote or newline/)

@@ -1,137 +1,83 @@
 name: release
 
-# Releases v<package.json version> as a git tag and a GitHub Release on a master commit CI passed. Started by hand:
-#   gh workflow run release.yml --ref master -f sha=<master head CI passed>
-# Nothing is built and nothing touches npm: evals has no dependencies and no build, so the tag is the release and
-# `npm install --save-dev github:joe-broadhead/opencode-evals#v<version>` installs it.
+# A tag `v<package.json version>` on a master commit builds the release from this repository: the `npm pack`
+# tarball and its `SHA256SUMS`, in a draft GitHub Release. A test tag `v<version>-test.<n>` builds the same draft
+# and is never published. Nothing is published to npm: a consumer pins the tag,
+# `github:we-the-rebel-alliance/evals#v<version>`.
 #
-# It runs only when dispatched on master: on any other ref, `wrong-ref` fails with the reason and nothing else runs.
-# `plan` refuses before anything is written. The sha must be master's head, and CI must have passed on it. The version
-# must be x.y.z and equal src/version.mjs. CHANGELOG.md needs a dated `## [x.y.z] - YYYY-MM-DD` heading. The tag must
-# not exist yet, and the `release` environment must require a reviewer. One exception makes a re-run resumable: when the
-# tag v<version> already points at this sha and no Release exists for it, the run creates only the Release. Every other
-# case with an existing tag is refused. `publish` waits for the owner's approval of that environment. It then creates
-# the tag on the sha (unless it is already there) and the Release with that CHANGELOG section. It runs no repository
-# code.
+# Every job runs on the organisation's `boxd` runner (decision 0025). The tag must name the version in
+# `package.json`, and its commit must be on `master`, whose ruleset requires the pull request and the `ci` check; a
+# tag on another commit is refused before anything is built. The owner publishes the draft after checking
+# `SHA256SUMS`. A published release's assets are never rewritten: a rerun replaces a draft with exactly its own
+# files, and refuses a published release. Only the owner decides a release; an agent never pushes a tag on its own.
 
 on:
-  workflow_dispatch:
-    inputs:
-      sha:
-        description: The full sha of the master head whose CI passed
-        required: true
-        type: string
+  push:
+    tags:
+      - "v*"
 
 permissions: {}
 
 concurrency:
-  group: release
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  wrong-ref:
-    name: refuse a run off master
-    if: github.ref != 'refs/heads/master'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions: {}
-    steps:
-      - name: Refuse
-        env:
-          REF: ${{ github.ref }}
-        run: |
-          echo "::error::release.yml runs only on master: it was dispatched on $REF. Run: gh workflow run release.yml --ref master -f sha=<master head>"
-          exit 1
-
-  plan:
-    name: plan the release
-    if: github.ref == 'refs/heads/master'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      actions: read
-    outputs:
-      version: ${{ steps.plan.outputs.version }}
-      mode: ${{ steps.plan.outputs.mode }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.sha }}
-          persist-credentials: false
-      - id: plan
-        name: Plan, or refuse
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SHA: ${{ inputs.sha }}
-          REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          fail() { echo "::error::$1"; exit 1; }
-          [ "$GITHUB_REF" = "refs/heads/master" ] || fail "release.yml runs only on master, not $GITHUB_REF"
-          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || fail "sha is not a full commit sha"
-          [ "$(git rev-parse HEAD)" = "$SHA" ] || fail "checked out $(git rev-parse HEAD), not $SHA"
-          head=$(gh api "repos/$REPO/commits/master" --jq .sha)
-          [ "$head" = "$SHA" ] || fail "master's head is $head, not $SHA"
-          ci=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&event=push&status=success" --jq .total_count)
-          [ "$ci" -ge 1 ] || fail "no successful ci push run on $SHA"
-          version=$(node -p 'require("./package.json").version')
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "package.json version $version is not x.y.z"
-          grep -qxF "export const VERSION = \"$version\"" src/version.mjs || fail "src/version.mjs does not say $version"
-          grep -qE "^## \[${version//./\\.}\] - [0-9]{4}-[0-9]{2}-[0-9]{2}$" CHANGELOG.md || fail "CHANGELOG.md has no dated ## [$version] heading"
-          # The tag: absent (a new release), or on this sha with no Release (a resumed run). Anything else is refused.
-          # A lookup that fails for any reason other than 404 is refused too, never read as "absent".
-          if ref=$(gh api "repos/$REPO/git/ref/tags/v$version" 2>"$RUNNER_TEMP/err"); then
-            type=$(jq -r .object.type <<<"$ref"); target=$(jq -r .object.sha <<<"$ref")
-            if [ "$type" = "tag" ]; then target=$(gh api "repos/$REPO/git/tags/$target" --jq .object.sha); fi
-            [ "$target" = "$SHA" ] || fail "tag v$version exists on $target, not $SHA"
-            if gh api "repos/$REPO/releases/tags/v$version" >/dev/null 2>"$RUNNER_TEMP/err"; then fail "tag v$version and its Release exist: nothing to do"; fi
-            grep -q "HTTP 404" "$RUNNER_TEMP/err" || fail "could not look up the Release for v$version: $(cat "$RUNNER_TEMP/err")"
-            mode=resume
-          else
-            grep -q "HTTP 404" "$RUNNER_TEMP/err" || fail "could not look up tag v$version: $(cat "$RUNNER_TEMP/err")"
-            mode=new
-          fi
-          reviewers=$(gh api "repos/$REPO/environments/release" --jq '[.protection_rules[]? | select(.type == "required_reviewers")] | length' 2>/dev/null || echo 0)
-          [ "$reviewers" -ge 1 ] || fail "the release environment requires no reviewer: add the owner as a required reviewer first"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "mode=$mode" >> "$GITHUB_OUTPUT"
-          echo "Releasing v$version on $SHA ($mode)"
-
-  publish:
-    name: tag and release
-    needs: plan
-    if: github.ref == 'refs/heads/master'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    environment: release
+  release:
+    name: release
+    runs-on: boxd
+    timeout-minutes: 30
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.sha }}
+          fetch-depth: 0 # the default branch, for the tag's ancestry
           persist-credentials: false
-      - name: Create the tag and the Release
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          package-manager-cache: false # no caches in release builds
+      - name: Check the tag names the version and a commit on master
         env:
-          GH_TOKEN: ${{ github.token }}
-          SHA: ${{ inputs.sha }}
-          REPO: ${{ github.repository }}
-          VERSION: ${{ needs.plan.outputs.version }}
-          MODE: ${{ needs.plan.outputs.mode }}
+          TAG: ${{ github.ref_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
-          notes="$RUNNER_TEMP/notes.md"
-          awk -v h="## [$VERSION] - " 'index($0, h) == 1 { on = 1; next } on && /^## \[/ { exit } on { print }' CHANGELOG.md > "$notes"
-          [ -s "$notes" ] || { echo "::error::the CHANGELOG section for $VERSION is empty"; exit 1; }
-          # Checked again after the approval: the tag must still be absent, or (resuming) still on this sha.
-          if ref=$(gh api "repos/$REPO/git/ref/tags/v$VERSION" 2>"$RUNNER_TEMP/err"); then
-            type=$(jq -r .object.type <<<"$ref"); target=$(jq -r .object.sha <<<"$ref")
-            if [ "$type" = "tag" ]; then target=$(gh api "repos/$REPO/git/tags/$target" --jq .object.sha); fi
-            [ "$MODE" = "resume" ] && [ "$target" = "$SHA" ] || { echo "::error::tag v$VERSION is on $target (planned: $MODE on $SHA)"; exit 1; }
-            echo "tag v$VERSION is already on $SHA: creating only the Release"
-          else
-            grep -q "HTTP 404" "$RUNNER_TEMP/err" || { echo "::error::could not look up tag v$VERSION: $(cat "$RUNNER_TEMP/err")"; exit 1; }
-            gh api "repos/$REPO/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$SHA" >/dev/null
+          node scripts/release-tag.mjs --tag "$TAG" --branch "origin/$DEFAULT_BRANCH"
+      - run: npm test
+      - run: npm run test:profile
+      - run: node bin/evals selftest
+      - run: node bin/evals compile --all --check
+      - run: node bin/evals pack
+      - name: Pack the release files
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          npm pack --pack-destination release
+          (cd release && sha256sum ./*.tgz > SHA256SUMS && cat SHA256SUMS)
+      - name: Check the files against SHA256SUMS
+        working-directory: release
+        run: sha256sum -c SHA256SUMS
+      - name: Create the draft Release, or replace a draft's files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            if [ "$(gh release view "$TAG" --repo "$REPO" --json isDraft --jq .isDraft)" != "true" ]; then
+              echo "::error::$TAG is published; a published release's assets are never rewritten. Make a new tag."
+              exit 1
+            fi
+            # The draft is made again rather than added to: a file an earlier build made and this one does not
+            # would otherwise sit beside the checked ones, and the owner publishes by eye.
+            # `--cleanup-tag` is not passed, so the tag stays where it is.
+            gh release delete "$TAG" --repo "$REPO" --yes
+            echo "::notice::$TAG was a draft; it is made again with exactly this build's files."
           fi
-          gh release create "v$VERSION" --repo "$REPO" --verify-tag --title "v$VERSION" --notes-file "$notes"
+          prerelease=""
+          case "$TAG" in *-test.*) prerelease=--prerelease ;; esac
+          gh release create "$TAG" release/*.tgz release/SHA256SUMS --repo "$REPO" --draft --verify-tag \
+            --title "$TAG" --generate-notes $prerelease

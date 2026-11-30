@@ -54,18 +54,16 @@ hand-built batch pairs; the privacy gate has fixtures that must fail.
 
 ## Releasing
 
-A release is a `v<version>` tag on a `master` commit, plus its GitHub Release. Nothing is published to npm. To cut one:
+A release is a `v<version>` tag on a `master` commit, plus a draft GitHub Release built by `release.yml`. Nothing is
+published to npm. To cut one:
 
-1. In a PR, set the version in `package.json` and `src/version.mjs` to `x.y.z`, and date its CHANGELOG heading
-   `## [x.y.z] - YYYY-MM-DD`. Merge it, and wait for CI on master.
-2. Run `gh workflow run release.yml --ref master -f sha=<that master head>`.
-3. The workflow refuses a sha that is not master's head, a sha CI did not pass, a version that is not `x.y.z` or
-   differs from `src/version.mjs`, an undated CHANGELOG heading, a tag that already exists, and a `release`
-   environment with no required reviewer. It also refuses a run dispatched on any ref but `master`. Then it waits for
-   the owner to approve the `release` environment. After that it creates the tag and the Release, with that
-   CHANGELOG section as the notes.
-4. If a run stops after the tag but before the Release, run step 2 again with the same sha: a tag already on that sha
-   with no Release is resumed, and only the Release is created. A tag on another sha, or a tag that already has a
-   Release, is refused.
+1. In a PR, set the version in `package.json` and `src/version.mjs` to `x.y.z`, and merge it once CI on the pull
+   request passed. Wait for CI on `master`.
+2. Create and push the tag `v<version>` on that `master` commit.
+3. `release.yml` checks that the tag names the package's version and that its commit is on `master`, runs the
+   deterministic checks, packs the tarball, writes `SHA256SUMS`, verifies it, and creates a draft Release with the
+   tarball and the checksums. The owner checks `SHA256SUMS` and publishes the draft.
+4. A test tag `v<version>-test.<n>` builds the same draft and is never published. Delete the draft and the test tag
+   after the proof.
 
-Only the owner approves a release.
+Only the owner publishes a release.
