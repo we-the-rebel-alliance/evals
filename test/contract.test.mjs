@@ -16,13 +16,16 @@ const sectionOf = (text, heading) => {
   return end === -1 ? rest : rest.slice(0, end)
 }
 
-const linesOf = (text, where) =>
-  LABELS.map((label) => {
-    const match = new RegExp(`^- \\*\\*${label}:\\*\\* (.+)$`, "m").exec(text)
-    assert.ok(match, `${where} has no **${label}:** line`)
-    assert.ok(match[1].trim().length > 0, `${where}'s **${label}:** line says nothing`)
-    return `${label}: ${match[1].trim()}`
-  })
+const linesOf = (text, where) => {
+  const found = [...text.matchAll(/^- \*\*([^*]+):\*\* (.+)$/gm)]
+  assert.deepEqual(
+    found.map((match) => match[1]),
+    LABELS,
+    `${where} does not state the five lines in order`,
+  )
+  for (const match of found) assert.ok(match[2].trim().length > 0, `${where}'s **${match[1]}:** line says nothing`)
+  return found.map((match) => `${match[1]}: ${match[2].trim()}`)
+}
 
 test("the README states the contract, after What it does", () => {
   const readme = readFileSync(join(ROOT, "README.md"), "utf8")
