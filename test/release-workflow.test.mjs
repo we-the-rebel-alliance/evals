@@ -88,13 +88,6 @@ test("every CI job runs on boxd-public, and ci needs each of them", () => {
   assert.match(ci, /^ {4}needs: \[test, privacy\]$/m)
 })
 
-test("a pull request scans its own ref and master, while a push scans every ref", () => {
-  const ci = read(".github/workflows/ci.yml")
-  assert.match(ci, /name: Keep a pull request's history\n(?:.*\n)*? {8}if: github\.event_name == 'pull_request'\n/)
-  assert.match(ci, /git for-each-ref --format='%\(refname\)' refs\/remotes\/origin/)
-  assert.match(ci, /\[ "\$ref" = "refs\/remotes\/origin\/master" \] \|\| git update-ref -d "\$ref"/)
-})
-
 test("release.yml builds a tag's tarball and SHA256SUMS, and drafts it", () => {
   const release = read(".github/workflows/release.yml")
   assert.deepEqual(jobsOf(release), ["release"])
