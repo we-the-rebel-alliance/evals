@@ -1,0 +1,172 @@
+{
+  "schema": "oc-pack/1",
+  "id": "decisions",
+  "name": "Decisions",
+  "package": "@we-the-rebel-alliance/decisions-plugin",
+  "version": "0.0.1",
+  "private": false,
+  "pluginId": "decisions",
+  "rpc": "decisions",
+  "skills": [
+    "decisions"
+  ],
+  "skill_meta": {
+    "decisions": {
+      "name": "decisions",
+      "description_sha256": "887adc2fc3bc0210654aabb72d4ba5c6f8e7fbce0f5d0af88936a9c3c980e867",
+      "description_chars": 211,
+      "body_lines": 31
+    }
+  },
+  "tools": [
+    {
+      "name": "status",
+      "permission": "decisions.status",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "probe",
+      "permission": "decisions.probe",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "queue_read",
+      "permission": "decisions.queue_read",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "held_back_read",
+      "permission": "decisions.held_back_read",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "calibration_read",
+      "permission": "decisions.calibration_read",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "cards_read",
+      "permission": "decisions.cards_read",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "digest_read",
+      "permission": "decisions.digest_read",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "ingest_events",
+      "permission": "decisions.ingest_events",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "attach_evidence",
+      "permission": "decisions.attach_evidence",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "plan_resolve",
+      "permission": "decisions.plan_resolve",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "resolve",
+      "permission": "decisions.resolve",
+      "effect": "ask",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "plan_steer",
+      "permission": "decisions.plan_steer",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "steer",
+      "permission": "decisions.steer",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "plan_investigate",
+      "permission": "decisions.plan_investigate",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "investigate",
+      "permission": "decisions.investigate",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    }
+  ],
+  "access": {
+    "key": "access",
+    "default": "all"
+  },
+  "counts": {
+    "tools": 15,
+    "reads": 10,
+    "writes": 5,
+    "denied": 0,
+    "skills": 1
+  },
+  "digest": "c727aed437d849bc01e9fbd0c8b169edb395fc01133060e231133be22191dbcb",
+  "t1": [],
+  "vocab": [
+    "open",
+    "held-back",
+    "queue",
+    "calibration",
+    "brief",
+    "pre_meeting",
+    "rollup",
+    "sync",
+    "async",
+    "verified",
+    "missing",
+    "blocked",
+    "approved",
+    "edited",
+    "done",
+    "rejected",
+    "snoozed",
+    "always_auto",
+    "never_surface",
+    "promoted",
+    "default",
+    "work",
+    "personal"
+  ],
+  "egress": [],
+  "release": {
+    "version": "0.0.1",
+    "tag": "v0.0.1",
+    "commit": "f087a54a78921876f68a40292597d6e2703c4a4b"
+  }
+}

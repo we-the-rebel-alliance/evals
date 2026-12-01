@@ -13,7 +13,7 @@ test("a slug is lower-case words joined by dashes, whatever the tool's spelling"
   assert.equal(slug("getJiraIssue"), "get-jira-issue")
   assert.equal(slug("notion-search"), "notion-search")
   assert.equal(slug("slack_send_message"), "slack-send-message")
-  assert.equal(Object.keys(PREFIX).length, 24)
+  assert.equal(Object.keys(PREFIX).length, 25)
   for (const id of packs.map((p) => p.id)) assert.ok(PREFIX[id], `${id} has an item-id prefix`)
 })
 

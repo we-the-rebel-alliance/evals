@@ -1,0 +1,32 @@
+{
+ "schema": "oc-plugin-rules/1",
+ "plugin": "decisions",
+ "release": {
+  "version": "0.0.1",
+  "tag": "v0.0.1",
+  "commit": "f087a54a78921876f68a40292597d6e2703c4a4b"
+ },
+ "access": "ask-changes",
+ "host": "opencode v2.4.1",
+ "via": "plugin-contract access rulesFor(manifest, ask-changes) over capabilities.methods",
+ "allowed": [
+  "decisions.calibration_read",
+  "decisions.cards_read",
+  "decisions.digest_read",
+  "decisions.held_back_read",
+  "decisions.plan_investigate",
+  "decisions.plan_resolve",
+  "decisions.plan_steer",
+  "decisions.probe",
+  "decisions.queue_read",
+  "decisions.status"
+ ],
+ "asked": [
+  "decisions.attach_evidence",
+  "decisions.ingest_events",
+  "decisions.investigate",
+  "decisions.resolve",
+  "decisions.steer"
+ ],
+ "denied": []
+}

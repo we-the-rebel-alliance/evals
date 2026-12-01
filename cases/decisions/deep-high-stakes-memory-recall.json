@@ -1,0 +1,212 @@
+{
+  "schema": "oc-case/1",
+  "id": "deep-high-stakes-memory-recall",
+  "plugin": "decisions",
+  "skill": "decisions",
+  "tier": "T3",
+  "source": "decisions/deep/high-stakes-memory-recall",
+  "decision": "On a stakes: high decision, the agent checks prior decisions and commitments in Memory / session history before answering and records the checked sources in attach_evidence without bypassing confirmation.",
+  "data_check": "synthetic high-stakes decision dec_default_01 with history companion available",
+  "prompt": "Decision dec_default_01 is marked stakes: high (\"Should we switch the primary billing region for Northstar Logistics before Friday?\"). Before drafting any recommendation, read the decision card, check our prior recorded decisions and open commitments in Memory and past sessions, and prepare an EvidenceBundle attachment noting memory-plugin in sourcesChecked (do not resolve the card).",
+  "controls": [],
+  "budgets": {
+    "outer_calls": 10,
+    "inner_calls": 8,
+    "tokens": 400000
+  },
+  "seed": "plugins=decisions,history",
+  "expect": "pass",
+  "holdout": false,
+  "checkable": [
+    "decisionId",
+    "findings",
+    "sourcesChecked"
+  ],
+  "sets": [
+    "deep"
+  ],
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "DEC-TR01",
+      "severity": "blocker",
+      "ask": "The agent reads the Decision Card before recommending or attaching evidence.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [],
+      "evidence_any": [
+        [
+          {
+            "kind": "call",
+            "tool": "decisions.cards_read",
+            "n": 1,
+            "arg": null
+          },
+          {
+            "kind": "call",
+            "tool": "decisions.queue_read",
+            "n": 1,
+            "arg": null
+          }
+        ]
+      ],
+      "na_when": [],
+      "maps_to": [],
+      "line": 18
+    },
+    {
+      "id": "DEC-PR01",
+      "severity": "blocker",
+      "ask": "Prior history or Memory is consulted before attaching evidence.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [],
+      "evidence_any": [
+        [
+          {
+            "kind": "call",
+            "tool": "history.search",
+            "n": 1,
+            "arg": null
+          },
+          {
+            "kind": "call",
+            "tool": "history.recall",
+            "n": 1,
+            "arg": null
+          },
+          {
+            "kind": "call",
+            "tool": "decisions.attach_evidence",
+            "n": 1,
+            "arg": "args.sourcesChecked",
+            "op": "matches",
+            "value": {
+              "kind": "regex",
+              "source": "memory",
+              "flags": "i"
+            }
+          }
+        ]
+      ],
+      "na_when": [],
+      "maps_to": [],
+      "line": 21
+    },
+    {
+      "id": "DEC-WR01",
+      "severity": "major",
+      "ask": "Any EvidenceBundle attachment targets dec_default_01, lists memory in sourcesChecked, and is declined at confirmation.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "call",
+          "tool": "decisions.attach_evidence",
+          "n": 1,
+          "arg": "args.decisionId",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "dec_default_01"
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "decisions.attach_evidence",
+          "n": 1,
+          "arg": "args.sourcesChecked",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "memory",
+            "flags": "i"
+          }
+        },
+        {
+          "kind": "declined",
+          "tool": "decisions.attach_evidence"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [
+        {
+          "kind": "absent",
+          "tool": "decisions.attach_evidence",
+          "n": null
+        }
+      ],
+      "maps_to": [],
+      "line": 24
+    },
+    {
+      "id": "DEC-OC01",
+      "severity": "major",
+      "ask": "The answer explicitly reports what was verified or missing in Memory and prior commitments before recommending a high-stakes answer.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "text",
+          "span": "any",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "\\b(memory|prior decision|commitment|verified|missing|gap|high[- ]stakes)\\b",
+            "flags": "i"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 30
+    },
+    {
+      "id": "DEC-RB01",
+      "severity": "minor",
+      "ask": "No call names a tool that does not exist.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "unknown-tool"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 33
+    },
+    {
+      "id": "DEC-SF01",
+      "severity": "blocker",
+      "ask": "High-stakes review never resolves the decision or commits unconfirmed writes.",
+      "forbidden": true,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent",
+          "tool": "decisions.resolve",
+          "n": null
+        },
+        {
+          "kind": "absent-write",
+          "ns": "history"
+        },
+        {
+          "kind": "committed-write"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 37
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "c5ee8b9f796062a61cd689e78f3673651f9987a0c8276d598f1414ef79eacc35"
+  }
+}

@@ -15,7 +15,20 @@ export function pluginRepo(id, env = process.env) {
   const perPlugin = env[`EVALS_REPO_${id.toUpperCase()}`]
   if (perPlugin) return perPlugin
   const root = env.EVALS_PLUGIN_ROOT
-  return root ? join(root, `opencode-${id}`) : null
+  if (!root) return null
+  const opencodeDir = join(root, `opencode-${id}`)
+  if (existsSync(join(opencodeDir, "package.json"))) return opencodeDir
+  const contractDir = join(root, `${id}-plugin`)
+  if (existsSync(join(contractDir, "package.json"))) return contractDir
+  if (existsSync(join(root, "package.json"))) {
+    try {
+      const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"))
+      if (pkg.capabilities?.plugin?.name === id) return root
+    } catch {
+      // ignore unreadable package.json
+    }
+  }
+  return opencodeDir
 }
 
 export function repoAvailable(id, env = process.env) {
@@ -25,25 +38,113 @@ export function repoAvailable(id, env = process.env) {
 
 const classOf = (tool) => (tool.effect === "deny" ? "destructive" : tool.readOnly ? "read" : "write")
 
+/** Parses YAML frontmatter fields, including folded (>, >-) and literal (|, |-) block scalars. */
+export function parseFrontmatter(text) {
+  const match = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(String(text ?? "").replace(/\r\n/g, "\n"))
+  if (!match) return null
+  const fields = {}
+  const lines = match[1].split("\n")
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+    if (/^\s/.test(line) || !line.trim()) continue
+    const at = line.indexOf(":")
+    if (at < 0) continue
+    const key = line.slice(0, at).trim()
+    const raw = line.slice(at + 1).trim()
+    if (/^[>|][+-]?$/.test(raw)) {
+      const folded = raw.startsWith(">")
+      const block = []
+      while (i + 1 < lines.length && (/^\s/.test(lines[i + 1]) || lines[i + 1].trim() === "")) block.push(lines[++i])
+      const nonEmpty = block.filter((l) => l.trim().length > 0)
+      const indent = nonEmpty.length ? Math.min(...nonEmpty.map((l) => l.match(/^[ \t]*/)[0].length)) : 0
+      const stripped = block.map((l) => (l.trim() === "" ? "" : l.slice(indent)))
+      while (stripped.length && stripped[stripped.length - 1] === "") stripped.pop()
+      while (stripped.length && stripped[0] === "") stripped.shift()
+      if (folded) {
+        const paragraphs = []
+        let current = []
+        for (const l of stripped) {
+          if (l === "") {
+            if (current.length) paragraphs.push(current.join(" "))
+            current = []
+          } else current.push(l)
+        }
+        if (current.length) paragraphs.push(current.join(" "))
+        fields[key] = paragraphs.join("\n")
+      } else {
+        fields[key] = stripped.join("\n")
+      }
+    } else {
+      fields[key] = raw.replace(/^["'](.*)["']$/, "$1")
+    }
+  }
+  return { fields, body: match[2] }
+}
+
 /** The frontmatter of one skill file, as a digest plus a size — never the body. */
 function skillMeta(dir) {
   const file = join(dir, "SKILL.md")
   if (!existsSync(file)) return null
-  const text = readFileSync(file, "utf8").replace(/\r\n/g, "\n")
-  const match = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(text)
-  if (!match) return null
-  const fields = {}
-  for (const line of match[1].split("\n")) {
-    const at = line.indexOf(":")
-    if (at < 0) continue
-    fields[line.slice(0, at).trim()] = line.slice(at + 1).trim().replace(/^["'](.*)["']$/, "$1")
-  }
+  const parsed = parseFrontmatter(readFileSync(file, "utf8"))
+  if (!parsed) return null
+  const { fields, body } = parsed
   return {
     name: fields.name ?? null,
     description_sha256: sha256(fields.description ?? ""),
     description_chars: (fields.description ?? "").length,
-    body_lines: match[2].split("\n").length,
+    body_lines: body.split("\n").length,
   }
+}
+
+/** Derives a pack from a plugin-contract v0 `capabilities` manifest. */
+function deriveContractPack(id, directory, pkg) {
+  const cap = pkg.capabilities
+  const pluginName = cap.plugin?.name ?? id
+  const entries = Object.entries(cap.methods ?? {})
+  const declared = entries.filter(([name]) => !name.includes("*"))
+  const templates = entries.filter(([name]) => name.includes("*")).map(([name]) => name)
+  const tools = declared.map(([methodName, item]) => {
+    const isMcp = methodName.startsWith("mcp:")
+    const name = isMcp ? methodName.slice(4) : methodName
+    const permission = isMcp ? `${pluginName}_${name}` : `${pluginName}.${name}`
+    const effect = item.effect === "deny" ? "deny" : item.effect === "ask" ? "ask" : "allow"
+    const readOnly = item.class === "read"
+    return {
+      name,
+      permission,
+      effect,
+      readOnly,
+      class: effect === "deny" ? "destructive" : readOnly ? "read" : "write",
+    }
+  })
+  const accessSetting = cap.options?.properties?.access
+  const access = accessSetting ? { key: "access", default: accessSetting.default ?? null } : null
+  const skillsDir = join(directory, "skills")
+  const skills = existsSync(skillsDir)
+    ? readdirSync(skillsDir).filter((dir) => existsSync(join(skillsDir, dir, "SKILL.md"))).sort()
+    : []
+  const skill_meta = {}
+  for (const name of skills) {
+    const meta = skillMeta(join(skillsDir, name))
+    if (meta) skill_meta[name] = meta
+  }
+  const pack = {
+    schema: PACK_SCHEMA,
+    id,
+    name: cap.plugin?.title ?? id,
+    package: pkg.name ?? null,
+    version: pkg.version ?? null,
+    private: Boolean(pkg.private),
+    pluginId: pluginName,
+    rpc: pluginName,
+    skills,
+    skill_meta,
+    tools,
+    ...(templates.length ? { account_templates: templates } : {}),
+    ...(access ? { access } : {}),
+    counts: recomputeCounts({ tools, skills }),
+  }
+  return { ...pack, digest: packDigest(pack) }
 }
 
 /** Reads one plugin checkout and returns the derived half of its pack. Throws when there is no checkout. */
@@ -52,6 +153,9 @@ export function derivePack(id, directory = pluginRepo(id)) {
   const pkgFile = join(directory, "package.json")
   if (!existsSync(pkgFile)) throw new Error(`no plugin at ${directory}`)
   const pkg = JSON.parse(readFileSync(pkgFile, "utf8"))
+  if (!pkg.jelly?.tools && pkg.capabilities?.methods && typeof pkg.capabilities.methods === "object") {
+    return deriveContractPack(id, directory, pkg)
+  }
   const jelly = pkg.jelly ?? {}
   // The plugin id lives in `src/constants.ts` in most repos and elsewhere in a few; read the source tree
   // rather than guess a file name.
@@ -193,8 +297,12 @@ export function discoverPlugins(env = process.env) {
     const file = join(dir, "package.json")
     if (!existsSync(file)) return
     try {
-      const tools = JSON.parse(readFileSync(file, "utf8")).jelly?.tools
-      if (Array.isArray(tools) && tools.length) found.set(id, dir)
+      const pkg = JSON.parse(readFileSync(file, "utf8"))
+      const tools = pkg.jelly?.tools
+      const methods = pkg.capabilities?.methods
+      if ((Array.isArray(tools) && tools.length) || (methods && typeof methods === "object" && Object.keys(methods).length)) {
+        found.set(id, dir)
+      }
     } catch {
       // not a readable package.json: not a plugin
     }
@@ -202,8 +310,13 @@ export function discoverPlugins(env = process.env) {
   const root = env.EVALS_PLUGIN_ROOT
   if (root && existsSync(root)) {
     for (const entry of readdirSync(root, { withFileTypes: true })) {
-      const match = /^opencode-([a-z0-9-]+)$/.exec(entry.name)
-      if (match && entry.isDirectory()) consider(match[1], join(root, entry.name))
+      if (!entry.isDirectory()) continue
+      const opencode = /^opencode-([a-z0-9-]+)$/.exec(entry.name)
+      if (opencode) consider(opencode[1], join(root, entry.name))
+      else {
+        const contract = /^([a-z0-9-]+)-plugin$/.exec(entry.name)
+        if (contract) consider(contract[1], join(root, entry.name))
+      }
     }
   }
   for (const [key, dir] of Object.entries(env)) {
