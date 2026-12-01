@@ -79,19 +79,26 @@ test("the release guard runs on a master tag and refuses a tag from another bran
   }
 })
 
-test("every CI job runs on boxd, and ci needs each of them", () => {
+test("every CI job runs on boxd-public, and ci needs each of them", () => {
   const ci = read(".github/workflows/ci.yml")
   assert.deepEqual(jobsOf(ci), ["test", "privacy", "ci"])
-  assert.deepEqual(runnersOf(ci), ["boxd", "boxd", "boxd"])
+  assert.deepEqual(runnersOf(ci), ["boxd-public", "boxd-public", "boxd-public"])
   assert.doesNotMatch(ci, /\b(?:ubuntu|macos|windows)-|self-hosted/)
   assert.match(ci, /^ {2}ci:\n(?:.*\n)*? {4}if: always\(\)$/m)
   assert.match(ci, /^ {4}needs: \[test, privacy\]$/m)
 })
 
+test("a pull request scans its own ref and master, while a push scans every ref", () => {
+  const ci = read(".github/workflows/ci.yml")
+  assert.match(ci, /name: Keep a pull request's history\n(?:.*\n)*? {8}if: github\.event_name == 'pull_request'\n/)
+  assert.match(ci, /git for-each-ref --format='%\(refname\)' refs\/remotes\/origin/)
+  assert.match(ci, /\[ "\$ref" = "refs\/remotes\/origin\/master" \] \|\| git update-ref -d "\$ref"/)
+})
+
 test("release.yml builds a tag's tarball and SHA256SUMS, and drafts it", () => {
   const release = read(".github/workflows/release.yml")
   assert.deepEqual(jobsOf(release), ["release"])
-  assert.deepEqual(runnersOf(release), ["boxd"])
+  assert.deepEqual(runnersOf(release), ["boxd-public"])
   assert.doesNotMatch(release, /\b(?:ubuntu|macos|windows)-|self-hosted/)
   assert.match(release, /on:\n {2}push:\n {4}tags:\n {6}- "v\*"/)
   assert.doesNotMatch(release, /workflow_dispatch/)

@@ -5,7 +5,7 @@ name: release
 # and is never published. Nothing is published to npm: a consumer pins the tag,
 # `github:we-the-rebel-alliance/evals#v<version>`.
 #
-# Every job runs on the organisation's `boxd` runner (decision 0025). The tag must name the version in
+# Every job runs on the organisation's public `boxd-public` runner (decision 0025). The tag must name the version in
 # `package.json`, and its commit must be on `master`, whose ruleset requires the pull request and the `ci` check; a
 # tag on another commit is refused before anything is built. The owner publishes the draft after checking
 # `SHA256SUMS`. A published release's assets are never rewritten: a rerun replaces a draft with exactly its own
@@ -25,7 +25,7 @@ concurrency:
 jobs:
   release:
     name: release
-    runs-on: boxd
+    runs-on: boxd-public
     timeout-minutes: 30
     permissions:
       contents: write

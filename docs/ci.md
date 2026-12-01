@@ -42,11 +42,12 @@ Run it through the machine-wide slot like the host and pack stages, because T1 s
 
 ## GitHub Actions
 
-`.github/workflows/ci.yml` runs three jobs, all on the organisation's `boxd` runner:
+`.github/workflows/ci.yml` runs three jobs, all on the organisation's public `boxd-public` runner:
 
 - **test**: `node --test test/*.test.mjs` on Node 22, plus `evals selftest` and `evals compile --all --check`, which
   fails when a committed case JSON is not what its markdown compiles to.
-- **privacy**: `evals privacy --scan`, which reads the tree and the whole git history.
+- **privacy**: `evals privacy --scan`, which reads the tree and the history: a pull request scans its own ref and
+  `master`, while a push to `master` scans every ref (issue #42).
 - **ci**: the required check. It needs both jobs, runs with `if: always()`, and fails unless both succeeded, so a
   skipped job cannot report a green required check.
 
@@ -55,11 +56,11 @@ invariants and the scripted cases. It does not need a plugin checkout, which is 
 is still covered. On a machine with checkouts the same command reports drift between a
 plugin's live `jelly` declaration and its snapshot; `evals pack --sync` refreshes a snapshot after review.
 
-Both are deterministic and need no secrets. The T1 tier is not in CI: it needs a stock binary, which is a
+All are deterministic and need no secrets. The T1 tier is not in CI: it needs a stock binary, which is a
 machine-level asset. Run it on the machine that has one, or add a job that downloads it and sets
 `OPENCODE_BIN_2_2_6`.
 
-`.github/workflows/release.yml` runs on a `v*` tag, on `boxd`. It checks that the tag names `package.json`'s version
+`.github/workflows/release.yml` runs on a `v*` tag, on `boxd-public`. It checks that the tag names `package.json`'s version
 on `master`, runs the same deterministic checks, packs the tarball, writes `SHA256SUMS`, verifies it, and creates a
 draft GitHub Release with the tarball and the checksums. A test tag `v<version>-test.<n>` builds the same draft and
 is never published; the owner publishes a release draft after checking `SHA256SUMS`.
