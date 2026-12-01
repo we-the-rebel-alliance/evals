@@ -41,7 +41,7 @@
   },
   "id": "x",
   "name": "X",
-  "package": "@joe-broadhead/opencode-x",
+  "package": "@we-the-rebel-alliance/x-plugin",
   "version": "0.0.8",
   "private": true,
   "pluginId": "x.posts",
@@ -787,7 +787,7 @@
       "body_lines": 81
     }
   },
-  "digest": "6a3b71d00b5969dc052f8399be1fd4a2326e29fadf03da78c606c052f1561e06",
+  "digest": "dbda15de6cff3d6023c9b7f236ef3123583a6c856d21f19105fd0ba558c89bc4",
   "access": {
     "key": "access",
     "default": "all"

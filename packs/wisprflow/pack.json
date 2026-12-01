@@ -3,7 +3,7 @@
   "t1": [],
   "id": "wisprflow",
   "name": "Wispr Flow",
-  "package": "@joe-broadhead/opencode-wisprflow",
+  "package": "@we-the-rebel-alliance/wisprflow-plugin",
   "version": "0.0.7",
   "private": true,
   "pluginId": "wisprflow.meetings",
@@ -154,7 +154,7 @@
       "body_lines": 47
     }
   },
-  "digest": "ab35fa504cd4ac3ff4b8048a4e3c3100eb43fda4d9340f6201d547074eb31f2d",
+  "digest": "7121f428b99170c882e12f2434c7f1bfb3498bf1ec0ae2923ab1626fe3865f89",
   "access": {
     "key": "access",
     "default": "all"

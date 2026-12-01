@@ -2,7 +2,7 @@
   "schema": "oc-pack/1",
   "id": "tavily",
   "name": "Tavily",
-  "package": "@joe-broadhead/opencode-tavily",
+  "package": "@we-the-rebel-alliance/tavily-plugin",
   "version": "0.0.6",
   "private": true,
   "pluginId": "tavily.web",
@@ -73,7 +73,7 @@
     "denied": 0,
     "skills": 2
   },
-  "digest": "ec555141ace628a3392fb4d44955668c4772d0b0bb84b0315dabcd2fd5ee953f",
+  "digest": "77b2ae245f798e446430136cd5452fc5d293869c32c5b7a1f1ab128e4ab25389",
   "t1": [],
   "egress": [
     "mcp.tavily.com",

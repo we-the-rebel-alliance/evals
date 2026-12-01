@@ -2,7 +2,7 @@
   "schema": "oc-pack/1",
   "id": "charts",
   "name": "Charts",
-  "package": "@joe-broadhead/opencode-charts",
+  "package": "@we-the-rebel-alliance/charts-plugin",
   "version": "0.0.7",
   "private": true,
   "pluginId": "charts",
@@ -122,7 +122,7 @@
     "denied": 0,
     "skills": 2
   },
-  "digest": "abe4d32d738d67e7d11be67b563fd1cb1118402af02745b11d563c9da32531af",
+  "digest": "b00c8f46ec83274f04dd66f4bddafd3642a7ea9a1e118374818f6090ef71ab12",
   "t1": [],
   "egress": [],
   "release": {

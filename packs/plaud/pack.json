@@ -2,7 +2,7 @@
   "schema": "oc-pack/1",
   "id": "plaud",
   "name": "Plaud",
-  "package": "@joe-broadhead/opencode-plaud",
+  "package": "@we-the-rebel-alliance/plaud-plugin",
   "version": "0.0.8",
   "private": true,
   "pluginId": "plaud.recordings",
@@ -101,7 +101,7 @@
     "denied": 0,
     "skills": 3
   },
-  "digest": "4a7317618a96081951619fd511895cf932d1626fbd5d0fa771a6f7bd10425576",
+  "digest": "771b4e99db677d3b61475dd0bfe595659afe2356efdbead406f00a56a43699b3",
   "t1": [],
   "account_templates": [
     "plaud-*.list_files",

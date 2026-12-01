@@ -2,7 +2,7 @@
   "schema": "oc-pack/1",
   "id": "elevenlabs",
   "name": "ElevenLabs",
-  "package": "@joe-broadhead/opencode-elevenlabs",
+  "package": "@we-the-rebel-alliance/elevenlabs-plugin",
   "version": "0.0.10",
   "private": true,
   "pluginId": "elevenlabs",
@@ -1774,7 +1774,7 @@
     "denied": 0,
     "skills": 3
   },
-  "digest": "3e3abe57d807b5bc39e136964012e4dfbcceca4164b776061bc383b1847fe6a0",
+  "digest": "45c15a0c8b4a06c50d265203bde25260f042f09bb73e9ca822ac301efe19fa20",
   "t1": [],
   "egress": [
     "api.elevenlabs.io",

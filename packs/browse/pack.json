@@ -2,7 +2,7 @@
   "schema": "oc-pack/1",
   "id": "browse",
   "name": "Browse",
-  "package": "@joe-broadhead/opencode-browse",
+  "package": "@we-the-rebel-alliance/browse-plugin",
   "version": "0.0.4",
   "private": true,
   "pluginId": "browse",
@@ -164,7 +164,7 @@
     "denied": 0,
     "skills": 2
   },
-  "digest": "fa9939b91e7416bb2b218b1096cbe9b3a59e1422ec2c147afa297dcb35c677fb",
+  "digest": "dfd40a9ce70dab1f48f70361e825b2c1842f5fb6d3d163c2f5d516c9005703a7",
   "t1": [],
   "egress": [],
   "release": {

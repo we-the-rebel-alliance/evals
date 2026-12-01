@@ -2,7 +2,7 @@
   "schema": "oc-pack/1",
   "id": "inference",
   "name": "Inference",
-  "package": "@joe-broadhead/opencode-inference",
+  "package": "@we-the-rebel-alliance/inference-plugin",
   "version": "0.0.7",
   "private": true,
   "pluginId": "inference.core",
@@ -73,7 +73,7 @@
     "denied": 0,
     "skills": 2
   },
-  "digest": "be7fab46697139263eb390febb102829cf9d9a495912c9ba6454186138364977",
+  "digest": "b73c72b400f88eaf61b2e358c56c4496a337294ca5d46d2d583714b1f2a4e50b",
   "t1": [],
   "egress": [
     "openrouter.ai",
