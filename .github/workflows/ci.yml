@@ -40,6 +40,12 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Keep the ref this event judges
+        # The master's ruling on issue #42 (D1100): a pull request reads its own commits and its tree, a push
+        # reads the default branch. The preserved wip branches are part of neither.
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: bash scripts/privacy-refs.sh "$GITHUB_EVENT_NAME" "$DEFAULT_BRANCH"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"

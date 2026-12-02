@@ -46,7 +46,8 @@ Run it through the machine-wide slot like the host and pack stages, because T1 s
 
 - **test**: `node --test test/*.test.mjs` on Node 22, plus `evals selftest` and `evals compile --all --check`, which
   fails when a committed case JSON is not what its markdown compiles to.
-- **privacy**: `evals privacy --scan`, which reads the tree and the whole git history.
+- **privacy**: `evals privacy --scan`, which reads the tree and the history. A pull request judges its own commits
+  and its tree; a push judges the default branch (the master's ruling on #42, D1100).
 - **ci**: the required check. It needs both jobs, runs with `if: always()`, and fails unless both succeeded, so a
   skipped job cannot report a green required check.
 

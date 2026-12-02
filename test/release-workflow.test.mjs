@@ -88,6 +88,33 @@ test("every CI job runs on boxd-public, and ci needs each of them", () => {
   assert.match(ci, /^ {4}needs: \[test, privacy\]$/m)
 })
 
+test("the privacy scan keeps the ref its event judges, on both event shapes", () => {
+  const root = mkdtempSync(join(tmpdir(), "evals-privacy-refs-"))
+  try {
+    const git = (...args) => execFileSync("git", ["-C", root, "-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] })
+    const refs = () => git("for-each-ref", "--format=%(refname)", "refs/remotes").split("\n").filter(Boolean)
+    const run = (event) => execFileSync("bash", [join(ROOT, "scripts", "privacy-refs.sh"), event, "master"], { cwd: root, encoding: "utf8" })
+    const addRefs = () => {
+      for (const ref of ["refs/remotes/origin/master", "refs/remotes/origin/wip/stand-down-2026-11-24/a", "refs/remotes/origin/feature", "refs/remotes/pull/40/merge"]) git("update-ref", ref, "HEAD")
+    }
+
+    git("init", "-q", "-b", "master")
+    writeFileSync(join(root, "file.txt"), "x\n")
+    git("add", "-A")
+    git("commit", "-q", "-m", "base")
+    addRefs()
+
+    run("pull_request")
+    assert.deepEqual(refs(), ["refs/remotes/pull/40/merge"], "a pull request keeps its own ref and drops every origin branch")
+
+    addRefs()
+    run("push")
+    assert.deepEqual(refs(), ["refs/remotes/origin/master"], "a push keeps the default branch alone")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 test("release.yml builds a tag's tarball and SHA256SUMS, and drafts it", () => {
   const release = read(".github/workflows/release.yml")
   assert.deepEqual(jobsOf(release), ["release"])
