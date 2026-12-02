@@ -42,15 +42,18 @@ Run it through the machine-wide slot like the host and pack stages, because T1 s
 
 ## GitHub Actions
 
-`.github/workflows/ci.yml` runs four jobs, all on the organisation's public `boxd-public` runner:
+`.github/workflows/ci.yml` runs five jobs, all on the organisation's public `boxd-public` runner. It runs on a pull
+request, on a push to `master` and on a merge group GitHub's Merge Queue makes:
 
 - **test**: `node --test test/*.test.mjs` on Node 22, plus `evals selftest`, `evals compile --all --check` and
   `evals pack`, which fails when a committed case JSON is not what its markdown compiles to.
 - **privacy**: `scripts/privacy-refs.sh` keeps the ref the event judges (the master's ruling on #42, D1100): a pull
   request reads its own commits and its tree, and a push reads the default branch. Then `evals privacy --scan` runs.
 - **docs**: `mkdocs build --strict` over this site.
-- **ci**: the one required check. It needs `test`, `privacy` and `docs`, runs with `if: always()`, and fails unless
-  all three succeeded.
+- **actionlint**: installs actionlint 1.7.12 against the SHA-256 in its release notes and lints every workflow, with
+  our runners' labels declared in `.github/actionlint.yaml`.
+- **ci**: the one required check. It needs `test`, `privacy`, `docs` and `actionlint`, runs with `if: always()`, and
+  fails unless all four succeeded.
 
 `evals pack` verifies the committed snapshots in `packs/` (24 plugins): schema, digest, counts, the family's
 invariants and the scripted cases. It does not need a plugin checkout, which is why a plugin that is not on GitHub
@@ -61,10 +64,10 @@ The jobs are deterministic and need no secrets. The T1 tier is not in CI: it nee
 machine-level asset. Run it on the machine that has one, or add a job that downloads it and sets
 `OPENCODE_BIN_2_2_6`.
 
-`.github/workflows/release.yml` runs on a `v*` tag, on `boxd-public`. It checks that the tag names `package.json`'s
-version on `master`, runs the same deterministic checks, packs the tarball, writes `SHA256SUMS`, verifies it, and
-creates a draft GitHub Release with the tarball and the checksums. A test tag `v<version>-test.<n>` builds the same
-draft and is never published; the owner publishes a release draft after checking `SHA256SUMS`.
+.github/workflows/release.yml` runs on a `v*` tag, on `boxd-public`. It checks that the tag names `package.json`'s
+version on `master`, runs the same deterministic checks, packs the tarball and the CycloneDX SBOM, writes
+`SHA256SUMS` over their bare names, verifies it, and publishes the GitHub Release when the run is green. A test tag
+`v<version>-test.<n>` publishes the same files as a prerelease. Only the owner pushes a tag.
 
 ## Before the first publish
 

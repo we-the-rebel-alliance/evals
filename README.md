@@ -22,6 +22,24 @@ not affiliated with OpenCode or Anomaly.
   ledger.
 - Keep a pack for each plugin and check it against the plugin's own release.
 
+## Contract
+
+- **For:** the people who build and release OpenCode skills, tools and plugins, and anyone reviewing the evidence
+  behind them: one case format, one trace schema, code-decided verdicts, and a ledger that refuses to compare runs
+  that are not comparable.
+- **Not for:** the plugins, skills and tools it evaluates, or the models it calls. Each plugin's own repository holds
+  its code, its release and its checks, and [principles](https://github.com/we-the-rebel-alliance/principles) holds
+  the rules and decisions the tiers cite.
+- **Publishes:** on a `v<package.json version>` tag, a GitHub Release carrying the npm tarball
+  `we-the-rebel-alliance-evals-<version>.tgz` (the `evals` CLI and its `bin/`), `SHA256SUMS` over each file's bare name, and the CycloneDX
+  1.5 SBOM `evals.sbom.cdx.json`. It publishes no npm package and no container image.
+- **Consumes:** no package from another repository of the organisation at runtime; its scripts use Node's standard
+  library only. A pack records the plugin release it is derived from and checks it against that release's published
+  tarball, pinned by version and commit. Its GitHub Actions are pinned by commit.
+- **Run by:** nothing: `deploy` does not run it. A consumer installs the tag with
+  `npm install --save-dev github:we-the-rebel-alliance/evals#<tag>` or runs `bin/evals` from the tarball, and the
+  packs feed the plugins' own CI and the factory's runs.
+
 ## Highlights
 
 - **One case format, one trace schema.** The same case grammar and `oc-trace/1` across plugins, so a new plugin
@@ -57,7 +75,7 @@ first live batch.
 | --- | --- |
 | Getting started | [Installation](docs/getting-started/installation.md), [Quick start](docs/getting-started/quickstart.md), [Configuration](docs/getting-started/configuration.md) |
 | Guides | [Running live evals](docs/guides/running.md), [Troubleshooting](docs/guides/troubleshooting.md) |
-| Reference | [CLI](docs/reference/cli.md), [Tiers](docs/reference/tiers.md), [Charts corpus](docs/reference/charts.md), [History pack](docs/reference/history.md) |
+| Reference | [Contract](docs/reference/contract.md), [CLI](docs/reference/cli.md), [Tiers](docs/reference/tiers.md), [Charts corpus](docs/reference/charts.md), [History pack](docs/reference/history.md) |
 | Development | [Architecture](docs/development/architecture.md), [CI and the gate](docs/development/ci.md), [Testing](docs/development/testing.md), [Release](docs/development/release.md) |
 
 ## Development
@@ -73,14 +91,16 @@ python3 -m venv .venv && .venv/bin/pip install -r docs/requirements.txt
 .venv/bin/mkdocs build --strict
 ```
 
-CI runs these in a `test` job, a `privacy` job and a `docs` job, and the required `ci` check needs all three. See
+CI runs these in a `test` job, a `privacy` job and a `docs` job, lints the workflows in an `actionlint` job, and the
+required `ci` check needs all four. See
 [CONTRIBUTING.md](CONTRIBUTING.md) for the tests and the rules.
 
 ## Release
 
 A release is a `v<version>` tag on a `master` commit. `release.yml` checks that the tag names the package's version
-and that its commit is on `master`, runs the deterministic checks, packs the tarball with `SHA256SUMS`, and creates a
-draft GitHub Release. The owner checks the checksums and publishes the draft. Nothing is published to npm.
+and that its commit is on `master`, runs the deterministic checks, packs the tarball and the CycloneDX SBOM, writes
+`SHA256SUMS` over their bare names, verifies it, and publishes the GitHub Release when the run is green. A test tag
+`v<version>-test.<n>` publishes a prerelease. Only the owner pushes a tag, and nothing is published to npm.
 
 ## Licence
 

@@ -81,11 +81,12 @@ test("the release guard runs on a master tag and refuses a tag from another bran
 
 test("every CI job runs on boxd-public, and ci needs each of them", () => {
   const ci = read(".github/workflows/ci.yml")
-  assert.deepEqual(jobsOf(ci), ["test", "privacy", "docs", "ci"])
-  assert.deepEqual(runnersOf(ci), ["boxd-public", "boxd-public", "boxd-public", "boxd-public"])
+  assert.deepEqual(jobsOf(ci), ["test", "privacy", "docs", "actionlint", "ci"])
+  assert.deepEqual(runnersOf(ci), Array(5).fill("boxd-public"))
   assert.doesNotMatch(ci, /\b(?:ubuntu|macos|windows)-|self-hosted/)
+  assert.match(ci, /^ {2}merge_group:$/m)
   assert.match(ci, /^ {2}ci:\n(?:.*\n)*? {4}if: always\(\)$/m)
-  assert.match(ci, /^ {4}needs: \[test, privacy, docs\]$/m)
+  assert.match(ci, /^ {4}needs: \[test, privacy, docs, actionlint\]$/m)
 })
 
 test("the privacy scan keeps the ref its event judges, on both event shapes", () => {
@@ -115,7 +116,7 @@ test("the privacy scan keeps the ref its event judges, on both event shapes", ()
   }
 })
 
-test("release.yml builds a tag's tarball and SHA256SUMS, and drafts it", () => {
+test("release.yml builds a tag's tarball, SBOM and bare-name SHA256SUMS, and publishes it", () => {
   const release = read(".github/workflows/release.yml")
   assert.deepEqual(jobsOf(release), ["release"])
   assert.deepEqual(runnersOf(release), ["boxd-public"])
@@ -124,8 +125,12 @@ test("release.yml builds a tag's tarball and SHA256SUMS, and drafts it", () => {
   assert.doesNotMatch(release, /workflow_dispatch/)
   assert.match(release, /node scripts\/release-tag\.mjs --tag "\$TAG" --branch "origin\/\$DEFAULT_BRANCH"/)
   assert.match(release, /npm pack --pack-destination release/)
-  assert.match(release, /sha256sum \.\/\*\.tgz > SHA256SUMS/)
+  assert.match(release, /npm sbom --sbom-format=cyclonedx > release\/evals\.sbom\.cdx\.json/)
+  assert.match(release, /sha256sum -- \*\.tgz evals\.sbom\.cdx\.json > SHA256SUMS/)
   assert.match(release, /sha256sum -c SHA256SUMS/)
-  assert.match(release, /gh release create[^\n]*--draft[^\n]*--verify-tag/)
+  assert.match(release, /gh release create "\$TAG"/)
+  assert.match(release, /--verify-tag --title/)
+  assert.doesNotMatch(release, /--draft/)
+  assert.doesNotMatch(release, /--clobber/)
   assert.match(release, /\*-test\.\*\) prerelease=--prerelease/)
 })
