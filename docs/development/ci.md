@@ -64,7 +64,7 @@ The jobs are deterministic and need no secrets. The T1 tier is not in CI: it nee
 machine-level asset. Run it on the machine that has one, or add a job that downloads it and sets
 `OPENCODE_BIN_2_2_6`.
 
-.github/workflows/release.yml` runs on a `v*` tag, on `boxd-public`. It checks that the tag names `package.json`'s
+`.github/workflows/release.yml` runs on a `v*` tag, on `boxd-public`. It checks that the tag names `package.json`'s
 version on `master`, runs the same deterministic checks, packs the tarball and the CycloneDX SBOM, writes
 `SHA256SUMS` over their bare names, verifies it, and publishes the GitHub Release when the run is green. A test tag
 `v<version>-test.<n>` publishes the same files as a prerelease. Only the owner pushes a tag.
