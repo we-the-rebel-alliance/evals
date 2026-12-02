@@ -4,6 +4,10 @@ Keep a Changelog. This project adheres to Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.0.0] - 2026-12-02
+
+The first release in the organisation, as `@we-the-rebel-alliance/evals`. The line restarts at 0.0.0 (principles decision 0020); `[0.1.0]` below was released from the owner's account before the move.
+
 EVALS-232: the harness for a round that runs every plugin against live accounts (lane L1).
 
 ### Changed

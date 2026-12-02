@@ -1,18 +1,31 @@
 name: ci
 
+# Four jobs, all on the organisation's public `boxd-public` runner (decision 0025; evals is public). `test` runs
+# the deterministic suite and the committed case and pack checks, `privacy` scans the history the event judges,
+# `docs` builds this site, and `ci` is the one required check: it needs all three, runs even when one fails, and
+# fails unless all three succeeded.
+
 on:
   push:
     branches: [master]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
-    runs-on: ubuntu-latest
+    name: test
+    runs-on: boxd-public
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
+          package-manager-cache: false
       - run: npm test
       - run: npm run test:profile
       - run: node bin/evals selftest
@@ -20,12 +33,53 @@ jobs:
       - run: node bin/evals pack
 
   privacy:
-    runs-on: ubuntu-latest
+    name: privacy
+    runs-on: boxd-public
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+          persist-credentials: false
+      - name: Keep the ref this event judges
+        # The master's ruling on issue #42 (D1100): a pull request reads its own commits and its tree, a push
+        # reads the default branch. The preserved wip branches are part of neither.
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: bash scripts/privacy-refs.sh "$GITHUB_EVENT_NAME" "$DEFAULT_BRANCH"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
+          package-manager-cache: false
       - run: node bin/evals privacy --scan
+
+  docs:
+    name: docs
+    runs-on: boxd-public
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m venv .venv && .venv/bin/pip install -r docs/requirements.txt
+      - run: .venv/bin/mkdocs build --strict
+
+  ci:
+    name: ci
+    if: always()
+    needs: [test, privacy, docs]
+    runs-on: boxd-public
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          set -euo pipefail
+          echo "The jobs ended: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != "success" ]; then
+              echo "A job did not pass: $result"
+              exit 1
+            fi
+          done

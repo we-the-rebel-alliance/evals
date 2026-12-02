@@ -2,7 +2,7 @@
   "schema": "oc-pack/1",
   "id": "slack",
   "name": "Slack",
-  "package": "@joe-broadhead/opencode-slack",
+  "package": "@we-the-rebel-alliance/slack-plugin",
   "version": "0.0.7",
   "private": true,
   "pluginId": "slack.workspace",
@@ -234,7 +234,7 @@
     "denied": 0,
     "skills": 1
   },
-  "digest": "eadc6f67dc6f2cf187c0924612711c6e425cd401562aba4568bdbbea9167a69c",
+  "digest": "6f29c7adeb9b8aaacd5f10b34e62d97f6aa71dc31039073ec249ef3c17e40451",
   "t1": [],
   "egress": [
     "mcp.slack.com",

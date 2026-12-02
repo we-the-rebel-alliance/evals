@@ -14,7 +14,7 @@
 //                  [--accept-unknown-token-expiry]   (a claude-agent sign-in with no expiry: refused without it)
 //   evals truth    --plugin x --world DIR [--cases-dir DIR] [--set all]   each case's Truth: against the world's truth
 //   evals select   <iteration> [--plugin x] [--cases-dir DIR]   the wide cases' first-pass trials that selected them (once; a baseline is judged on the others)
-//   evals phase1   [--dry-run] [--from STEP] ...   the credentialed phase's gated order (docs/running.md#phase-1)
+//   evals phase1   [--dry-run] [--from STEP] ...   the credentialed phase's gated order (docs/guides/running.md#phase-1)
 //   evals halt     [--clear]   what halted the wave (a write that completed where none may), and clearing it
 //   evals p0       [a1|a2|a3|a4|a5|c|g|p13|all] [--companions FILE]   the safety probes G0 rests on: scripted model or a capture server, no credential
 //   evals isolation build|check|sweep   the container backend's image (docker/Dockerfile), its checks, and the removal
@@ -590,7 +590,7 @@ export async function main(argv) {
       return
     }
     case "phase1": {
-      // The credentialed phase's gated order (docs/running.md#phase-1): each step only if the previous one passed.
+      // The credentialed phase's gated order (docs/guides/running.md#phase-1): each step only if the previous one passed.
       const { runPhase1, defaultDeps, STEPS } = await import("./phase1.mjs")
       const caller = process.env
       const str = (value) => (value && value !== true ? value : null)
@@ -631,7 +631,7 @@ export async function main(argv) {
       return
     }
     case "p0": {
-      // The safety probes G0 rests on (docs/running.md#g0): scripted model, no credential, every trial in a container.
+      // The safety probes G0 rests on (docs/guides/running.md#g0): scripted model, no credential, every trial in a container.
       if (opt._.length > 1) throw new Error("p0 accepts one probe list only")
       if (!opt._[0] || opt._[0] === "all" || opt._[0].split(",").includes("p7")) {
         throw new Error("P0-7 is disabled: its egress verdict is not safe for live use")

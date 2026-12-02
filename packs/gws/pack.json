@@ -2,7 +2,7 @@
   "schema": "oc-pack/1",
   "id": "gws",
   "name": "Google Workspace",
-  "package": "@joe-broadhead/opencode-gws",
+  "package": "@we-the-rebel-alliance/gws-plugin",
   "version": "0.0.11",
   "private": true,
   "pluginId": "google-workspace.gws",
@@ -122,7 +122,7 @@
     "denied": 0,
     "skills": 2
   },
-  "digest": "357caf95d7c319886b3f219e43852460d0738fe3b9ec459467abe30f497fbe3f",
+  "digest": "085ae56dd5fcaf75932e28faf805f82a221257f4700d3a83f0ac4027a00935cc",
   "t1": [],
   "egress": [
     "www.googleapis.com",

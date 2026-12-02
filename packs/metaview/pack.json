@@ -3,7 +3,7 @@
   "t1": [],
   "id": "metaview",
   "name": "Metaview",
-  "package": "@joe-broadhead/opencode-metaview",
+  "package": "@we-the-rebel-alliance/metaview-plugin",
   "version": "0.0.7",
   "private": true,
   "pluginId": "metaview.workspace",
@@ -518,7 +518,7 @@
       "body_lines": 95
     }
   },
-  "digest": "6746574b89436edc82944cdd5a45a169aceab4f6d43477a4b899a3e4b963d225",
+  "digest": "42b20669acb32195abaca8d5a25f2a301e947cd34223148fd86dda2a27def350",
   "access": {
     "key": "access",
     "default": "all"

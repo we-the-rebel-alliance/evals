@@ -3,7 +3,7 @@
   "t1": [],
   "id": "notion",
   "name": "Notion",
-  "package": "@joe-broadhead/opencode-notion",
+  "package": "@we-the-rebel-alliance/notion-plugin",
   "version": "0.0.5",
   "private": true,
   "pluginId": "notion.workspace",
@@ -588,7 +588,7 @@
       "body_lines": 94
     }
   },
-  "digest": "5e41db7831cb9633c34c599a3f5fa34e67092f492d800fdc2c3c6e15f52ffa7d",
+  "digest": "03e2fb959b7e7dafdef04d89f22c86aed33f3309c267d60878523f5e034f4790",
   "access": {
     "key": "access",
     "default": "all"

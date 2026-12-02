@@ -3,7 +3,7 @@
   "t1": [],
   "id": "linear",
   "name": "Linear",
-  "package": "@joe-broadhead/opencode-linear",
+  "package": "@we-the-rebel-alliance/linear-plugin",
   "version": "0.0.8",
   "private": true,
   "pluginId": "linear.workspace",
@@ -595,7 +595,7 @@
       "body_lines": 50
     }
   },
-  "digest": "bc1db9b1c8bbffa4f43cba2d2d75dbbc30457fe7b7c10287f16fc208ff229fca",
+  "digest": "a8029630e84d4037560bb79bf60dad420f81b277892b63b70216fb51f6550958",
   "access": {
     "key": "access",
     "default": "all"

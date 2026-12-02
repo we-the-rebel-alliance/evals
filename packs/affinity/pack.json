@@ -3,7 +3,7 @@
   "t1": [],
   "id": "affinity",
   "name": "Affinity",
-  "package": "@joe-broadhead/opencode-affinity",
+  "package": "@we-the-rebel-alliance/affinity-plugin",
   "version": "0.0.7",
   "private": true,
   "pluginId": "affinity.crm",
@@ -756,7 +756,7 @@
       "body_lines": 92
     }
   },
-  "digest": "20faac88cf4c50bbd7a1add736ae1126bb38637d43d666f83913b0d9c76d163d",
+  "digest": "c6b540bfb0cc1c686a7563647a51a41662101feae49f6bd035d4e281e250ceec",
   "access": {
     "key": "access",
     "default": "all"

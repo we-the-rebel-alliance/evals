@@ -8,6 +8,8 @@ holdouts/
 *.jsonl
 *.trace.json
 node_modules/
+site/
+.venv/
 .DS_Store
 *.log
 .env

@@ -2,7 +2,7 @@
   "schema": "oc-pack/1",
   "id": "utilities",
   "name": "Utilities",
-  "package": "@joe-broadhead/opencode-utilities",
+  "package": "@we-the-rebel-alliance/utilities-plugin",
   "version": "0.0.6",
   "private": true,
   "pluginId": "utilities.local",
@@ -213,7 +213,7 @@
     "denied": 0,
     "skills": 3
   },
-  "digest": "ee943b0384a45f3ce94f00b14fdb64c0e052be3a73304aa42f727fd6c74592ee",
+  "digest": "81405e52fc684693142df0ce916ed31c976934bbe6e5bf745a4c3765a42a736e",
   "t1": [],
   "egress": [
     "api.open-meteo.com",

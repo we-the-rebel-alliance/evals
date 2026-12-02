@@ -232,7 +232,7 @@ test("6: evals select records the wide cases' first-pass trials once and refuses
 
 test("6: evals policy says that only evals report decides the statistical claim", () => {
   assert.match(readFileSync(join(import.meta.dirname, "..", "src", "cli.mjs"), "utf8"), /It computes no interval: the statistical claim .* is `evals report`'s/)
-  assert.match(readFileSync(join(import.meta.dirname, "..", "docs", "running.md"), "utf8"), /`evals report` decides/)
+  assert.match(readFileSync(join(import.meta.dirname, "..", "docs", "guides", "running.md"), "utf8"), /`evals report` decides/)
 })
 
 // ---------------------------------------------------------------------------------------------- 7: live-writes.json holds aliases

@@ -1,6 +1,6 @@
 // The `container` isolation backend: one Docker container per trial, on its own internal network with no gateway, whose
 // only way out is the batch's CONNECT-only egress proxy. The design, its threat model and its proof of concept are in
-// docs/running.md#isolation; in short:
+// docs/guides/running.md#isolation; in short:
 //
 //   batch   an egress network (an ordinary bridge) and the proxy on it (docker/egress-proxy.mjs, as nobody, read-only,
 //           no capabilities), allowing CONNECT to port 443 of the allow-list and nothing else;
@@ -27,7 +27,7 @@ import { parseAllow } from "../../docker/egress-proxy.mjs"
 import { tail } from "./secrets.mjs"
 
 export const DOCKER_DIR = resolve(import.meta.dirname, "..", "..", "docker")
-export const IMAGE_REPO = "opencode-evals-sandbox"
+export const IMAGE_REPO = "evals-sandbox"
 export const DEFAULT_ALLOW = ["api.anthropic.com", "platform.claude.com", "console.anthropic.com", "claude.ai"]
 export const DEFAULT_LIMITS = { memory_mb: 4096, cpus: 2, pids: 512, tmpfs_mb: 256, disk_mb: 2048, disk_floor_mb: 2048, inodes: 200_000, inode_floor: 100_000, measure_s: 10, max_parallel: 8, tunnels_per_trial: 16, tunnels_total: 64 }
 export const CONTAINER_BIN = "/opt/evals/bin"

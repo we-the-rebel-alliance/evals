@@ -46,28 +46,28 @@ committed, and nothing in the repository may reference a machine path: `evals pr
 | `EVALS_MODELS_CATALOG` | `$XDG_CACHE_HOME/opencode/models.json` | OpenCode's models.dev cache, the only source of a model price |
 | `EVALS_TMP` | `/var/tmp/evals` for `evals run`, the system temp for T1 | where a live run's sandboxes (on disk, not a memory-backed `/tmp`) and a T1 run's scratch tree are made |
 | `EVALS_OPENCODE_BIN` | `opencode` on `PATH` | the host `evals run` uses when `--host` names no stock version |
-| `EVALS_AUTH` | unset | `evals run`'s credential profile when `--auth` is not given ([running.md](running.md#credentials)) |
+| `EVALS_AUTH` | unset | `evals run`'s credential profile when `--auth` is not given ([running](../guides/running.md#credentials)) |
 | `EVALS_AUTH_CREDENTIAL` | `Claude Agent` | the stored OpenCode credential the `claude-agent` profile exports |
 | `CLAUDE_AGENT_SDK_VERSION` | unset | required by the `claude-agent` profile, and passed to its runs |
-| `EVALS_ISOLATION` | `container` | `evals run`'s isolation backend when `--isolation` is not given; `none` is refused for every run without `--unsafe-no-isolation` ([running.md](running.md#isolation)) |
+| `EVALS_ISOLATION` | `container` | `evals run`'s isolation backend when `--isolation` is not given; `none` is refused for every run without `--unsafe-no-isolation` ([running](../guides/running.md#isolation)) |
 | `EVALS_EGRESS_ALLOW` | the four Anthropic hosts | the egress proxy's allow-list, comma separated host names (below) |
 | `EVALS_CONTAINER_MEMORY_MB`, `_CPUS`, `_PIDS`, `_TMPFS_MB`, `_DISK_MB`, `_INODES`, `_MEASURE_S`, `_MAX_PARALLEL` | 4096, 2, 512, 256, 2048, 200000, 10, 8 | a trial container's limits (below) |
 | `EVALS_DISK_FLOOR_MB`, `EVALS_INODE_FLOOR` | 2048, 100000 | a trial is stopped when the filesystem under the sandboxes has less free space, or fewer free inodes |
 | `EVALS_EGRESS_TUNNELS_PER_TRIAL`, `EVALS_EGRESS_TUNNELS_TOTAL` | 16, 64 | the egress proxy's caps on open tunnels |
 | `EVALS_PROXY_NODE` | the Node running the harness | the Node binary the egress proxy runs on, mounted read-only |
-| `EVALS_CONTAINER_IMAGE` | `opencode-evals-sandbox:<digest of docker/>` | the sandbox image, when not the one `evals isolation build` makes |
+| `EVALS_CONTAINER_IMAGE` | `evals-sandbox:<digest of docker/>` | the sandbox image, when not the one `evals isolation build` makes |
 | `EVALS_DOCKER` | `docker` on `PATH` | the docker client |
 | `EVALS_CLAUDE_BIN` | `claude` on `PATH` | the `claude` mounted into a trial for the Claude Agent provider |
 | `EVALS_NODE_BIN` | `node` on `PATH` | the Node mounted at `/opt/evals/bin/node` in a trial that uses browse (its MCP server, `bin/mcp.mjs`, runs on Node; the image has none) |
-| `EVALS_ROUTE_TIMEOUT_S` | `60` | how long the preflight and each run wait for their model to route on the trial's server ([running.md](running.md#credentials)) |
-| `EVALS_RUN_OVERHEAD_S` | `120` | what one run costs beyond its timeout, for the credential's horizon ([running.md](running.md#credentials)) |
+| `EVALS_ROUTE_TIMEOUT_S` | `60` | how long the preflight and each run wait for their model to route on the trial's server ([running](../guides/running.md#credentials)) |
+| `EVALS_RUN_OVERHEAD_S` | `120` | what one run costs beyond its timeout, for the credential's horizon ([running](../guides/running.md#credentials)) |
 | `EVALS_OPENCODE_CORE` | unset | a pinned `@opencode/core` whose tool registry a test compares the built-in tool list with |
-| `EVALS_WORLD_<ID>` | unset | a plugin's world, a directory with `world.json` or a module ([running.md](running.md#worlds)) |
+| `EVALS_WORLD_<ID>` | unset | a plugin's world, a directory with `world.json` or a module ([running](../guides/running.md#worlds)) |
 
 ## The container backend
 
 `evals run --isolation container`, the default, runs each trial in its own Docker container behind an egress proxy
-([running.md](running.md#the-container-backend)). Its settings are the owner's: the store's `caps.json` (or the file
+([running](../guides/running.md#the-container-backend)). Its settings are the owner's: the store's `caps.json` (or the file
 `EVALS_CAPS` names) and the environment, which wins. A case, an arm or a world cannot change them.
 
 ```json
@@ -77,7 +77,7 @@ committed, and nothing in the repository may reference a machine path: `evals pr
     "memory_mb": 4096, "cpus": 2, "pids": 512, "tmpfs_mb": 256,
     "disk_mb": 2048, "disk_floor_mb": 2048, "inodes": 200000, "inode_floor": 100000, "measure_s": 10,
     "max_parallel": 8, "tunnels_per_trial": 16, "tunnels_total": 64,
-    "image": "opencode-evals-sandbox:<tag>",
+    "image": "evals-sandbox:<tag>",
     "assets": [
       { "name": "browse-bin", "host": "/abs/path/browse-bin" },
       { "name": "native-cache", "host": "/abs/path/native-cache", "copyTo": ".cache" }
@@ -127,7 +127,7 @@ coverage table says so rather than pretending.
 ## Cases
 
 A case is a markdown file in `cases/<plugin>/`, compiled to `cases/<plugin>/<id>.json` and frozen into
-`evals.lock`. The format is in `docs/design.md`, and `cases/x/small-bounded-search.md` is the worked example.
+`evals.lock`. The format is in `docs/development/architecture.md`, and `cases/x/small-bounded-search.md` is the worked example.
 
 A case may not be edited inside a comparison: `evals.lock` holds the case-set and grader digests, and
 `evals verify` fails when either moved.

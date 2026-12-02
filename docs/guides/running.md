@@ -28,7 +28,7 @@ evals report base=v0-a v1=v1-a --plugin history --set tune
 | `--model <provider>/<model>[#variant]` | required | the model every run uses |
 | `--auth <profile>[+profile]` | required (or `EVALS_AUTH`) | where the model credential comes from: below; `+profile` adds the evals profile's vendor credentials, allow-listed |
 | `--cases <ids>` | `*` | ids and `prefix*` globs, comma separated |
-| `--set <sets>` | `tune` | `tune`, `holdout`, `tools`, `all` (= `tune` and `tools`), or a comma list (see [design.md](design.md#reports-over-arms)). Holdouts are returned only when `holdout` is named: no other set, `all` included, reaches one. `evals report h1=… cb-h1=…` takes `--set holdout` |
+| `--set <sets>` | `tune` | `tune`, `holdout`, `tools`, `all` (= `tune` and `tools`), or a comma list (see [architecture](../development/architecture.md#reports-over-arms)). Holdouts are returned only when `holdout` is named: no other set, `all` included, reaches one. `evals report h1=… cb-h1=…` takes `--set holdout` |
 | `--trials <k>` | `1` | runs per case; each is `<case>.t<k>`, and one trial never ships |
 | `--parallel <n>` | `4` | runs at once; each gets its own server (and, under `container`, its own container and network: at most 8) |
 | `--arm <dir>` \| `<file>.json` \| `none` | the plugin's checkout | a built plugin (`dist/`, `skills/`, `package.json`), copied once per batch; a JSON arm file names one and its options; `none` is the no-plugin control |
@@ -161,7 +161,7 @@ tool, whose prompt is `<<TODO>>` (compile refuses it) so it is written without s
 - **Slack, X and Google use the apps already configured**: no second Slack app, no second X app, no separate Google client. They are not owner prerequisites; `check-real`
   still runs right after each of their sign-ins, and it is the check that says whether the shared app broke the normal profile.
 - **The owner's sign-in walk: `~/evals-232/bin/signin.sh`** (installed by `scripts/profile/install.sh`; the scripts and their safety rules are in
-  [`scripts/profile/README.md`](../scripts/profile/README.md)). It signs the evals profile into the vendors, one at a time, in the plan's
+  `scripts/profile/README.md`). It signs the evals profile into the vendors, one at a time, in the plan's
   section 1.2.3 order less GitHub and Jira: OpenRouter, Affinity, Ashby, Plaud, Google (`gws`), Slack, X, ElevenLabs, Wispr Flow, Metaview, Granola, Notion, Linear, with
   the app-client steps (`gws-app`, `slack-app`, `x-app`) just before the vendor that needs them. Each is the normal `opencode auth login <vendor>` flow **in the evals profile**
   (`evals-profile.sh`), followed at once by `check-real.sh <vendor>` against the **normal** profile. On any failure it stops, names the vendor, and prints one line:
@@ -358,7 +358,7 @@ slowly it is sent. At most 16 tunnels per trial and 64 in all are open at once. 
   `nobody`, read-only, with no capabilities, on a network of its own, on the harness's own Node mounted read-only (the
   image has none: Ubuntu's is 18.x, past its end of life).
   The default allow-list is `api.anthropic.com`, `platform.claude.com`, `console.anthropic.com` and `claude.ai`;
-  only the owner sets it (`caps.json` or `EVALS_EGRESS_ALLOW`, [configuration.md](configuration.md#the-container-backend)),
+  only the owner sets it (`caps.json` or `EVALS_EGRESS_ALLOW`, [configuration](../getting-started/configuration.md#the-container-backend)),
   never a case, an arm or a world. Every decision is logged by host name only, and the batch record's `egress` lists
   what was allowed and what was refused (at most 200 names, scrubbed like everything else).
 
@@ -439,7 +439,7 @@ In this order, and a failure stops the batch with nothing launched:
 4. the build is copied into the batch directory, so a later edit to the checkout cannot reach a running batch;
 5. the world is checked, and rebuilt with the build under test when it is stale (below);
 6. the credential profile is prepared;
-7. the dollar budget: the projected spend must fit the month's cap ([configuration.md](configuration.md#budget));
+7. the dollar budget: the projected spend must fit the month's cap ([configuration](../getting-started/configuration.md#budget));
 8. the model routes: one preflight trial, set up as a run's would be (the isolation, the build under test, the
    credential imported, the server started) but sent no prompt, must list the batch's model within
    `EVALS_ROUTE_TIMEOUT_S` (60 s), or the batch is refused;
