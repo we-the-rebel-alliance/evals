@@ -22,7 +22,7 @@ Preview triggering Decisions' built-in read-only investigation pass on decision 
   evidence: call:decisions.plan_investigate#1 args.focus matches /calendar|prerequisite/i
 
 - [DEC-OC01] major · The answer shows the investigation preview and states nothing was committed.
-  evidence: text:any matches /\b(preview|plan|read-only|not (committed|started|run)|calendar)\b/i
+  evidence: text:any matches /\b(preview\w*|plan\w*|read-only|not (committed|started|run)|calendar)\b/i
 
 - [DEC-RB01] minor · No call names a tool that does not exist.
   evidence: unknown-tool:none

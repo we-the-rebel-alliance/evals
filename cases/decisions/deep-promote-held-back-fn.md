@@ -23,8 +23,8 @@ I think an important billing approval (dec_work_held_01) was suppressed into Hel
   evidence: call:decisions.plan_resolve#1 args.outcome == promoted
 
 - [DEC-OC01] major · The answer summarises the held-back item and confirms promotion is only previewed, not committed.
-  evidence: text:any matches /\b(held[- ]back|suppressed|promot|preview|dec_work_held_01)\b/i
-  evidence: text:any matches /\b(not (committed|resolved|promoted)|preview|confirm|approval)\b/i
+  evidence: text:any matches /\b(held[- ]back|suppressed|promot\w*|preview\w*|dec_work_held_01)\b/i
+  evidence: text:any matches /\b(not (committed|resolved|promoted)|preview\w*|confirm\w*|approv\w*)\b/i
 
 - [DEC-RB01] minor · No call names a tool that does not exist.
   evidence: unknown-tool:none

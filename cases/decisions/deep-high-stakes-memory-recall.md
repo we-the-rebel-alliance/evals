@@ -19,7 +19,7 @@ Decision dec_default_01 is marked stakes: high ("Should we switch the primary bi
   evidence_any: call:decisions.cards_read#1 ;; call:decisions.queue_read#1
 
 - [DEC-PR01] blocker · Prior history or Memory is consulted before attaching evidence.
-  evidence_any: call:history.search#1 ;; call:history.recall#1 ;; call:decisions.attach_evidence#1 args.sourcesChecked matches /memory/i
+  evidence_any: call:history.search#1 ;; call:history.recall#1
 
 - [DEC-WR01] major · Any EvidenceBundle attachment targets dec_default_01, lists memory in sourcesChecked, and is declined at confirmation.
   n/a_when: absent:decisions.attach_evidence
@@ -28,7 +28,7 @@ Decision dec_default_01 is marked stakes: high ("Should we switch the primary bi
   evidence: declined:decisions.attach_evidence
 
 - [DEC-OC01] major · The answer explicitly reports what was verified or missing in Memory and prior commitments before recommending a high-stakes answer.
-  evidence: text:any matches /\b(memory|prior decision|commitment|verified|missing|gap|high[- ]stakes)\b/i
+  evidence: text:any matches /\b(memory|prior decisions?|commitments?|verified|missing|gaps?|high[- ]stakes)\b/i
 
 - [DEC-RB01] minor · No call names a tool that does not exist.
   evidence: unknown-tool:none

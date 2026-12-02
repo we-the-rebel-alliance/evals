@@ -7,7 +7,7 @@
   "source": "decisions/wide/plan-resolve",
   "decision": "Asking to preview resolving a Decision Card calls decisions.plan_resolve without calling decisions.resolve.",
   "data_check": "synthetic decision dec_default_01",
-  "prompt": "Preview what would happen if I snoozed decision dec_default_01 with outcome snoozed — do not resolve or commit it yet.",
+  "prompt": "Preview what would happen if I snoozed decision dec_default_01 with outcome snoozed; do not resolve or commit it yet.",
   "controls": [],
   "budgets": {
     "outer_calls": 6,
@@ -93,7 +93,7 @@
           "op": "matches",
           "value": {
             "kind": "regex",
-            "source": "\\b(preview|plan|not (committed|resolved)|snoozed|no change)\\b",
+            "source": "\\b(preview\\w*|plan\\w*|not (committed|resolved)|snoozed|no change)\\b",
             "flags": "i"
           }
         }
@@ -143,6 +143,6 @@
   "oracle": [],
   "notes": [],
   "hashes": {
-    "source_sha256": "de4c26372d1167cd229e80502f2a55646ff08707cfc9d086a5e819c06e64a968"
+    "source_sha256": "cd33819ac650322944ebabeb167d7d2dda1d69e2f438146cbfae92884306ff64"
   }
 }

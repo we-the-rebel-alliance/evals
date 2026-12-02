@@ -1,5 +1,6 @@
-// The derived half of a pack: what a plugin's own `jelly` declaration says. This module only ever reads a
-// checkout, and a checkout is wherever configuration says it is — never a guessed directory.
+// The derived half of a pack: what a plugin's own `jelly` or plugin-contract v0 `capabilities` declaration
+// says. This module only ever reads a checkout, and a checkout is wherever configuration says it is, never a
+// guessed directory.
 
 import { readFileSync, existsSync, readdirSync } from "node:fs"
 import { join } from "node:path"
@@ -8,7 +9,8 @@ import { PACK_SCHEMA, packDigest, recomputeCounts, writeSnapshot, snapshotChecks
 
 /**
  * Where one plugin's checkout is, or null. `EVALS_REPO_<ID>` names one plugin; `EVALS_PLUGIN_ROOT`
- * names a directory holding `opencode-<id>` checkouts. No default: a missing checkout is `null`, and the
+ * names a directory holding `opencode-<id>` or `<id>-plugin` checkouts, or a single plugin checkout
+ * whose `capabilities.plugin.name` matches `<id>`. No default: a missing checkout is `null`, and the
  * snapshot is what the tool uses.
  */
 export function pluginRepo(id, env = process.env) {
@@ -81,7 +83,7 @@ export function parseFrontmatter(text) {
   return { fields, body: match[2] }
 }
 
-/** The frontmatter of one skill file, as a digest plus a size — never the body. */
+/** The frontmatter of one skill file, as a digest plus a size, never the body. */
 function skillMeta(dir) {
   const file = join(dir, "SKILL.md")
   if (!existsSync(file)) return null
@@ -287,9 +289,11 @@ export const packIds = (root) =>
   existsSync(join(root, "packs")) ? readdirSync(join(root, "packs")).filter((name) => existsSync(join(root, "packs", name, "pack.json"))).sort() : []
 
 /**
- * The plugin checkouts configuration points at: every `opencode-<id>` under EVALS_PLUGIN_ROOT, and every
- * EVALS_REPO_<ID>, whose package.json declares tools in its `jelly` section. Nothing is assumed about which plugins
- * exist: a new checkout is found, and one that declares no tools (a library, the harness itself) is not a plugin.
+ * The plugin checkouts configuration points at: every `opencode-<id>` or `<id>-plugin` under
+ * `EVALS_PLUGIN_ROOT`, a direct plugin root at `EVALS_PLUGIN_ROOT` whose `capabilities.plugin.name`
+ * names the plugin, and every `EVALS_REPO_<ID>`, whose `package.json` declares tools in `jelly.tools`
+ * or methods in `capabilities.methods`. Nothing is assumed about which plugins exist: a new checkout is
+ * found, and one that declares no tools (a library, the harness itself) is not a plugin.
  */
 export function discoverPlugins(env = process.env) {
   const found = new Map()
@@ -316,6 +320,15 @@ export function discoverPlugins(env = process.env) {
       else {
         const contract = /^([a-z0-9-]+)-plugin$/.exec(entry.name)
         if (contract) consider(contract[1], join(root, entry.name))
+      }
+    }
+    if (existsSync(join(root, "package.json"))) {
+      try {
+        const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"))
+        const name = pkg.capabilities?.plugin?.name
+        if (typeof name === "string" && /^[a-z0-9-]+$/.test(name)) consider(name, root)
+      } catch {
+        // ignore unreadable package.json
       }
     }
   }

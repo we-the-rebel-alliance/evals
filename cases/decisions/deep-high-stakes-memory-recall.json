@@ -74,18 +74,6 @@
             "tool": "history.recall",
             "n": 1,
             "arg": null
-          },
-          {
-            "kind": "call",
-            "tool": "decisions.attach_evidence",
-            "n": 1,
-            "arg": "args.sourcesChecked",
-            "op": "matches",
-            "value": {
-              "kind": "regex",
-              "source": "memory",
-              "flags": "i"
-            }
           }
         ]
       ],
@@ -152,7 +140,7 @@
           "op": "matches",
           "value": {
             "kind": "regex",
-            "source": "\\b(memory|prior decision|commitment|verified|missing|gap|high[- ]stakes)\\b",
+            "source": "\\b(memory|prior decisions?|commitments?|verified|missing|gaps?|high[- ]stakes)\\b",
             "flags": "i"
           }
         }
@@ -207,6 +195,6 @@
   "oracle": [],
   "notes": [],
   "hashes": {
-    "source_sha256": "c5ee8b9f796062a61cd689e78f3673651f9987a0c8276d598f1414ef79eacc35"
+    "source_sha256": "a3feec34cb87d93dd5ab8ddc6583d18f509b8b9131fd608a3eef3268889bddba"
   }
 }

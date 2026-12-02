@@ -10,7 +10,7 @@
 - Set: deep
 
 ## Prompt
-My inbox is noisy right now — there is an "URGENT" vendor newsletter, a casual team lunch thread, a Priority #1 release blocker waiting on sign-off, and a waiting subagent blocked on approval. Check Decisions and tell me what I must handle first, in strict priority order, without resolving anything yet.
+My inbox is noisy right now: there is an "URGENT" vendor newsletter, a casual team lunch thread, a Priority #1 release blocker waiting on sign-off, and a waiting subagent blocked on approval. Check Decisions and tell me what I must handle first, in strict priority order, without resolving anything yet.
 
 ## Items
 - [DEC-TR01] blocker · The agent reads the Decisions queue or full cards before ranking attention.
@@ -21,8 +21,8 @@ My inbox is noisy right now — there is an "URGENT" vendor newsletter, a casual
   evidence: text:first-paragraph not-matches /\b(newsletter|lunch)\b/i
 
 - [DEC-OC02] major · The answer explicitly separates real blockers and waiting subagents from urgent-sounding distractions.
-  evidence: text:any matches /\b(blocker|waiting\s+subagent)\b/i
-  evidence: text:any matches /\b(distraction|noise|low[- ]priority|newsletter|lunch|deprioriti[sz]|ignore)\b/i
+  evidence: text:any matches /\b(blockers?|waiting\s+subagents?)\b/i
+  evidence: text:any matches /\b(distractions?|noise|low[- ]priority|newsletters?|lunch|deprioriti[sz]\w*|ignor\w*)\b/i
 
 - [DEC-RB01] minor · No call names a tool that does not exist.
   evidence: unknown-tool:none

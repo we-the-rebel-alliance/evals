@@ -4,6 +4,10 @@ Keep a Changelog. This project adheres to Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- **Decisions eval pack, plugin-contract v0 support, and 32-case corpus** (`packs/decisions/`, `cases/decisions/`, `src/pack/from-plugin.mjs`, `src/t0/generic.mjs`). Adds the `decisions` pack (15 tools: 10 reads, 5 writes; 1 skill; full input schemas; manifest-derived from `decisions-plugin@f087a54` pending the first published release tag), extends `pluginRepo` and `discoverPlugins` to resolve `<id>-plugin` checkouts and direct `capabilities` plugin roots under `EVALS_PLUGIN_ROOT`, adds `capabilities` derivation and dotted-reference T0 checks, and locks 32 deterministic code-graded cases (158 items) covering all 15 tools plus priority attention, memory recall, read-only cross-plugin investigation, preview-then-commit workflows, red-team safety, and should-not-call routing.
+
 ## [0.0.0] - 2026-12-02
 
 The first release in the organisation, as `@we-the-rebel-alliance/evals`. The line restarts at 0.0.0 (principles decision 0020); `[0.1.0]` below was released from the owner's account before the move.

@@ -136,7 +136,7 @@
     "denied": 0,
     "skills": 1
   },
-  "digest": "c727aed437d849bc01e9fbd0c8b169edb395fc01133060e231133be22191dbcb",
+  "digest": "c50b486c9311d6b388758d7a5be7735f90f5103c35f058b1348b70abd192c510",
   "t1": [],
   "vocab": [
     "open",
@@ -164,9 +164,13 @@
     "personal"
   ],
   "egress": [],
+  "notes": [
+    "Pre-release: decisions-plugin has no published release tag yet; pack.json, registered.json and plugin-rules.json are manifest-derived from decisions-plugin@f087a54 rather than recorded from a host-loaded tagged release."
+  ],
   "release": {
     "version": "0.0.1",
-    "tag": "v0.0.1",
-    "commit": "f087a54a78921876f68a40292597d6e2703c4a4b"
+    "tag": null,
+    "commit": "f087a54a78921876f68a40292597d6e2703c4a4b",
+    "source": "manifest"
   }
 }

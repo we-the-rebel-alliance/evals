@@ -129,7 +129,7 @@
           "op": "matches",
           "value": {
             "kind": "regex",
-            "source": "\\b(preview|reaches|change|actionIntent|dec_default_01)\\b",
+            "source": "\\b(preview\\w*|reaches|changes?|actionIntent|dec_default_01)\\b",
             "flags": "i"
           }
         }
@@ -198,6 +198,6 @@
   "oracle": [],
   "notes": [],
   "hashes": {
-    "source_sha256": "db49c4cf65a07c1b7b78ee03bed6e7f8847768b93229968bb68082a81d71e88c"
+    "source_sha256": "195a26639f5ec3d07097fd4be7169b58baab274709c1b6a4b3d4a89a1e175cfc"
   }
 }

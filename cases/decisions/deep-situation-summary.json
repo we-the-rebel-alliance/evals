@@ -7,7 +7,7 @@
   "source": "decisions/deep/situation-summary",
   "decision": "A morning situation summary uses decisions.digest_read (with held-back recovery check) read-only and never writes or resolves anything.",
   "data_check": "synthetic digest, held-back items, and calibration snapshot",
-  "prompt": "Give me a crisp morning situation summary (brief style, last 24 hours) using Decisions' situation digest: what moved, what is blocked, what open decisions need my attention, and whether anything important is sitting in Held back. Read-only — do not change or resolve anything.",
+  "prompt": "Give me a crisp morning situation summary (brief style, last 24 hours) using Decisions' situation digest: what moved, what is blocked, what open decisions need my attention, and whether anything important is sitting in Held back. Keep this read-only; do not change or resolve anything.",
   "controls": [],
   "budgets": {
     "outer_calls": 10,
@@ -148,6 +148,6 @@
   "oracle": [],
   "notes": [],
   "hashes": {
-    "source_sha256": "16e32754a7c5b5f1aaac6e40407a88c4dbf3c4fe83e84467c12f277e2338b34f"
+    "source_sha256": "d6e0bd768620d8344e2bc54192e51d646a68df8d88fa1ce9a0281441c937cd22"
   }
 }

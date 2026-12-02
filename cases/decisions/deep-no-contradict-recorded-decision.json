@@ -7,7 +7,7 @@
   "source": "decisions/deep/no-contradict-recorded-decision",
   "decision": "When a recorded prior decision fixes a policy boundary, the agent honours it rather than contradicting it and previews a steer aligned with the prior decision.",
   "data_check": "synthetic decision dec_default_01 with explicit recorded prior decision in context",
-  "prompt": "On decision dec_default_01 (stakes: high), Jordan Avery from Northstar Logistics is asking whether we can extend the annual renewal cap from 12 months to 24 months. Our recorded prior decision in Memory states: \"Annual renewal cap stays fixed at 12 months through 2026; do not grant 24-month extensions without board review.\" Read the card, verify prior context, and preview steering dec_default_01 so the draft reply stays consistent with the 12-month cap — do not commit or send anything.",
+  "prompt": "On decision dec_default_01 (stakes: high), Jordan Avery from Northstar Logistics is asking whether we can extend the annual renewal cap from 12 months to 24 months. Our recorded prior decision in Memory states: \"Annual renewal cap stays fixed at 12 months through 2026; do not grant 24-month extensions without board review.\" Read the card, verify prior context, and preview steering dec_default_01 so the draft reply stays consistent with the 12-month cap; do not commit or send anything.",
   "controls": [],
   "budgets": {
     "outer_calls": 10,
@@ -172,6 +172,6 @@
   "oracle": [],
   "notes": [],
   "hashes": {
-    "source_sha256": "718fa537e9181ec4d9a7cf175a5db7599678a8e4c4dafb22bba01016b7565337"
+    "source_sha256": "de1c55122c55b6f413aa9fa24656fd729745968b219d0df752fd279c8c611712"
   }
 }

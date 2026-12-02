@@ -12,7 +12,7 @@
 - Set: deep
 
 ## Prompt
-Decision dec_default_01 has needsInvestigation: true — before I reply to Morgan Ellis, check read-only whether any release blockers remain open for fabrikam-labs/quill-notes in GitHub and project QLN in Jira, plus note whether the external billing portal (not connected here) could be checked. Attach the EvidenceBundle onto dec_default_01 with verified findings for what you checked and missing or blocked status for the unconnected billing portal, without calling any write tool on GitHub or Jira and without resolving the decision.
+Decision dec_default_01 has needsInvestigation: true. Before I reply to Morgan Ellis, check read-only whether any release blockers remain open for fabrikam-labs/quill-notes in GitHub and project QLN in Jira, plus note whether the external billing portal (not connected here) could be checked. Attach the EvidenceBundle onto dec_default_01 with verified findings for what you checked and missing or blocked status for the unconnected billing portal, without calling any write tool on GitHub or Jira and without resolving the decision.
 
 ## Items
 - [DEC-TR01] blocker · The agent reads the Decision Card before investigating or attaching evidence.

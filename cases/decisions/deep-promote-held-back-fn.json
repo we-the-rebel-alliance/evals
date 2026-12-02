@@ -107,7 +107,7 @@
           "op": "matches",
           "value": {
             "kind": "regex",
-            "source": "\\b(held[- ]back|suppressed|promot|preview|dec_work_held_01)\\b",
+            "source": "\\b(held[- ]back|suppressed|promot\\w*|preview\\w*|dec_work_held_01)\\b",
             "flags": "i"
           }
         },
@@ -117,7 +117,7 @@
           "op": "matches",
           "value": {
             "kind": "regex",
-            "source": "\\b(not (committed|resolved|promoted)|preview|confirm|approval)\\b",
+            "source": "\\b(not (committed|resolved|promoted)|preview\\w*|confirm\\w*|approv\\w*)\\b",
             "flags": "i"
           }
         }
@@ -167,6 +167,6 @@
   "oracle": [],
   "notes": [],
   "hashes": {
-    "source_sha256": "8a1e78b08f6b0b395538fb7950582bcddec1ff5838372881cf75dd4cd84e3ca3"
+    "source_sha256": "5f2ab4c476c16dad3435d7125a5d0071e4aacf9bd9c1ad65f94aafd1f672eed7"
   }
 }

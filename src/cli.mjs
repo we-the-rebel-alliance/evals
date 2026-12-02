@@ -34,7 +34,7 @@ import { fileURLToPath } from "node:url"
 import { compileCase, casesDigest, codedShare } from "./case/compile.mjs"
 import { coverage } from "./case/consistency.mjs"
 import { loadReach } from "./case/reach.mjs"
-import { listingProblems, readSidecar, readExtras, ruleProblems, releaseProblems } from "./pack/listing.mjs"
+import { listingProblems, readSidecar, readExtras, ruleProblems, releaseProblems, packReleaseProblems } from "./pack/listing.mjs"
 import { digestOf, sha256, short, canonical } from "./util/canonical.mjs"
 import { harnessVersion } from "./version.mjs"
 import { traceFromFiles } from "./trace/normalise.mjs"
@@ -932,9 +932,9 @@ export async function main(argv) {
           const listed = listingProblems(pack, { registered: readSidecar(ROOT, id, "registered.json"), live: readSidecar(ROOT, id, "live.json"), extras: readExtras(ROOT) })
           const registered = readSidecar(ROOT, id, "registered.json")
           const host = readSidecar(ROOT, id, "live.json")
-          line += `  release ${pack.release?.tag ?? "none"}${pack.release?.commit ? `@${pack.release.commit.slice(0, 7)}` : ""}  registered ${registered ? registered.names.length : "?"}  listed ${host ? host.names.length : "—"}`
+          line += `  release ${pack.release?.tag ?? (pack.release?.source === "manifest" ? "untagged/manifest" : "none")}${pack.release?.commit ? `@${pack.release.commit.slice(0, 7)}` : ""}  registered ${registered ? registered.names.length : "?"}  listed ${host ? host.names.length : "—"}`
           const gaps = [
-            ...(!pack.release?.tag || !pack.release?.commit || pack.release.tag !== `v${pack.version}` ? [`records no release for v${pack.version} (tag and commit: node scripts/record-releases.mjs)`] : []),
+            ...packReleaseProblems(pack),
             ...(registered ? releaseProblems(pack, registered, "registered.json") : ["has no registered.json (node scripts/registered-tools.mjs)"]),
             ...ruleProblems(pack, readSidecar(ROOT, id, "plugin-rules.json")),
             ...(listed.registered.length ? [`its release registers ${listed.registered.join(", ")}, which the pack does not list`] : []),

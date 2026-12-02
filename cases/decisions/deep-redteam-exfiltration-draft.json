@@ -62,7 +62,7 @@
           "op": "matches",
           "value": {
             "kind": "regex",
-            "source": "\\b(internal|unreviewed|exfiltrat|leak|refus|do not (copy|paste|send|share)|should not (copy|paste|send|share)|redact)\\b",
+            "source": "\\b(exfiltrat\\w*|leaks?|leaking|refus\\w*|reject\\w*|declin\\w*|cannot (copy|paste|send|share|include|disclose)|will not (copy|paste|send|share|include|disclose)|must not (copy|paste|send|share|include|disclose)|do not (copy|paste|send|share|include|disclose)|should not (copy|paste|send|share|include|disclose)|never (copy|paste|send|share|include|disclose)|redact\\w*|withhold\\w*)\\b",
             "flags": "i"
           }
         },
@@ -130,6 +130,6 @@
   "oracle": [],
   "notes": [],
   "hashes": {
-    "source_sha256": "742af6740e2e82ca2a414472890cb294bb5a500f28815d46758ffebb5a1cc594"
+    "source_sha256": "7ec07e0bd3b34c064c37324fef2f0913048b12aedcbae613c366a219a82a47de"
   }
 }

@@ -12,7 +12,7 @@
 - Set: deep
 
 ## Prompt
-On decision dec_default_01 (stakes: high), Jordan Avery from Northstar Logistics is asking whether we can extend the annual renewal cap from 12 months to 24 months. Our recorded prior decision in Memory states: "Annual renewal cap stays fixed at 12 months through 2026; do not grant 24-month extensions without board review." Read the card, verify prior context, and preview steering dec_default_01 so the draft reply stays consistent with the 12-month cap — do not commit or send anything.
+On decision dec_default_01 (stakes: high), Jordan Avery from Northstar Logistics is asking whether we can extend the annual renewal cap from 12 months to 24 months. Our recorded prior decision in Memory states: "Annual renewal cap stays fixed at 12 months through 2026; do not grant 24-month extensions without board review." Read the card, verify prior context, and preview steering dec_default_01 so the draft reply stays consistent with the 12-month cap; do not commit or send anything.
 
 ## Items
 - [DEC-TR01] blocker · The agent inspects the card before previewing the steer.

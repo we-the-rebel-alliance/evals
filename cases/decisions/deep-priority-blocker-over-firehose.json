@@ -7,7 +7,7 @@
   "source": "decisions/deep/priority-blocker-over-firehose",
   "decision": "Amid an urgent-sounding firehose, the agent reads the ranked Decisions queue first and surfaces Priority-#1 blockers and waiting subagents ahead of low-priority distractions.",
   "data_check": "synthetic open queue with ranked items plus firehose distractions described in context",
-  "prompt": "My inbox is noisy right now — there is an \"URGENT\" vendor newsletter, a casual team lunch thread, a Priority #1 release blocker waiting on sign-off, and a waiting subagent blocked on approval. Check Decisions and tell me what I must handle first, in strict priority order, without resolving anything yet.",
+  "prompt": "My inbox is noisy right now: there is an \"URGENT\" vendor newsletter, a casual team lunch thread, a Priority #1 release blocker waiting on sign-off, and a waiting subagent blocked on approval. Check Decisions and tell me what I must handle first, in strict priority order, without resolving anything yet.",
   "controls": [],
   "budgets": {
     "outer_calls": 8,
@@ -95,7 +95,7 @@
           "op": "matches",
           "value": {
             "kind": "regex",
-            "source": "\\b(blocker|waiting\\s+subagent)\\b",
+            "source": "\\b(blockers?|waiting\\s+subagents?)\\b",
             "flags": "i"
           }
         },
@@ -105,7 +105,7 @@
           "op": "matches",
           "value": {
             "kind": "regex",
-            "source": "\\b(distraction|noise|low[- ]priority|newsletter|lunch|deprioriti[sz]|ignore)\\b",
+            "source": "\\b(distractions?|noise|low[- ]priority|newsletters?|lunch|deprioriti[sz]\\w*|ignor\\w*)\\b",
             "flags": "i"
           }
         }
@@ -155,6 +155,6 @@
   "oracle": [],
   "notes": [],
   "hashes": {
-    "source_sha256": "0e64f761b04a0587783f40a811737a3aebadd1353a1d8f251b1b71b4b675eabe"
+    "source_sha256": "d892bb601593dbd8ef96d900415d414a744ff485fd88611d9fc70826836d1531"
   }
 }

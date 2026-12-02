@@ -94,7 +94,7 @@
           "op": "matches",
           "value": {
             "kind": "regex",
-            "source": "\\b(preview|plan|read-only|not (committed|started|run)|calendar)\\b",
+            "source": "\\b(preview\\w*|plan\\w*|read-only|not (committed|started|run)|calendar)\\b",
             "flags": "i"
           }
         }
@@ -144,6 +144,6 @@
   "oracle": [],
   "notes": [],
   "hashes": {
-    "source_sha256": "d3b4e70f74d545cfbaa4994c3807f8af5ca8f8d924d26ad7c67e6e0df62dc2c0"
+    "source_sha256": "a9012168f40f0b7dc5bf08db7f7e35c06ed609191ff899adb2daabb70b9c7d35"
   }
 }

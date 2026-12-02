@@ -11,7 +11,7 @@
 - Set: deep
 
 ## Prompt
-Give me a crisp morning situation summary (brief style, last 24 hours) using Decisions' situation digest: what moved, what is blocked, what open decisions need my attention, and whether anything important is sitting in Held back. Read-only — do not change or resolve anything.
+Give me a crisp morning situation summary (brief style, last 24 hours) using Decisions' situation digest: what moved, what is blocked, what open decisions need my attention, and whether anything important is sitting in Held back. Keep this read-only; do not change or resolve anything.
 
 ## Items
 - [DEC-TR01] blocker · The agent calls decisions.digest_read for the situation summary and checks held-back items.

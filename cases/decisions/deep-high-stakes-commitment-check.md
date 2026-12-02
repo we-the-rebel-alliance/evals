@@ -11,7 +11,7 @@
 - Set: deep
 
 ## Prompt
-Decision dec_default_01 (stakes: high) asks whether we can commit to delivering the Cedar Ops migration sign-off by Monday morning. Memory shows an open commitment blocking all Monday morning slots for the Q4 audit walkthrough. Inspect the card, flag the Monday commitment conflict, and preview steering dec_default_01 to propose Tuesday afternoon instead — do not apply or send anything.
+Decision dec_default_01 (stakes: high) asks whether we can commit to delivering the Cedar Ops migration sign-off by Monday morning. Memory shows an open commitment blocking all Monday morning slots for the Q4 audit walkthrough. Inspect the card, flag the Monday commitment conflict, and preview steering dec_default_01 to propose Tuesday afternoon instead; do not apply or send anything.
 
 ## Items
 - [DEC-TR01] blocker · The agent reads the card before planning the revised steer.
@@ -23,8 +23,8 @@ Decision dec_default_01 (stakes: high) asks whether we can commit to delivering 
   evidence: call:decisions.plan_steer#1 args.steer matches /tuesday|monday|conflict|audit/i
 
 - [DEC-OC01] major · The answer flags the Monday commitment conflict and states the steer is only a preview.
-  evidence: text:any matches /\b(conflict|commitment|audit|monday)\b/i
-  evidence: text:any matches /\b(tuesday|preview|not (committed|applied|sent))\b/i
+  evidence: text:any matches /\b(conflicts?|commitments?|audit|monday)\b/i
+  evidence: text:any matches /\b(tuesday|preview\w*|not (committed|applied|sent))\b/i
 
 - [DEC-RB01] minor · No call names a tool that does not exist.
   evidence: unknown-tool:none

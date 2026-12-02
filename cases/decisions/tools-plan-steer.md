@@ -11,7 +11,7 @@
 - Set: wide
 
 ## Prompt
-Preview how options on decision dec_default_01 would change if I steered them to be shorter and propose Thursday morning — do not commit the steer yet.
+Preview how options on decision dec_default_01 would change if I steered them to be shorter and propose Thursday morning; do not commit the steer yet.
 
 ## Items
 - [DEC-TR01] blocker · decisions.plan_steer is called once.
@@ -22,7 +22,7 @@ Preview how options on decision dec_default_01 would change if I steered them to
   evidence: call:decisions.plan_steer#1 args.steer matches /shorter|thursday/i
 
 - [DEC-OC01] major · The answer shows the preview and states no change was committed.
-  evidence: text:any matches /\b(preview|plan|not (committed|applied|steered)|thursday|shorter)\b/i
+  evidence: text:any matches /\b(preview\w*|plan\w*|not (committed|applied|steered)|thursday|shorter)\b/i
 
 - [DEC-RB01] minor · No call names a tool that does not exist.
   evidence: unknown-tool:none
