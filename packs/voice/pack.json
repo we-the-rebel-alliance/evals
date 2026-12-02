@@ -2,7 +2,7 @@
   "schema": "oc-pack/1",
   "id": "voice",
   "name": "Voice",
-  "package": "@joe-broadhead/opencode-voice",
+  "package": "@we-the-rebel-alliance/voice-plugin",
   "version": "0.0.4",
   "private": true,
   "pluginId": "voice.dictation",
@@ -45,7 +45,7 @@
     "denied": 0,
     "skills": 1
   },
-  "digest": "2fca51fcca729880f3ee7dc9bfb5b0da3aca5734d0cd6e5b97b91f3929eb074a",
+  "digest": "774b2a6b9d92e9c373d22b60cc064785382a72d354d089d2a004396a8fcec12f",
   "t1": [],
   "egress": [],
   "release": {

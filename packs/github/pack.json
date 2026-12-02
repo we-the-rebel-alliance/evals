@@ -2,7 +2,7 @@
   "schema": "oc-pack/1",
   "id": "github",
   "name": "GitHub",
-  "package": "@joe-broadhead/opencode-github",
+  "package": "@we-the-rebel-alliance/github-plugin",
   "version": "0.0.9",
   "private": true,
   "pluginId": "github.platform",
@@ -745,7 +745,7 @@
     "denied": 0,
     "skills": 3
   },
-  "digest": "53fd86fd093aa2dcfc623623fc768e7770faf7bd6a1eac627c63d664fd299a94",
+  "digest": "c35d3267a8d32e2cafc6cf5d4951eb631c1764f09c5214ee3588e4e845d30c5f",
   "t1": [],
   "egress": [
     "api.github.com",

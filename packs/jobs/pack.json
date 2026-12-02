@@ -2,7 +2,7 @@
   "schema": "oc-pack/1",
   "id": "jobs",
   "name": "Jobs",
-  "package": "@joe-broadhead/opencode-jobs",
+  "package": null,
   "version": "0.0.4",
   "private": true,
   "pluginId": "jobs.scheduler",
@@ -131,9 +131,10 @@
   },
   "t1": [],
   "notes": [
-    "access: jobs v0.0.0 declares the access setting (default \"all\") with no choices list, so the host shows a free-text field instead of the family's three choices (all, ask-changes, read-only). Its description names them. jobs has not had the family settings release yet; this pack records the gap and changes nothing in opencode-jobs."
+    "access: jobs v0.0.0 declares the access setting (default \"all\") with no choices list, so the host shows a free-text field instead of the family's three choices (all, ask-changes, read-only). Its description names them. jobs has not had the family settings release yet; this pack records the gap and changes nothing in opencode-jobs.",
+    "Retired: Jobs is retired on the owner's account, and its repository never moved to the organisation, so there is no organisation package to name. The pack records v0.0.4, the last release."
   ],
-  "digest": "740c68b11073d6338d77e1e5d5433b0bd07d074f6b9e6792f22a12d12fa68539",
+  "digest": "6bed1eb53514495975abae22f9f5b0677db59f21d71e74c50ec45ce88e82f4e6",
   "egress": [],
   "release": {
     "version": "0.0.4",

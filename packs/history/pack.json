@@ -60,7 +60,10 @@
   ],
   "schema": "oc-pack/1",
   "name": "History",
-  "package": "@joe-broadhead/opencode-history",
+  "notes": [
+    "Retired: History is retired on the owner's account, and its repository never moved to the organisation, so there is no organisation package to name. The pack records v0.0.8, the last release."
+  ],
+  "package": null,
   "version": "0.0.8",
   "private": true,
   "skills": [
@@ -146,7 +149,7 @@
     "denied": 0,
     "skills": 1
   },
-  "digest": "70711c4e6016ce7f4dbdbbb5d78100bb1e5ade345b47fb382c686ad31aa50850",
+  "digest": "1a0f84d00de272f8a5a06598104773897dcb7db8c7214a023c5072366e2a098b",
   "vocab": [
     "project",
     "directory",

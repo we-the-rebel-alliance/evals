@@ -3,7 +3,7 @@
   "t1": [],
   "id": "ashby",
   "name": "Ashby",
-  "package": "@joe-broadhead/opencode-ashby",
+  "package": "@we-the-rebel-alliance/ashby-plugin",
   "version": "0.0.7",
   "private": true,
   "pluginId": "ashby.recruiting",
@@ -189,7 +189,7 @@
       "body_lines": 84
     }
   },
-  "digest": "ffc76804ede59e07b620292744387bece8177cdceac4922b905be5ae5d8dedd6",
+  "digest": "fc977015a7943b87f347fdd6b8ffc6cb7d90a6795ae02ea18e49610d92750588",
   "access": {
     "key": "access",
     "default": "all"

@@ -2,7 +2,7 @@
   "schema": "oc-pack/1",
   "id": "openrouter",
   "name": "OpenRouter",
-  "package": "@joe-broadhead/opencode-openrouter",
+  "package": "@we-the-rebel-alliance/openrouter-plugin",
   "version": "0.0.6",
   "private": true,
   "pluginId": "openrouter.models",
@@ -269,7 +269,7 @@
     "denied": 0,
     "skills": 4
   },
-  "digest": "88899d4cb1f348504b18c2caf9625370d92c186b50d56f9b258f1502b1a501cc",
+  "digest": "f861bd014bb5a67091954541c060b217c7e5684ea10bededc69ea3f52ac97cfd",
   "t1": [],
   "egress": [
     "openrouter.ai",

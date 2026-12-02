@@ -4,7 +4,7 @@
   "t1": [],
   "id": "granola",
   "name": "Granola",
-  "package": "@joe-broadhead/opencode-granola",
+  "package": "@we-the-rebel-alliance/granola-plugin",
   "version": "0.0.7",
   "private": true,
   "skills": [
@@ -198,7 +198,7 @@
       "body_lines": 41
     }
   },
-  "digest": "bda901e6b62e9560e131ac119e7ca7c3e4ef4a74b00e6baf6440df8e42e1915a",
+  "digest": "b7c2fa26f925566523572dcf8b9e794b570b1c67a2793baf797395c422aa3075",
   "access": {
     "key": "access",
     "default": "all"

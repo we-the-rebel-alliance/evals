@@ -3,7 +3,7 @@
   "t1": [],
   "id": "jira",
   "name": "Jira",
-  "package": "@joe-broadhead/opencode-jira",
+  "package": "@we-the-rebel-alliance/jira-plugin",
   "version": "0.0.6",
   "private": true,
   "pluginId": "jira.issues",
@@ -427,7 +427,7 @@
       "body_lines": 95
     }
   },
-  "digest": "4da9abf2504c034fc90b3cdbbb7e02b8a43ed32ef08bb80a039b905e894c31c9",
+  "digest": "c81527cd891d80f3d167ff849e61dfacac5b33179ed793187225411be9510d97",
   "access": {
     "key": "access",
     "default": "all"
