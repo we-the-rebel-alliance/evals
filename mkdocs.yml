@@ -106,6 +106,7 @@ nav:
       - Running live evals: guides/running.md
       - Troubleshooting: guides/troubleshooting.md
   - Reference:
+      - Contract: reference/contract.md
       - CLI: reference/cli.md
       - Tiers: reference/tiers.md
       - Charts corpus: reference/charts.md

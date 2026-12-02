@@ -1,17 +1,23 @@
 name: ci
 
-# Four jobs, all on the organisation's public `boxd-public` runner (decision 0025; evals is public). `test` runs
+# Five jobs, all on the organisation's public `boxd-public` runner (decision 0025; evals is public). `test` runs
 # the deterministic suite and the committed case and pack checks, `privacy` scans the history the event judges,
-# `docs` builds this site, and `ci` is the one required check: it needs all three, runs even when one fails, and
-# fails unless all three succeeded.
+# `docs` builds this site, `actionlint` lints the workflows, and `ci` is the one required check: it needs all four,
+# runs even when one fails, and fails unless all four succeeded.
 
 on:
   push:
     branches: [master]
   pull_request:
+  # A GitHub Merge Queue runs the same checks on the group it is about to merge.
+  merge_group:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
   test:
@@ -64,10 +70,36 @@ jobs:
       - run: python3 -m venv .venv && .venv/bin/pip install -r docs/requirements.txt
       - run: .venv/bin/mkdocs build --strict
 
+  actionlint:
+    name: actionlint
+    runs-on: boxd-public
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # ci-base carries no actionlint, so the job installs the release it checks, from GitHub and against the
+      # SHA-256 in its notes. `.github/actionlint.yaml` names our runners' labels.
+      - name: Install actionlint
+        env:
+          ACTIONLINT_VERSION: "1.7.12"
+          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/actionlint"
+          mkdir -p "$work"
+          curl -fsSL -o "$work/actionlint.tar.gz" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "${ACTIONLINT_SHA256}  ${work}/actionlint.tar.gz" | sha256sum --check --quiet
+          tar -xzf "$work/actionlint.tar.gz" -C "$work" actionlint
+          echo "$work" >> "$GITHUB_PATH"
+      - name: Lint the workflows
+        run: actionlint
+
   ci:
     name: ci
     if: always()
-    needs: [test, privacy, docs]
+    needs: [test, privacy, docs, actionlint]
     runs-on: boxd-public
     timeout-minutes: 5
     steps:

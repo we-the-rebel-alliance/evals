@@ -54,6 +54,6 @@ hand-built batch pairs; the privacy gate has fixtures that must fail.
 
 ## Releasing
 
-A release is a `v<version>` tag on a `master` commit, plus a draft GitHub Release built by `release.yml`. Nothing is
-published to npm. The steps and the checks `release.yml` makes are in
-[Release](docs/development/release.md). Only the owner publishes a release.
+A release is a `v<version>` tag on a `master` commit, plus the GitHub Release `release.yml` publishes when the run
+is green: the tarball, the CycloneDX SBOM and `SHA256SUMS` over their bare names. Nothing is published to npm. The
+steps and the checks `release.yml` makes are in [Release](docs/development/release.md). Only the owner pushes a tag.

@@ -50,3 +50,16 @@ test("every docs page named in backticks exists", () => {
   }
   assert.deepEqual(missing, [])
 })
+
+test("no line starts with a file path whose opening backtick is missing", () => {
+  // A path, then a closing backtick and a space, at the start of a line: the code span lost its opening mark.
+  const broken = []
+  for (const page of pages) {
+    let fenced = false
+    readFileSync(page, "utf8").split("\n").forEach((line, index) => {
+      if (/^\s*(```|~~~)/.test(line)) fenced = !fenced
+      else if (!fenced && /^\.?[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)+` /.test(line)) broken.push(`${page.slice(ROOT.length + 1)}:${index + 1}`)
+    })
+  }
+  assert.deepEqual(broken, [])
+})

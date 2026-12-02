@@ -1,15 +1,15 @@
 name: release
 
-# A tag `v<package.json version>` on a master commit builds the release from this repository: the `npm pack`
-# tarball and its `SHA256SUMS`, in a draft GitHub Release. A test tag `v<version>-test.<n>` builds the same draft
-# and is never published. Nothing is published to npm: a consumer pins the tag,
+# A tag `v<package.json version>` on a master commit publishes the release from this repository: the `npm pack`
+# tarball, the CycloneDX SBOM and `SHA256SUMS`, in a GitHub Release. A test tag `v<version>-test.<n>` publishes the
+# same files as a prerelease. Nothing is published to npm: a consumer pins the tag,
 # `github:we-the-rebel-alliance/evals#v<version>`.
 #
 # Every job runs on the organisation's public `boxd-public` runner (decision 0025). The tag must name the version in
 # `package.json`, and its commit must be on `master`, whose ruleset requires the pull request and the `ci` check; a
-# tag on another commit is refused before anything is built. The owner publishes the draft after checking
-# `SHA256SUMS`. A published release's assets are never rewritten: a rerun replaces a draft with exactly its own
-# files, and refuses a published release. Only the owner decides a release; an agent never pushes a tag on its own.
+# tag on another commit is refused before anything is built. The Release is published directly when its run is
+# green. An existing Release is never rewritten. Only the owner decides a release; an agent never pushes a tag on
+# its own.
 
 on:
   push:
@@ -50,16 +50,17 @@ jobs:
       - run: node bin/evals selftest
       - run: node bin/evals compile --all --check
       - run: node bin/evals pack
-      - name: Pack the release files
+      - name: Pack the release files, and the SBOM
         run: |
           set -euo pipefail
           mkdir -p release
           npm pack --pack-destination release
-          (cd release && sha256sum ./*.tgz > SHA256SUMS && cat SHA256SUMS)
+          npm sbom --sbom-format=cyclonedx > release/evals.sbom.cdx.json
+          (cd release && sha256sum -- *.tgz evals.sbom.cdx.json > SHA256SUMS && cat SHA256SUMS)
       - name: Check the files against SHA256SUMS
         working-directory: release
         run: sha256sum -c SHA256SUMS
-      - name: Create the draft Release, or replace a draft's files
+      - name: Publish the Release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
@@ -67,17 +68,10 @@ jobs:
         run: |
           set -euo pipefail
           if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
-            if [ "$(gh release view "$TAG" --repo "$REPO" --json isDraft --jq .isDraft)" != "true" ]; then
-              echo "::error::$TAG is published; a published release's assets are never rewritten. Make a new tag."
-              exit 1
-            fi
-            # The draft is made again rather than added to: a file an earlier build made and this one does not
-            # would otherwise sit beside the checked ones, and the owner publishes by eye.
-            # `--cleanup-tag` is not passed, so the tag stays where it is.
-            gh release delete "$TAG" --repo "$REPO" --yes
-            echo "::notice::$TAG was a draft; it is made again with exactly this build's files."
+            echo "::error::$TAG is published; a published release's assets are never rewritten. Make a new tag."
+            exit 1
           fi
           prerelease=""
           case "$TAG" in *-test.*) prerelease=--prerelease ;; esac
-          gh release create "$TAG" release/*.tgz release/SHA256SUMS --repo "$REPO" --draft --verify-tag \
-            --title "$TAG" --generate-notes $prerelease
+          gh release create "$TAG" release/*.tgz release/SHA256SUMS release/evals.sbom.cdx.json \
+            --repo "$REPO" --verify-tag --title "$TAG" --generate-notes $prerelease

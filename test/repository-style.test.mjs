@@ -40,7 +40,7 @@ const LEGACY = [
   [/\b(?:split from|formerly|moved from|renamed from)\b/i, "history"],
 ]
 
-const SECTIONS = ["What it does", "Highlights", "30-second start", "Documentation", "Development", "Release", "Licence"]
+const SECTIONS = ["What it does", "Contract", "Highlights", "30-second start", "Documentation", "Development", "Release", "Licence"]
 
 test("the README is the product's page: its name, the standard's sections in order, and no old address", () => {
   const readme = read("README.md")
@@ -55,6 +55,21 @@ test("the README is the product's page: its name, the standard's sections in ord
     assert.ok(found[i][0] > found[i - 1][0], `## ${found[i][1]} comes after ## ${found[i - 1][1]}`)
   }
   assert.doesNotMatch(readme, /joe-broadhead\/opencode-evals/, "the README still names the old repository")
+})
+
+test("the contract is five labelled lines in the README and the full page in the Reference nav", () => {
+  const readme = read("README.md")
+  const section = readme.match(/^## Contract\n([\s\S]*?)(?=^## )/m)?.[1] ?? ""
+  for (const label of ["For", "Not for", "Publishes", "Consumes", "Run by"]) {
+    const line = section.split("\n").find((one) => one.startsWith(`- **${label}:** `))
+    assert.ok(line, `the README's contract has no ${label} line`)
+    assert.ok(line.slice(`- **${label}:** `.length).trim(), `the ${label} line says nothing`)
+  }
+  const page = read("docs/reference/contract.md")
+  for (const label of ["For", "Not for", "Publishes", "Consumes", "Run by"]) {
+    assert.match(page, new RegExp(`^## ${label}$`, "m"))
+  }
+  assert.ok(read("mkdocs.yml").includes("- Contract: reference/contract.md"), "the Contract page is not in the nav")
 })
 
 test("every page a person reads names no legacy word", () => {
@@ -104,7 +119,7 @@ test("CI runs on our public runners, builds the site, and one `ci` check needs e
   assert.match(docs, /mkdocs build --strict/)
   const aggregate = ci.slice(ci.search(/^\s{2}ci:\s*$/m))
   assert.match(aggregate, /if:\s*always\(\)/)
-  assert.match(aggregate, /needs:\s*\[test, privacy, docs\]/)
+  assert.match(aggregate, /needs:\s*\[test, privacy, docs, actionlint\]/)
   for (const name of ["ci.yml", "docs.yml", "release.yml"]) {
     assert.doesNotMatch(workflow(name), /runs-on:\s*ubuntu-/, `${name} uses a GitHub-hosted runner`)
   }
