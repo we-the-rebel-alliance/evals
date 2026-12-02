@@ -1,4 +1,4 @@
-# Design
+# Architecture
 
 How the pieces fit: a case says what must be observable, a run records what happened, a trace keeps the structure
 of that recording and nothing private, the grader decides each item in code, and the policy compares two batches
@@ -233,9 +233,9 @@ another UTC day than its world's is dropped, and the report says how many.
 `evals run` launches one sandboxed OpenCode run per (case, trial) and writes the recordings the trace step reads. Every
 run is confined in its own Docker container, on a network whose only way out is a proxy allowing HTTPS to the model
 provider's hosts, because a run's agent can execute tools and the sandbox alone isolates the environment, not the
-filesystem: [running.md](running.md) has the isolation, the sandbox, the credential profiles, worlds and their
+filesystem: [running](../guides/running.md) has the isolation, the sandbox, the credential profiles, worlds and their
 freshness, and the checks made before a batch starts.
 
 ## The store
 
-Everything a run produces lives outside the repository: [configuration.md](configuration.md#the-store).
+Everything a run produces lives outside the repository: [configuration](../getting-started/configuration.md#the-store).

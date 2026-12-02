@@ -2,8 +2,8 @@
 
 ## Reporting
 
-Report a vulnerability privately: open a GitHub security advisory on this repository, or email the
-maintainer listed in `package.json`. Do not open a public issue for a vulnerability.
+Report a vulnerability privately: open a GitHub security advisory on this repository. Do not open a public issue
+for a vulnerability.
 
 Please include what the tool does, what you expected, and the smallest case that shows it.
 
@@ -20,4 +20,4 @@ before any result is shared.
 
 ## Supported versions
 
-The published package is supported on the OpenCode versions listed in the README.
+The published package is supported on the OpenCode versions listed in [Installation](docs/getting-started/installation.md).

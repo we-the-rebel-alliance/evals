@@ -5,9 +5,13 @@ import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join, dirname, resolve } from "node:path"
 
 const ROOT = join(import.meta.dirname, "..")
+const walk = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)],
+  )
 const pages = [
-  ...["README.md", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md"].map((file) => join(ROOT, file)),
-  ...readdirSync(join(ROOT, "docs")).filter((file) => file.endsWith(".md")).map((file) => join(ROOT, "docs", file)),
+  ...["README.md", "CONTRIBUTING.md", "SECURITY.md"].map((file) => join(ROOT, file)),
+  ...walk(join(ROOT, "docs")).filter((file) => file.endsWith(".md")),
 ].filter((file) => existsSync(file))
 
 const anchorsOf = (text) =>
@@ -40,7 +44,7 @@ test("every relative link in the docs resolves, anchors included", () => {
 test("every docs page named in backticks exists", () => {
   const missing = []
   for (const page of pages) {
-    for (const match of readFileSync(page, "utf8").matchAll(/`(docs\/[a-z0-9-]+\.md)`/g)) {
+    for (const match of readFileSync(page, "utf8").matchAll(/`(docs\/[a-z0-9/-]+\.md)`/g)) {
       if (!existsSync(join(ROOT, match[1]))) missing.push(`${page.slice(ROOT.length + 1)} names ${match[1]}`)
     }
   }

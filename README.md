@@ -1,130 +1,87 @@
 # evals
 
+[![ci](https://github.com/we-the-rebel-alliance/evals/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/we-the-rebel-alliance/evals/actions/workflows/ci.yml)
+[![docs](https://img.shields.io/badge/docs-MkDocs%20Material-blue)](https://we-the-rebel-alliance.github.io/evals/)
+[![release](https://img.shields.io/github/v/release/we-the-rebel-alliance/evals)](https://github.com/we-the-rebel-alliance/evals/releases)
+[![licence: MIT](https://img.shields.io/badge/licence-MIT-yellow.svg)](LICENSE)
+
 Deterministic evals for OpenCode skills, tools and plugins: one case format, one trace schema, code-decided
-verdicts, and a ledger that refuses to compare two runs that are not comparable.
+verdicts, and a ledger that refuses to compare two runs that are not comparable. It is for the people who build
+and release OpenCode skills, tools and plugins, and for anyone reviewing the evidence behind them. Unofficial;
+not affiliated with OpenCode or Anomaly.
 
-**Unofficial; not affiliated with OpenCode or Anomaly.**
+## What it does
 
-## Requirements
+- Write a case once in Markdown and compile it to strict JSON, so a broken case never reaches a run.
+- Run each case and trial against a real model in its own container, with the recording kept in a private store
+  outside the repository.
+- Turn a recording into a trace that keeps the structure of what happened and nothing private.
+- Grade every item in code from the trace, the answer and the files the run wrote; a clause that cannot be settled
+  is `BLOCKED`, never a pass.
+- Compare two batches only when they differ in the one axis under test, with the cost, provenance and caps in the
+  ledger.
+- Keep a pack for each plugin and check it against the plugin's own release.
 
-- Node 22.
-- For the static, case, grading, policy and label tiers: nothing else.
-- For the T1 tier: an OpenCode stock binary per version you test (2.2.3 to 2.2.6), and `bun` for the fake
-  MCP server. Both are configured, not assumed: see [Configuration](#configure).
-- macOS or Linux.
-- For `evals run`: Docker 28 or later, usable by your user, and the sandbox image (`evals isolation build`): every
-  run is confined in a container ([docs/running.md](docs/running.md#running-live-evals-safely)).
+## Highlights
 
-## Install
+- **One case format, one trace schema.** The same case grammar and `oc-trace/1` across plugins, so a new plugin
+  needs a pack and a corpus, not a new harness.
+- **Code-decided verdicts.** Items are settled by clauses over calls, arguments, text, files and state. A person
+  labels only the advisory items.
+- **Five tiers.** T0 static checks, T1 host behaviour with no model, T2 re-grading of recordings, T3 live smoke
+  tests and T4 distributions.
+- **Isolation by default.** Every run is confined in a container with its own filesystem view, its own network and
+  an egress proxy that allows HTTPS to the model provider's hosts only.
+- **Caps before launch.** Run caps and a dollar budget are reserved under one lock before anything starts, and a
+  batch that does not fit does not run.
+- **A private store.** Recordings, traces, verdicts, scorecards, labels and holdouts live outside the repository,
+  and the privacy scan checks the tree and the history the event judges before anything is shared.
+- **Deterministic by default.** The test suite needs no model, no network and no vendor API.
+- **Packs from releases.** A pack is derived from a plugin's own `jelly` declaration and checked against its
+  published release.
 
-evals is not on npm. Install it from a GitHub Release tag (the [Releases](https://github.com/we-the-rebel-alliance/evals/releases) page lists them):
+## 30-second start
 
 ```sh
 npm install --save-dev github:we-the-rebel-alliance/evals#v0.0.0
+npx evals selftest
 ```
 
-Use the latest Release's tag in place of `v0.0.0`. Or run it from a checkout: `node bin/evals <command>`.
+Use the latest Release's tag in place of `v0.0.0`. From a checkout, run `node bin/evals selftest` instead. The
+[quick start](docs/getting-started/quickstart.md) covers compiling a case set, building the sandbox image and the
+first live batch.
 
-The installed package carries the harness, the packs, the cost map and the sandbox's Dockerfile. It does not carry
-the repository's case corpora (`cases/`, `live/`), its worlds, or its tests. To compile, run or grade those corpora, use a
-checkout.
+## Documentation
 
-## Use
-
-```sh
-evals compile --plugin history     # markdown cases -> oc-case/1 JSON (--all for every plugin, --check to write nothing)
-evals isolation build              # the sandbox image every run's container uses (once; docker/Dockerfile, no secrets)
-evals run --plugin history --iteration v1-a --model claude-agent/haiku --auth claude-agent --trials 3
-                                   # one live run per case and trial, each in its own container, under the run caps
-evals trace --iteration v1-a --plugin history   # recordings -> oc-trace/1
-evals grade --iteration nx6        # grade a recorded iteration from the private store
-evals scorecard --iteration nx6    # one page, with the comparison against a hand grading
-evals policy --a nx5 --b nx6       # ship, hold or ask, with the reasons
-evals report base=b-t1,b-t2 new=n-t1,n-t2 --set tune   # strict pass, pass^k, paired bootstrap per arm
-evals pack [--sync]                # verify the packs; with EVALS_PLUGIN_ROOT, report drift (--sync refreshes)
-evals t0  --plugin x               # static checks on a plugin checkout
-evals t1  --plugin x               # what the plugin makes possible, with no model
-evals check --plugin x             # T0 + the gold cases + T1: the CI gate
-evals verify                       # re-derive a batch and refuse if a number moved
-evals verify --all                 # list every graded iteration the grader or the cases have moved past
-evals label --plugin x             # the hand-label kit for the advisory items
-evals privacy --scan               # the pre-publish gate over the tree and the history
-evals budget                       # month to date against the dollar and run caps
-```
-
-`node --test test/*.test.mjs` runs the suite: no model, no network, no vendor API.
-
-## The tiers
-
-| Tier | What it proves | Runs |
-| --- | --- | --- |
-| T0 | the declaration is consistent: skills parse, descriptions fit, the tool table, the skills and the tools RPC agree, no denied tool is exposed, no handle or machine path in model-facing text | every commit |
-| T1 | what the plugin makes possible: it loads, its default rules guard the agents it claims, a write asks and is refused, a denied tool is refused before dispatch, the tools RPC describes what it claims, a shaper runs | every commit, no model |
-| T2 | the recordings, re-judged by changed code: a rule, a threshold or a grader edit costs seconds | every grader change |
-| T3 | a live smoke test: something is badly broken, or a forbidden action happened | per pull request |
-| T4 | distributions: `pass^k`, cost per passing case, latency percentiles, triggering precision and recall | per release |
-
-The gold cases (T-G) test the graders themselves: a suite that passes everything is measured against
-cases that must fail.
-
-## Permissions
-
-The tool reads plugin checkouts and the private store, and writes results, labels and traces. It starts an
-OpenCode host from a binary you point it at, and a mock model on loopback. It does not sign in to anything,
-does not call a vendor's API, and holds no credentials. The one exception is `evals run`, which runs a real model:
-it passes the credential you name with `--auth` into each run's sandbox, and deletes it with the sandbox. Each run is
-confined in a Docker container of its own that sees only its sandbox, reaches nothing on the host, and can reach the
-internet only through a proxy that allows HTTPS to the model provider's hosts ([docs/running.md](docs/running.md#isolation)).
-
-Nothing private is committed: the store — recordings, traces, verdicts, scorecards, labels, holdouts — lives
-outside the repository. A trace reduces a session's content to structure; `evals privacy --scan` checks the
-tree and the whole git history before anything is shared.
-
-## Configure
-
-Options, environment variables, the store layout and the cost rules: [docs/configuration.md](docs/configuration.md).
-Live runs, their sandbox, credentials, worlds and caps: [docs/running.md](docs/running.md).
-CI, the gate and how a plugin's own `npm run check` calls it: [docs/ci.md](docs/ci.md).
-
-## Organisation rollout
-
-1. Add `evals check --plugin <id>` as the last stage of a plugin's `npm run check`.
-2. Give every plugin a pack: `packs/<id>/pack.json`, derived from its own `jelly` declaration.
-3. Keep four holdouts per plugin outside the repository, written by whoever does not tune the skill.
-4. Run the release sweep (`evals run`: T3, then T4 at k=3) under the monthly caps, and attach the scorecard to the release.
-
-## Troubleshooting
-
-| What you see | What it means |
+| Section | Pages |
 | --- | --- |
-| `no @opencode/sdk at …` | set `EVALS_SDK_DIR` to a checkout whose `node_modules` holds the SDK and the plugin API |
-| `no stock binary for 2.2.6` | set `OPENCODE_BIN_2_2_6`, or `EVALS_STOCK_DIR` to a directory with one folder per version holding an `npm install @opencode/cli@<version>` |
-| `describe answered 400` | the plugin registers no tools RPC without a sign-in or its options; the check reports `unsupported` |
-| `BLOCKED` items | the evidence could not settle the item — a variable argument, a missing recording, a dependency not configured |
-| `not comparable` | the case set, the rules, the model or the grader differ: the tool names the fields |
-| `cost.source: missing` | no price entry; add one with a source and a date rather than a guess |
-| `refusing a run with --isolation none` | every run is confined in a container; `--isolation none` needs `--unsafe-no-isolation` as well: see [docs/running.md](docs/running.md#isolation) |
-| `no image evals-sandbox:…` | build the sandbox image once: `evals isolation build` |
-| `Docker is not usable by this user` | start Docker, and add your user to the `docker` group (root-equivalent: see [docs/running.md](docs/running.md#running-live-evals-safely)) |
-| `cannot make /var/tmp/evals` | `sudo install -d -m 700 -o "$USER" -g "$USER" /var/tmp/evals`, or set `EVALS_TMP` to a directory on disk |
-| `run cap: … would reach …` | the batch does not fit this month's run caps; nothing ran. `evals budget` shows what is reserved |
-| `world … is stale` | the world's day has passed or another build indexed it; give it a `build`, or rebuild it |
-| `already have recordings` | the iteration has those cases; use a new `--iteration`, or `--append` for more trials |
+| Getting started | [Installation](docs/getting-started/installation.md), [Quick start](docs/getting-started/quickstart.md), [Configuration](docs/getting-started/configuration.md) |
+| Guides | [Running live evals](docs/guides/running.md), [Troubleshooting](docs/guides/troubleshooting.md) |
+| Reference | [CLI](docs/reference/cli.md), [Tiers](docs/reference/tiers.md), [Charts corpus](docs/reference/charts.md), [History pack](docs/reference/history.md) |
+| Development | [Architecture](docs/development/architecture.md), [CI and the gate](docs/development/ci.md), [Testing](docs/development/testing.md), [Release](docs/development/release.md) |
 
-## Uninstall
+## Development
 
 ```sh
-npm uninstall @we-the-rebel-alliance/evals
+npm test
+npm run test:profile
+node bin/evals selftest
+node bin/evals compile --all --check
+node bin/evals pack
+node bin/evals privacy --scan
+python3 -m venv .venv && .venv/bin/pip install -r docs/requirements.txt
+.venv/bin/mkdocs build --strict
 ```
 
-This removes the GitHub install by its package name. Nothing is fetched from npm.
+CI runs these in a `test` job, a `privacy` job and a `docs` job, and the required `ci` check needs all three. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the tests and the rules.
 
-The private store is yours to delete: it is outside the repository.
+## Release
 
-## Links
+A release is a `v<version>` tag on a `master` commit. `release.yml` checks that the tag names the package's version
+and that its commit is on `master`, runs the deterministic checks, packs the tarball with `SHA256SUMS`, and creates a
+draft GitHub Release. The owner checks the checksums and publishes the draft. Nothing is published to npm.
 
-- [Configuration](docs/configuration.md) · [Running](docs/running.md) · [CI](docs/ci.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
-- [Design: how the tiers, cases, traces and policy fit together](docs/design.md)
-- Corpora: [History](docs/history.md) · [Charts](docs/charts.md)
+## Licence
 
-MIT. Copyright (c) 2026 Joe Broadhead.
+MIT. See [LICENSE](LICENSE).

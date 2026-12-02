@@ -1,6 +1,6 @@
 // The `container` isolation backend: one Docker container per trial, on its own internal network with no gateway, whose
 // only way out is the batch's CONNECT-only egress proxy. The design, its threat model and its proof of concept are in
-// docs/running.md#isolation; in short:
+// docs/guides/running.md#isolation; in short:
 //
 //   batch   an egress network (an ordinary bridge) and the proxy on it (docker/egress-proxy.mjs, as nobody, read-only,
 //           no capabilities), allowing CONNECT to port 443 of the allow-list and nothing else;
