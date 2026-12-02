@@ -4,7 +4,7 @@
 //
 //   seed-canaries.mjs [--manifest FILE] [--only name,name] [--dry-run]       (EVALS_PROFILE names the evals profile; EVALS_STORE the store)
 //
-// The manifest (docs/running.md#canaries, default `canaries/manifest.json`) lists each canary with its plugin, its container and its invented content:
+// The manifest (docs/guides/running.md#canaries, default `canaries/manifest.json`) lists each canary with its plugin, its container and its invented content:
 //
 //   { "schema": "oc-canaries/1", "canaries": [ {
 //       "name": "linear_issue",                        the canary's name: {{canary:linear_issue}} and @canary.linear_issue
@@ -257,7 +257,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   try {
     const manifestFile = opt.manifest ?? process.env.EVALS_CANARIES_MANIFEST ?? join(import.meta.dirname, "..", "canaries", "manifest.json")
-    if (!existsSync(manifestFile)) throw new Error(`no canaries manifest at ${manifestFile}: write one (docs/running.md#canaries) or pass --manifest`)
+    if (!existsSync(manifestFile)) throw new Error(`no canaries manifest at ${manifestFile}: write one (docs/guides/running.md#canaries) or pass --manifest`)
     const out = seedCanaries({ manifest: JSON.parse(readFileSync(manifestFile, "utf8")), store: storeRoot(), profile: opt.profile ?? process.env.EVALS_PROFILE, opencode: opt.opencode ?? process.env.OPENCODE_BIN ?? "opencode", dryRun: Boolean(opt.dry), only: opt.only ? opt.only.split(",") : null, agent: opt.agent ?? "build", log: (line) => console.log(line) })
     if (out.dry) {
       console.log(`canary seeding plan (dry run: nothing is created, nothing is written): ${out.plan.length} canar${out.plan.length === 1 ? "y" : "ies"}`)
