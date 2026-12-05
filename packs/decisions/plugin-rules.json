@@ -1,0 +1,33 @@
+{
+ "schema": "oc-plugin-rules/1",
+ "plugin": "decisions",
+ "release": {
+  "version": "0.0.1",
+  "tag": null,
+  "commit": "f087a54a78921876f68a40292597d6e2703c4a4b",
+  "source": "manifest"
+ },
+ "access": "ask-changes",
+ "host": null,
+ "via": "manifest-derived from decisions-plugin@f087a54 capabilities.methods using plugin-contract access rulesFor(manifest, ask-changes) (not recorded from a host-loaded tagged release; decisions-plugin has no published release tag yet)",
+ "allowed": [
+  "decisions.calibration_read",
+  "decisions.cards_read",
+  "decisions.digest_read",
+  "decisions.held_back_read",
+  "decisions.plan_investigate",
+  "decisions.plan_resolve",
+  "decisions.plan_steer",
+  "decisions.probe",
+  "decisions.queue_read",
+  "decisions.status"
+ ],
+ "asked": [
+  "decisions.attach_evidence",
+  "decisions.ingest_events",
+  "decisions.investigate",
+  "decisions.resolve",
+  "decisions.steer"
+ ],
+ "denied": []
+}

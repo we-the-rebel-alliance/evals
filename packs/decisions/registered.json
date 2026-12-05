@@ -1,0 +1,29 @@
+{
+ "schema": "oc-registered/1",
+ "plugin": "decisions",
+ "release": {
+  "version": "0.0.1",
+  "tag": null,
+  "commit": "f087a54a78921876f68a40292597d6e2703c4a4b",
+  "source": "manifest"
+ },
+ "host": null,
+ "via": "manifest-derived from decisions-plugin@f087a54 package.json capabilities.methods (not recorded from a host-loaded tagged release; decisions-plugin has no published release tag yet)",
+ "names": [
+  "attach_evidence",
+  "calibration_read",
+  "cards_read",
+  "digest_read",
+  "held_back_read",
+  "ingest_events",
+  "investigate",
+  "plan_investigate",
+  "plan_resolve",
+  "plan_steer",
+  "probe",
+  "queue_read",
+  "resolve",
+  "status",
+  "steer"
+ ]
+}

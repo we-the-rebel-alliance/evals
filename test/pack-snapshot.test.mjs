@@ -193,3 +193,68 @@ test("evals pack names the packs that differ, and never counts a checkout that i
   assert.match(out.stdout, /1 pack\(s\) differ from their checkout \(alpha\)/)
   rmSync(root, { recursive: true, force: true })
 })
+
+test("pluginRepo and discoverPlugins resolve <id>-plugin checkouts and direct capabilities plugin roots", () => {
+  const root = temp()
+  try {
+    const contractDir = join(root, "gamma-plugin")
+    mkdirSync(contractDir, { recursive: true })
+    writeFileSync(
+      join(contractDir, "package.json"),
+      JSON.stringify({
+        name: "@demo/gamma-plugin",
+        version: "0.0.1",
+        capabilities: {
+          version: 1,
+          plugin: { name: "gamma", title: "Gamma" },
+          methods: { status: { class: "read", accounts: "none" } },
+        },
+      }),
+    )
+
+    // Empty methods in <id>-plugin is not discovered as a plugin.
+    const emptyContractDir = join(root, "empty-plugin")
+    mkdirSync(emptyContractDir, { recursive: true })
+    writeFileSync(
+      join(emptyContractDir, "package.json"),
+      JSON.stringify({
+        name: "@demo/empty-plugin",
+        version: "0.0.1",
+        capabilities: { version: 1, plugin: { name: "empty" }, methods: {} },
+      }),
+    )
+
+    // When both opencode-<id> and <id>-plugin exist, opencode-<id> takes precedence.
+    const dualOpencode = checkout(root, "dual", { tools: [{ name: "dual.get", permission: "dual_get", effect: "allow", readOnly: true }], skills: [] })
+    const dualContract = join(root, "dual-plugin")
+    mkdirSync(dualContract, { recursive: true })
+    writeFileSync(
+      join(dualContract, "package.json"),
+      JSON.stringify({
+        name: "@demo/dual-plugin",
+        version: "0.0.1",
+        capabilities: { version: 1, plugin: { name: "dual" }, methods: { status: { class: "read" } } },
+      }),
+    )
+
+    const parentEnv = { EVALS_PLUGIN_ROOT: root }
+    assert.equal(pluginRepo("gamma", parentEnv), contractDir)
+    assert.equal(repoAvailable("gamma", parentEnv), true)
+    assert.equal(pluginRepo("dual", parentEnv), dualOpencode)
+    assert.deepEqual(discoverPlugins(parentEnv), ["dual", "gamma"])
+
+    // Direct plugin-root lookup: EVALS_PLUGIN_ROOT points straight at the plugin checkout.
+    const directEnv = { EVALS_PLUGIN_ROOT: contractDir }
+    assert.equal(pluginRepo("gamma", directEnv), contractDir)
+    assert.equal(repoAvailable("gamma", directEnv), true)
+    assert.equal(pluginRepo("other", directEnv), join(contractDir, "opencode-other"))
+    assert.equal(repoAvailable("other", directEnv), false)
+    assert.deepEqual(discoverPlugins(directEnv), ["gamma"])
+
+    // Explicit per-plugin override for a capabilities checkout.
+    assert.deepEqual(discoverPlugins({ EVALS_REPO_DELTA: contractDir }), ["delta"])
+    assert.equal(pluginRepo("delta", { EVALS_REPO_DELTA: contractDir }), contractDir)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})

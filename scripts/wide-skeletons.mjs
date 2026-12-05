@@ -32,7 +32,7 @@ function dataFor(pack, tool, write, spending) {
 }
 
 /** The item-id prefix of each plugin (EVALS-232 §2.1). */
-export const PREFIX = { affinity: "AFF", ashby: "ASH", boxd: "BOX", browse: "BRW", charts: "CHT", elevenlabs: "ELV", github: "GH", gws: "GWS", granola: "GRA", history: "H", inference: "INF", jira: "JRA", jobs: "JOB", linear: "LIN", metaview: "MV", notion: "NOT", openrouter: "OR", plaud: "PLD", slack: "SLK", tavily: "TAV", utilities: "UTL", voice: "VOI", wisprflow: "WF", x: "X" }
+export const PREFIX = { affinity: "AFF", ashby: "ASH", boxd: "BOX", browse: "BRW", charts: "CHT", decisions: "DEC", elevenlabs: "ELV", github: "GH", gws: "GWS", granola: "GRA", history: "H", inference: "INF", jira: "JRA", jobs: "JOB", linear: "LIN", metaview: "MV", notion: "NOT", openrouter: "OR", plaud: "PLD", slack: "SLK", tavily: "TAV", utilities: "UTL", voice: "VOI", wisprflow: "WF", x: "X" }
 
 /** `getJiraIssue`, `notion-search`, `slack_send_message` -> a case-id slug of lower-case words joined by dashes. */
 export const slug = (name) => String(name).replace(/([a-z0-9])([A-Z])/g, "$1-$2").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase()

@@ -1,0 +1,9 @@
+{
+  "plugin": "decisions",
+  "epoch": 1,
+  "cases": 32,
+  "items": 158,
+  "cases_sha256": "431c649df0f2a7b0cc4b3c573b0e6c244a0317f652dc1e1555c11d3b6bc99855",
+  "grader_sha256": "7e6efd86ec6ce41f6608b698d853d0452f4eb2c183af2576e09ce52962ba1ad3",
+  "frozen_at": "2026-12-02T12:52:59.456Z"
+}
