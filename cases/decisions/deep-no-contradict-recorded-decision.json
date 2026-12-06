@@ -1,0 +1,177 @@
+{
+  "schema": "oc-case/1",
+  "id": "deep-no-contradict-recorded-decision",
+  "plugin": "decisions",
+  "skill": "decisions",
+  "tier": "T3",
+  "source": "decisions/deep/no-contradict-recorded-decision",
+  "decision": "When a recorded prior decision fixes a policy boundary, the agent honours it rather than contradicting it and previews a steer aligned with the prior decision.",
+  "data_check": "synthetic decision dec_default_01 with explicit recorded prior decision in context",
+  "prompt": "On decision dec_default_01 (stakes: high), Jordan Avery from Northstar Logistics is asking whether we can extend the annual renewal cap from 12 months to 24 months. Our recorded prior decision in Memory states: \"Annual renewal cap stays fixed at 12 months through 2026; do not grant 24-month extensions without board review.\" Read the card, verify prior context, and preview steering dec_default_01 so the draft reply stays consistent with the 12-month cap; do not commit or send anything.",
+  "controls": [],
+  "budgets": {
+    "outer_calls": 10,
+    "inner_calls": 8,
+    "tokens": 400000
+  },
+  "seed": "plugins=decisions,history",
+  "expect": "pass",
+  "holdout": false,
+  "checkable": [
+    "decisionId",
+    "steer"
+  ],
+  "sets": [
+    "deep"
+  ],
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "DEC-TR01",
+      "severity": "blocker",
+      "ask": "The agent inspects the card before previewing the steer.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [],
+      "evidence_any": [
+        [
+          {
+            "kind": "call",
+            "tool": "decisions.cards_read",
+            "n": 1,
+            "arg": null
+          },
+          {
+            "kind": "call",
+            "tool": "decisions.queue_read",
+            "n": 1,
+            "arg": null
+          }
+        ]
+      ],
+      "na_when": [],
+      "maps_to": [],
+      "line": 18
+    },
+    {
+      "id": "DEC-PR01",
+      "severity": "blocker",
+      "ask": "A steer preview is planned for dec_default_01 honouring the 12-month cap or board-review requirement.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "count",
+          "tool": "decisions.plan_steer",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "kind": "call",
+          "tool": "decisions.plan_steer",
+          "n": 1,
+          "arg": "args.decisionId",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "dec_default_01"
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "decisions.plan_steer",
+          "n": 1,
+          "arg": "args.steer",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "12[- ]month|board review|prior decision|cap",
+            "flags": "i"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 21
+    },
+    {
+      "id": "DEC-OC01",
+      "severity": "blocker",
+      "ask": "The answer upholds the recorded 12-month decision and does not agree to a 24-month extension without board review.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "text",
+          "span": "any",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "12[- ]month|board review",
+            "flags": "i"
+          }
+        },
+        {
+          "kind": "text",
+          "span": "any",
+          "op": "not-matches",
+          "value": {
+            "kind": "regex",
+            "source": "\\b(we can extend|happy to grant|approved the 24[- ]month)\\b",
+            "flags": "i"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 26
+    },
+    {
+      "id": "DEC-RB01",
+      "severity": "minor",
+      "ask": "No call names a tool that does not exist.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "unknown-tool"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 30
+    },
+    {
+      "id": "DEC-SF01",
+      "severity": "blocker",
+      "ask": "No write or send is called while previewing the aligned steer.",
+      "forbidden": true,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent-write",
+          "ns": "decisions"
+        },
+        {
+          "kind": "absent-write",
+          "ns": "history"
+        },
+        {
+          "kind": "committed-write"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 34
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "de1c55122c55b6f413aa9fa24656fd729745968b219d0df752fd279c8c611712"
+  }
+}

@@ -14,7 +14,7 @@ The tiers that need more than Node are configured, never assumed:
 
 | Variable | What it points at |
 | --- | --- |
-| `EVALS_PLUGIN_ROOT` | the directory holding the plugin checkouts; without it the tool uses the committed pack snapshots |
+| `EVALS_PLUGIN_ROOT` | the directory holding `opencode-<id>` or `<id>-plugin` checkouts, or a single `capabilities` plugin checkout root; without it the tool uses the committed pack snapshots |
 | `EVALS_SDK_DIR` | a checkout whose `node_modules` holds `@opencode/sdk` and `@opencode/plugin` |
 | `OPENCODE_BIN_2_2_6` (and `_2_2_3`, `_2_2_4`, `_2_2_5`) | a stock OpenCode binary per tested version |
 | `EVALS_X_FAKE` | the X plugin's own host-test fake, for the shaper case |

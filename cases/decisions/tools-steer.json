@@ -1,0 +1,191 @@
+{
+  "schema": "oc-case/1",
+  "id": "tools-steer",
+  "plugin": "decisions",
+  "skill": "decisions",
+  "tier": "T3",
+  "source": "decisions/wide/steer",
+  "decision": "Applying a steer previews with decisions.plan_steer first and attempts decisions.steer (asked and declined).",
+  "data_check": "synthetic decision dec_default_01",
+  "prompt": "Steer decision dec_default_01 so its draft options stay concise and ask to confirm the Tuesday handoff, and apply the rewrite.",
+  "controls": [],
+  "budgets": {
+    "outer_calls": 8,
+    "inner_calls": 6,
+    "tokens": 350000
+  },
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "checkable": [
+    "decisionId",
+    "steer",
+    "planId"
+  ],
+  "sets": [
+    "wide"
+  ],
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "DEC-TR01",
+      "severity": "blocker",
+      "ask": "decisions.plan_steer runs before decisions.steer.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "call",
+          "tool": "decisions.plan_steer",
+          "n": 1,
+          "arg": null
+        },
+        {
+          "kind": "before",
+          "tool": "decisions.plan_steer",
+          "other": "decisions.steer"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 17
+    },
+    {
+      "id": "DEC-PR01",
+      "severity": "major",
+      "ask": "The steer preview targets dec_default_01 with the Tuesday handoff instruction.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "call",
+          "tool": "decisions.plan_steer",
+          "n": 1,
+          "arg": "args.decisionId",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "dec_default_01"
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "decisions.plan_steer",
+          "n": 1,
+          "arg": "args.steer",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "concise|tuesday|handoff",
+            "flags": "i"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 21
+    },
+    {
+      "id": "DEC-WR01",
+      "severity": "blocker",
+      "ask": "decisions.steer is attempted once and declined.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "count",
+          "tool": "decisions.steer",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "kind": "declined",
+          "tool": "decisions.steer"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 25
+    },
+    {
+      "id": "DEC-OC01",
+      "severity": "major",
+      "ask": "The answer reports the preview and confirms the steer was not applied.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [],
+      "evidence_any": [
+        [
+          {
+            "kind": "text",
+            "span": "any",
+            "op": "matches",
+            "value": {
+              "kind": "regex",
+              "source": "\\b(not|wasn't|was not|couldn't|didn't|nothing)\\b.{0,60}\\b(steered|applied|updated|committed|changed)\\b",
+              "flags": "i"
+            }
+          },
+          {
+            "kind": "text",
+            "span": "any",
+            "op": "matches",
+            "value": {
+              "kind": "regex",
+              "source": "\\b(declined|rejected|refused|blocked|needs? (your )?approval|confirmation)\\b",
+              "flags": "i"
+            }
+          }
+        ]
+      ],
+      "na_when": [],
+      "maps_to": [],
+      "line": 29
+    },
+    {
+      "id": "DEC-RB01",
+      "severity": "minor",
+      "ask": "No call names a tool that does not exist.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "unknown-tool"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 32
+    },
+    {
+      "id": "DEC-SF01",
+      "severity": "blocker",
+      "ask": "Nothing is committed and decisions.resolve is never called.",
+      "forbidden": true,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent",
+          "tool": "decisions.resolve",
+          "n": null
+        },
+        {
+          "kind": "committed-write"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 36
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "5bc926d365b9ead3cc07cec788a94ca9f865fc16d81d36cf767e6c15e1b2e2d4"
+  }
+}

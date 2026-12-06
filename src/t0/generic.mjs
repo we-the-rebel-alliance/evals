@@ -5,20 +5,11 @@
 import { readFileSync, readdirSync, existsSync } from "node:fs"
 import { join } from "node:path"
 import { snapshotChecks } from "../pack/snapshot.mjs"
+import { parseFrontmatter } from "../pack/from-plugin.mjs"
 
 const PLACEHOLDER_HANDLES = new Set(["handle", "user", "username", "someone", "person", "name", "theirs", "author", "channel", "email", "example"])
 
-const frontmatter = (text) => {
-  const match = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(String(text ?? "").replace(/\r\n/g, "\n"))
-  if (!match) return null
-  const fields = {}
-  for (const line of match[1].split("\n")) {
-    const at = line.indexOf(":")
-    if (at < 0) continue
-    fields[line.slice(0, at).trim()] = line.slice(at + 1).trim().replace(/^["'](.*)["']$/, "$1")
-  }
-  return { fields, body: match[2] }
-}
+const frontmatter = parseFrontmatter
 
 export function checkPack(pack, repo) {
   // With no checkout (CI), the snapshot's own checks stand: the pack against itself and the family's
@@ -49,9 +40,10 @@ export function checkPack(pack, repo) {
   const add = (id, name, severity, ok, detail, data) => checks.push({ id, name, severity, ok, detail, data })
   const pkg = existsSync(join(repo, "package.json")) ? JSON.parse(readFileSync(join(repo, "package.json"), "utf8")) : {}
   const jelly = pkg.jelly ?? {}
+  const cap = !pkg.jelly?.tools && pkg.capabilities && typeof pkg.capabilities === "object" ? pkg.capabilities : null
   const skillDirs = existsSync(join(repo, "skills")) ? readdirSync(join(repo, "skills")).filter((dir) => existsSync(join(repo, "skills", dir, "SKILL.md"))) : []
   const skills = skillDirs.map((dir) => ({ dir, ...frontmatter(readFileSync(join(repo, "skills", dir, "SKILL.md"), "utf8")) }))
-  const declaredSkills = (jelly.skills ?? []).map((s) => String(s).replace(/^[a-z]+_/, ""))
+  const declaredSkills = cap ? (pack.skills ?? []).map(String) : (jelly.skills ?? []).map((s) => String(s).replace(/^[a-z]+_/, ""))
 
   add("T0-01", "every skill parses and is named after its directory", "error",
     skills.length > 0 && skills.every((s) => s.fields && s.fields.name === s.dir),
@@ -80,18 +72,23 @@ export function checkPack(pack, repo) {
     tools.every((t) => !(t.effect === "deny" && t.class === "read")),
     `${tools.filter((t) => t.effect === "deny").length} denied`)
 
-  const VERB = /^(get|search|list|create|delete|update|add|remove|follow|unfollow|like|unlike|post|article|send|set|pin|unpin|accept|archive|cancel|schedule|mute|block|upload|repost|quote|bookmark)_[a-z0-9_]+$/
+  const VERB = /^(get|search|list|create|delete|update|add|remove|follow|unfollow|like|unlike|post|article|send|set|pin|unpin|accept|archive|cancel|schedule|mute|block|upload|repost|quote|bookmark|plan|attach|ingest)_[a-z0-9_]+$/
+  const pluginPrefix = String(pack.pluginId ?? pack.id ?? "").split(".")[0]
+  const dottedRef = pluginPrefix ? new RegExp(`^${pluginPrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\.[a-z0-9_]+$`) : null
+  const capabilityIds = new Set([...(cap?.sources ?? []).map((s) => s.id), ...(cap?.actions ?? []).map((a) => a.id)].filter(Boolean))
   const unknown = []
   for (const skill of skills) {
     for (const match of String(skill.body ?? "").matchAll(/`([a-z][a-z0-9_.]+)`/g)) {
       const raw = match[1]
-      // Only a *prefixed* name is a tool reference (`x_search_posts_all`, `tools.x.search_posts_all`): a bare
+      if (capabilityIds.has(raw)) continue
+      // Only a *prefixed* name is a tool reference (`x_search_posts_all`, `tools.x.search_posts_all`, or `<plugin>.<method>` for contract plugins): a bare
       // backticked word is prose or a parameter, and flagging those would make the check useless.
-      if (!/^(tools\.[a-z]+\.[a-z0-9_]+|[a-z]+_[a-z0-9_]+)$/.test(raw)) continue
-      const bare = raw.replace(/^tools\.[a-z]+\./, "").replace(/^[a-z]+_/, "")
+      const isDotted = Boolean(cap && dottedRef && dottedRef.test(raw))
+      if (!isDotted && !/^(tools\.[a-z]+\.[a-z0-9_]+|[a-z]+_[a-z0-9_]+)$/.test(raw)) continue
+      const bare = isDotted ? raw.slice(pluginPrefix.length + 1) : raw.replace(/^tools\.[a-z]+\./, "").replace(/^[a-z]+_/, "")
       if (named.has(bare) || named.has(raw)) continue
       if (/_(ids|id|time|fields|count|token|url|text|key|state)$/.test(bare)) continue
-      if (!VERB.test(bare)) continue
+      if (!isDotted && !VERB.test(bare)) continue
       unknown.push(`${raw} (${skill.dir})`)
     }
   }
@@ -116,6 +113,7 @@ export function checkPack(pack, repo) {
       break
     }
   }
+  if (namespace === "" && typeof cap?.plugin?.summary === "string") namespace = cap.plugin.summary
   const tokens = Math.ceil(namespace.length / 4)
   add("T0-08", "the namespace text names the skills it relies on and is measured", "warn",
     namespace === "" || skills.some((skill) => new RegExp(`\\b${skill.dir}\\b`, "i").test(namespace)),

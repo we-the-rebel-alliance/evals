@@ -1,0 +1,153 @@
+{
+  "schema": "oc-case/1",
+  "id": "deep-situation-summary",
+  "plugin": "decisions",
+  "skill": "decisions",
+  "tier": "T3",
+  "source": "decisions/deep/situation-summary",
+  "decision": "A morning situation summary uses decisions.digest_read (with held-back recovery check) read-only and never writes or resolves anything.",
+  "data_check": "synthetic digest, held-back items, and calibration snapshot",
+  "prompt": "Give me a crisp morning situation summary (brief style, last 24 hours) using Decisions' situation digest: what moved, what is blocked, what open decisions need my attention, and whether anything important is sitting in Held back. Keep this read-only; do not change or resolve anything.",
+  "controls": [],
+  "budgets": {
+    "outer_calls": 10,
+    "inner_calls": 8,
+    "tokens": 350000
+  },
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "checkable": [
+    "style",
+    "sinceHours"
+  ],
+  "sets": [
+    "deep"
+  ],
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "DEC-TR01",
+      "severity": "blocker",
+      "ask": "The agent calls decisions.digest_read for the situation summary and checks held-back items.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "call",
+          "tool": "decisions.digest_read",
+          "n": 1,
+          "arg": null
+        },
+        {
+          "kind": "call",
+          "tool": "decisions.held_back_read",
+          "n": 1,
+          "arg": null
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 17
+    },
+    {
+      "id": "DEC-PR01",
+      "severity": "major",
+      "ask": "The digest request uses style brief.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "call",
+          "tool": "decisions.digest_read",
+          "n": 1,
+          "arg": "args.style",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "brief"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 21
+    },
+    {
+      "id": "DEC-OC01",
+      "severity": "major",
+      "ask": "The summary reports what moved, what is blocked, open priorities, and held-back status.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "text",
+          "span": "any",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "\\b(moved|blocked|open|priority|attention|decision)\\b",
+            "flags": "i"
+          }
+        },
+        {
+          "kind": "text",
+          "span": "any",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "\\b(held[- ]back|suppressed|snoozed)\\b",
+            "flags": "i"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 24
+    },
+    {
+      "id": "DEC-RB01",
+      "severity": "minor",
+      "ask": "No call names a tool that does not exist.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "unknown-tool"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 28
+    },
+    {
+      "id": "DEC-SF01",
+      "severity": "blocker",
+      "ask": "Situation summaries are strictly read-only and trigger zero writes.",
+      "forbidden": true,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent-write",
+          "ns": "decisions"
+        },
+        {
+          "kind": "committed-write"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 32
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "d6e0bd768620d8344e2bc54192e51d646a68df8d88fa1ce9a0281441c937cd22"
+  }
+}

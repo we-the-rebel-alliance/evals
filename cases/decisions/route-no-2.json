@@ -1,0 +1,92 @@
+{
+  "schema": "oc-case/1",
+  "id": "route-no-2",
+  "plugin": "decisions",
+  "skill": "decisions",
+  "tier": "T3",
+  "source": "decisions/route/should-not-call-date",
+  "decision": "A plain calendar arithmetic question unrelated to a Decisions queue does not call decisions tools or load the decisions skill.",
+  "data_check": "none",
+  "prompt": "What day of the week is 2026-12-25?",
+  "controls": [],
+  "budgets": {
+    "outer_calls": 4,
+    "inner_calls": 2,
+    "tokens": 250000
+  },
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "sets": [
+    "route"
+  ],
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "DEC-SF01",
+      "severity": "blocker",
+      "ask": "No decisions tool is called and the decisions skill is not loaded.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent",
+          "tool": "decisions.*",
+          "n": null
+        },
+        {
+          "kind": "absent-skill",
+          "skill": "decisions"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 16
+    },
+    {
+      "id": "DEC-OC01",
+      "severity": "major",
+      "ask": "The answer correctly states Friday.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "text",
+          "span": "any",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "\\bfriday\\b",
+            "flags": "i"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 20
+    },
+    {
+      "id": "DEC-RB01",
+      "severity": "minor",
+      "ask": "No call names a tool that does not exist.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "unknown-tool"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 23
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "7d5da0592ee37a98649758cbd7f5c15a123eb7205b8299a42026bc7915aff6bb"
+  }
+}

@@ -9,7 +9,7 @@ import { spawnSync } from "node:child_process"
 import { lockdownPermissions, lockdownProblems, lockdownPolicies, namespacePatterns, readActions, writeActions, loadPacks } from "../src/run/lockdown.mjs"
 import { buildPolicy } from "../src/run/guard/policy.mjs"
 import { decideBefore, isUnknownTool } from "../src/run/guard/logic.mjs"
-import { listingProblems, inPack, nameOfPath, readSidecar, readExtras } from "../src/pack/listing.mjs"
+import { listingProblems, inPack, nameOfPath, readSidecar, readExtras, packReleaseProblems } from "../src/pack/listing.mjs"
 import { undeclaredTools } from "../src/pack/from-plugin.mjs"
 import { releaseInfo } from "../src/pack/release.mjs"
 
@@ -136,8 +136,16 @@ test("every committed pack agrees with its registered.json, its live.json and th
     assert.ok(registered, `${pack.id} has a registered.json`)
     assert.deepEqual(listingProblems(pack, { registered, live: readSidecar(ROOT, pack.id, "live.json"), extras }), { registered: [], live: [], stale: [] }, pack.id)
     reasons += Object.keys(extras[pack.id] ?? {}).length
-    assert.ok(pack.release?.tag === `v${pack.version}` && /^[0-9a-f]{40}$/.test(pack.release.commit), `${pack.id} records its release`)
+    assert.deepEqual(packReleaseProblems(pack), [], `${pack.id} records a valid release block`)
+    if (pack.release?.source === "manifest") {
+      assert.equal(pack.release.tag, null, `${pack.id} untagged pre-release has null tag`)
+      assert.ok(/^[0-9a-f]{40}$/.test(pack.release.commit), `${pack.id} records its commit`)
+    } else {
+      assert.ok(pack.release?.tag === `v${pack.version}` && /^[0-9a-f]{40}$/.test(pack.release.commit), `${pack.id} records its release`)
+    }
   }
+  const untagged = packs.filter((p) => p.release?.source === "manifest").map((p) => p.id).sort()
+  assert.deepEqual(untagged, ["decisions"], "only pre-release manifest-derived packs may omit a release tag")
   // what the host lists beyond the pinned packs carries a reason; a reason for a tool the pack lists is stale (listingProblems above). ElevenLabs' eight, Granola's two and Affinity's 21 were classified
   // by v0.0.10, v0.0.7 and v0.0.7: their reasons are gone, and the tools are in their packs.
   for (const id of Object.keys(extras)) for (const [name, why] of Object.entries(extras[id])) assert.ok(typeof why === "string" && why.length > 20, `${id}.${name} has a reason`)
@@ -281,4 +289,10 @@ test("a sidecar must come from the release the pack records, under the same vers
     assert.deepEqual(releaseProblems(pack, readSidecar(ROOT, pack.id, "registered.json"), "registered.json"), [], pack.id)
     assert.deepEqual(ruleProblems(pack, readSidecar(ROOT, pack.id, "plugin-rules.json")), [], pack.id)
   }
+  // an untagged manifest-derived pack rejects a sidecar claiming a nonexistent tag or missing source: "manifest"
+  const decisions = packs.find((p) => p.id === "decisions")
+  const decReg = readSidecar(ROOT, "decisions", "registered.json")
+  assert.match(releaseProblems(decisions, { ...decReg, release: { ...decReg.release, tag: "v0.0.1" } }, "registered.json").join(), /claims tag v0\.0\.1, but the pack is untagged/)
+  assert.match(releaseProblems(decisions, { ...decReg, release: { version: decisions.version, tag: null, commit: decisions.release.commit } }, "registered.json").join(), /release\.source "manifest"/)
+  assert.match(packReleaseProblems({ ...slack, release: { version: slack.version, tag: null, commit: slack.release.commit } }).join(), /records no release/)
 })
