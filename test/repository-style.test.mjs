@@ -17,7 +17,6 @@ const pages = [
   "README.md",
   "AGENTS.md",
   "CONTRIBUTING.md",
-  "SECURITY.md",
   ...walk("docs").filter((path) => path.endsWith(".md")),
 ]
 

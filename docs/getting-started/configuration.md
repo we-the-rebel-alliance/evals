@@ -124,7 +124,7 @@ and `--sync` creates one; a checkout that breaks the family's invariants (no plu
 action) is named and left without a pack. The **declared** half is written by hand and reviewed: the tools RPC id, the
 options the plugin needs in a test host, the fake, and the T1 cases.
 
-A pack with no `fake` has no MCP server in a test host, so its MCP-dependent checks are not attempted — the
+A pack with no `fake` has no MCP server in a test host, so its MCP-dependent checks are not attempted; the
 coverage table says so rather than pretending.
 
 ## Cases
@@ -148,7 +148,7 @@ OpenCode's models.dev data). The classification is one function:
 | the provider billed more than zero | `billed` | its number |
 | it billed zero or nothing, tokens were used, the catalogue prices the model | `list-price` | tokens × catalogue |
 | the catalogue prices the model at zero | `free` | $0 |
-| nothing can price the model | `missing` | — (never counted as $0) |
+| nothing can price the model | `missing` | none (never counted as $0) |
 
 No model price is typed into this repository. The catalogue is read from `EVALS_MODELS_CATALOG`, else
 `$XDG_CACHE_HOME/opencode/models.json` (where OpenCode caches models.dev), and its digest and fetch time are
