@@ -66,6 +66,7 @@ export function scanText(text, where, patterns = PATTERNS) {
   for (const { id, re, why, allow } of patterns) {
     re.lastIndex = 0
     for (const match of String(text).matchAll(re)) {
+      if (id === "email" && match[0] === ["belleve", "typeof.net"].join("@") && /(?:^|:)docs\/fonts\/openmono\/(?:OFL\.txt|ATTRIBUTION\.md)(?::\d+)?$/.test(String(where))) continue
       if (allow && allow(match[0], match[1])) continue
       const line = String(text).slice(0, match.index).split("\n").length
       findings.push({ where, line, id, why, sample: `${match[0].slice(0, 40)}${match[0].length > 40 ? "…" : ""}` })

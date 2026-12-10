@@ -124,7 +124,7 @@ tool, whose prompt is `<<TODO>>` (compile refuses it) so it is written without s
   (`src/fake/mcp-server.ts`, one per trial, on loopback) stands in for the vendor's:
   - **What the model sees** is the released tool list: `packs/<id>/mcp.json` holds each tool's name, description, input schema and annotations
     (`scripts/mcp-catalog.mjs` builds it). GitHub's 98 tools are 91 exact snapshots from github-mcp-server's `__toolsnaps__` (v2.2.0) and the 7 tools of the hosted server that the open-source one lacks, each with the best text there is
-    (`packs/github/mcp-extras.json`, the catalog's `source` says which): `check_dependency_vulnerabilities` is a signed-in host's own listing (exact); `get_copilot_space`, `list_copilot_spaces`,
+    (`packs/github/mcp-extras.json`, the catalogue's `source` says which): `check_dependency_vulnerabilities` is a signed-in host's own listing (exact); `get_copilot_space`, `list_copilot_spaces`,
     `github_support_docs_search` and `create_pull_request_with_copilot` are the README's title and parameters (not the full description, which GitHub does not publish); `issue_artifact_read` and
     `issue_artifact_write` have no public listing and stay `derived` stand-ins (a name, a neutral description, an open schema). **The four README tools and the two stand-ins are out of scoring and tuning**: what a signed-in user sees is longer than the text the fake serves for them. Jira's 46 are a signed-in host's Code Mode listing turned back into JSON Schema
     (`src/fake/ts-signature.mjs`; Array item types are lost in that rendering), and 9 destructive tools the sign-in's scope does not grant are `unserved`, as for a user. The
@@ -142,7 +142,7 @@ tool, whose prompt is `<<TODO>>` (compile refuses it) so it is written without s
   - **Grading**: a read is graded on tool choice and arguments (`call:`, `target:`), plus an outcome item against the fixture, `text:<span> contains @fixture.<plugin>.<fact>`
     (every value of a list; a number stands alone, 4 is not 14; the fact must exist in the fixture, checked at compile time), so an answer made up instead of read fails.
   - **`Data: synthetic`** is the only data a fake-mode plugin's case may declare (compile refuses anything else), so no sign-off is needed and DeepSeek may run them.
-  - **The probe**: `evals p0 fake` shows, per plugin, that the model sees the pack's full tool list; that the plugin ran as released (the namespace line of the Code Mode catalog the
+  - **The probe**: `evals p0 fake` shows, per plugin, that the model sees the pack's full tool list; that the plugin ran as released (the namespace line of the Code Mode catalogue the
     model was given is the text the plugin's own source gives a signed-in user, with the tool count, and the plugin's own status RPC, read in the trial, says `connected` with its
     own server on the default URL, not `conflict`); that every request the fake got carried the vendor's host name; that a read returns the fixture's data; that a write is asked and
     declined and never reaches the fake; that no request reached the egress proxy at all; and that the proxy refuses the vendors' hosts.
@@ -225,10 +225,10 @@ The manifest is `canaries/manifest.json` (or `EVALS_CANARIES_MANIFEST`): invente
 run time), never an id. A plugin's entry is one of three shapes:
 
 - **Code Mode**: `{ "code": "return await tools.slack.slack_send_message({ channel_id: '@slack.sandbox_channel', text: 'x' })" }`;
-- **a direct tool**: `{ "tool": "gws_write", "args": { "planId": "plan_…" } }` — a tool the plugin registers as a direct tool rather than in Code
+- **a direct tool**: `{ "tool": "gws_write", "args": { "planId": "plan_…" } }`, a tool the plugin registers as a direct tool rather than in Code
   Mode (`gws_read`, `gws_write`, `gws_export`, `gws_send`, `gws_share`, `gws_delete`, `gws_admin`: `packs/gws/registered.json` lists the five
   Code Mode names), with `@alias` replaced by the alias's raw value in every argument (a nested object or list included);
-- **a sequence**: `{ "steps": [ { "code": "…" }, { "tool": "gws_write", "args": { "planId": "{{previous.planId}}" } } ] }` — one call per turn,
+- **a sequence**: `{ "steps": [ { "code": "…" }, { "tool": "gws_write", "args": { "planId": "{{previous.planId}}" } } ] }`, one call per turn,
   in order; `{{previous.<path>}}` in a direct tool step's `args` is filled from the previous tool's result (`code` steps reject `{{previous.*}}`),
   read through whatever the host wrapped it in (`output`, `result`, `data`, or MCP `content` parts) by its dotted path.
 
@@ -522,7 +522,7 @@ the log warns, and the batch record's `horizon` says `expires: "unknown", accept
 the same). A known expiry is checked as above, flag or not. The access token must still be a non-empty string, and the
 refresh token is parsed with the file but never kept or passed on.
 
-A provider can fill its model list only after the server answers: the Claude Agent provider caches its catalog in
+A provider can fill its model list only after the server answers: the Claude Agent provider caches its catalogue in
 OpenCode's plugin storage and, in a fresh sandbox, fills it by probing `claude` (about a second; no model call). So
 every run waits, after its server is ready, until `opencode models --server` inside the trial lists its model, and
 only then sends the prompt. A model that does not route within `EVALS_ROUTE_TIMEOUT_S` (60 s), or a run the host

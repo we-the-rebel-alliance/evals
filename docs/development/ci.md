@@ -4,9 +4,9 @@
 
 `evals check --plugin <id>` runs, in order:
 
-1. **T0** — the static checks that need nothing but a checkout.
-2. **T-G** — the gold cases, which test the graders.
-3. **T1** — every check the configuration makes runnable: the in-process host always; the stock binary when
+1. **T0:** the static checks that need nothing but a checkout.
+2. **T-G:** the gold cases, which test the graders.
+3. **T1:** every check the configuration makes runnable: the in-process host always; the stock binary when
    `OPENCODE_BIN_<version>` is set; the shaper case when the plugin's fake is configured.
 
 It exits **0** when everything it ran passed (or was reported `unsupported` for a missing dependency) and
@@ -21,7 +21,7 @@ a stock binary: it runs less, and says so.
 Each plugin's `scripts/check.mjs` already runs its stages under the family's slot. Add one stage at the end:
 
 ```js
-// scripts/check.mjs — the last stage
+// scripts/check.mjs: the last stage
 {
   name: "evals",
   run: () =>

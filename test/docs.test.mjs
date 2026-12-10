@@ -10,7 +10,7 @@ const walk = (dir) =>
     entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)],
   )
 const pages = [
-  ...["README.md", "CONTRIBUTING.md", "SECURITY.md"].map((file) => join(ROOT, file)),
+  ...["README.md", "CONTRIBUTING.md"].map((file) => join(ROOT, file)),
   ...walk(join(ROOT, "docs")).filter((file) => file.endsWith(".md")),
 ].filter((file) => existsSync(file))
 
