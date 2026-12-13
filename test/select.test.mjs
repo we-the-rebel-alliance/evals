@@ -41,10 +41,22 @@ test("a bare name the case's plugin declares is qualified, unless it is one of O
 
 test("the built-ins are the tested hosts' own: no bash, task, list, todoread or apply_patch, and search is not one", () => {
   assert.deepEqual([...BUILTIN_TOOLS].sort(), [
-    "artifact_create", "artifact_delete", "artifact_read", "artifact_update", "automation_create", "automation_delete", "automation_list",
-    "automation_pause", "automation_resume", "edit", "execute", "experimental_image_generate", "glob", "grep",
-    "list_mcp_resources", "models", "patch", "question", "read", "read_mcp_resource", "schedule_create", "schedule_delete", "schedule_list",
-    "schedule_pause", "schedule_resume", "session_move", "session_rename", "shell", "skill", "subagent", "todowrite", "watch_mcp_event", "webfetch", "websearch",
+    "artifact_create", "artifact_delete", "artifact_read", "artifact_update",
+    "automation_create", "automation_delete", "automation_list", "automation_pause", "automation_resume",
+    "cancel", "cd", "classify",
+    "edit", "execute", "experimental_image_generate", "experimental_video_generate",
+    "generate_image", "generate_video", "glob", "grep",
+    "list_mcp_resources",
+    "machine_copy", "machine_forward", "machine_list", "machine_move", "machine_unforward",
+    "models",
+    "opencode_artifact_create", "opencode_artifact_delete", "opencode_artifact_read", "opencode_artifact_update",
+    "opencode_list_mcp_events", "opencode_list_mcp_resources", "opencode_models", "opencode_read_mcp_resource",
+    "opencode_session_interrupt", "opencode_session_move", "opencode_session_read", "opencode_session_rename", "opencode_session_search",
+    "opencode_worktree_create", "opencode_worktree_list", "opencode_worktree_remove",
+    "patch", "question", "read", "read_mcp_resource", "request_secret",
+    "schedule_create", "schedule_delete", "schedule_list", "schedule_pause", "schedule_resume",
+    "session_move", "session_rename", "shell", "skill", "subagent", "todowrite",
+    "watch_mcp_event", "webfetch", "websearch",
     "worktree_create", "worktree_list", "worktree_remove", "write",
   ])
   assert.equal(qualify("search", scope), "history.search", "History's search is History's: there is no built-in search")
@@ -109,12 +121,29 @@ test("the built-in list is the pinned @opencode/core registry's tools, and Code 
   const version = JSON.parse(readFileSync(join(coreDir, "package.json"), "utf8")).version
   const built = readdirSync(join(coreDir, "dist", "chunks")).map((f) => readFileSync(join(coreDir, "dist", "chunks", f), "utf8")).join("\n")
   const registered = new Set([...built.matchAll(/name: "([a-z_]+)",/g)].map((m) => m[1]))
-  const MULTI = { artifact: ["artifact_create", "artifact_delete", "artifact_read", "artifact_update"], "mcp-resource": ["list_mcp_resources", "read_mcp_resource"], opencode: ["models", "session_move", "session_rename", "worktree_create", "worktree_list", "worktree_remove"], schedule: ["schedule_create", "schedule_delete", "schedule_list", "schedule_pause", "schedule_resume"], automation: ["automation_create", "automation_delete", "automation_list", "automation_pause", "automation_resume"], "mcp-events": ["watch_mcp_event"], "file-diff": [] }
+  const MULTI = {
+    artifact: ["opencode_artifact_create", "opencode_artifact_delete", "opencode_artifact_read", "opencode_artifact_update"],
+    "mcp-resource": ["opencode_list_mcp_resources", "opencode_read_mcp_resource"],
+    opencode: ["opencode_models", "opencode_session_move", "opencode_session_rename", "opencode_worktree_create", "opencode_worktree_list", "opencode_worktree_remove"],
+    schedule: ["schedule_create", "schedule_delete", "schedule_list", "schedule_pause", "schedule_resume"],
+    automation: ["automation_create", "automation_delete", "automation_list", "automation_pause", "automation_resume"],
+    "mcp-events": ["opencode_list_mcp_events"],
+    cd: ["cd"],
+    "codemode-agents": [],
+    "codemode-worker": [],
+    machine: ["machine_list", "machine_copy", "machine_move", "machine_forward", "machine_unforward"],
+    "session-interrupt": ["opencode_session_interrupt"],
+    "session-search": ["opencode_session_search", "opencode_session_read"],
+    "file-diff": [],
+  }
   assert.deepEqual(multi.filter((file) => !(file in MULTI)), [], "a multi-tool plugin file the list does not account for")
   const expected = new Set([...single, ...multi.flatMap((file) => MULTI[file]), "execute"])
-  for (const tool of multi.flatMap((file) => MULTI[file])) assert.ok(registered.has(tool), `${version} registers ${tool}`)
+  for (const tool of multi.flatMap((file) => MULTI[file])) {
+    const bare = tool.replace(/^(?:automation|machine|opencode_session|opencode)_/, "")
+    assert.ok(registered.has(tool) || registered.has(bare), `${version} registers ${tool}`)
+  }
   const listed = new Set(BUILTIN_TOOLS)
   for (const tool of expected) assert.ok(listed.has(tool), `${tool} (@opencode/core ${version}) is in BUILTIN_TOOLS`)
-  // A name the list holds beyond this version's registry must come from another tested version (artifact_* is 2.2.5+).
-  for (const tool of listed) if (!expected.has(tool)) assert.match(tool, /^(artifact_|schedule_)/, `${tool} is in no tested registry`)
+  // A name the list holds beyond this version's registry must come from another tested version.
+  for (const tool of listed) if (!expected.has(tool)) assert.match(tool, /^(artifact_|schedule_|experimental_|watch_mcp_event|list_mcp_resources|read_mcp_resource|models|session_move|session_rename|worktree_)/, `${tool} is in no tested registry`)
 })

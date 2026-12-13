@@ -246,7 +246,7 @@ test("3: check-real stays right after each sign-in; OpenRouter and Affinity, new
   // Slack's identity read is its own profile line (an address on its own line), not the generic probe shape.
   const slackProfile = JSON.stringify({ output: { output: { result: "joe (joe)\nOrg\nTitle\njoe@example.com" }, text: "{}" } })
   const stand = ({ real = {}, evals = {}, identity = 0 }) => (command, args, { env }) => {
-    if (args[0] === "service" && args[1] === "get") return { code: 0, stdout: env.HOME === "/evals" ? "47950\n" : "49374\n", stderr: "" }
+    if (args[0] === "service" && args[1] === "get") return { code: 0, stdout: env.HOME === "/evals" ? "47950\n" : "49997\n", stderr: "" }
     if (args[0] === "api") {
       if (identity !== 0) return { code: identity, stdout: "", stderr: "" }
       if (args[1] === "post" && args[2] === "/api/session") return { code: 0, stdout: '{"data":{"id":"ses_test"}}', stderr: "" }
@@ -261,7 +261,7 @@ test("3: check-real stays right after each sign-in; OpenRouter and Affinity, new
     }
     return { code: 1, stdout: "", stderr: "" }
   }
-  const env = { EVALS_REAL_HOME: "/real", PATH: "/usr/bin" }
+  const env = { EVALS_REAL_HOME: "/real", EVALS_REAL_SERVICE_PORT: "49997", PATH: "/usr/bin" }
   assert.deepEqual([...NOT_IN_REAL], ["openrouter", "affinity"])
   const or = checkReal({ integration: "openrouter", profile: "/evals", exec: stand({ evals: { openrouter: true } }), env })
   assert.equal(or.ok, true, or.line)

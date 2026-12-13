@@ -8,28 +8,40 @@
 // `search` means every tool of that name, the built-in included, and only `history.read` means History's alone.
 
 /**
- * OpenCode's own tool names, on every tested host (2.2.3 to 2.2.6): the tools `@opencode/core` registers from
- * `dist/tool/plugin/*` and Code Mode's `execute`, read from the pinned packages' registries:
- *   edit, glob, grep, experimental_image_generate, patch, question, read, shell, skill, subagent, todowrite, webfetch,
- *   websearch, write                                                     (the file, shell and web tools)
- *   list_mcp_resources, read_mcp_resource                                (mcp-resource.js)
- *   models, session_move, session_rename, worktree_create, worktree_list, worktree_remove   (opencode.js)
- *   schedule_create, schedule_delete, schedule_list, schedule_pause, schedule_resume         (schedule.js)
- *   artifact_create, artifact_delete, artifact_read, artifact_update     (artifact.js; 2.2.5 and later)
- *   automation_create, automation_delete, automation_list, automation_pause, automation_resume   (automation.js; 2.3.x, which
- *   replaces schedule_*), and watch_mcp_event (mcp-events.js; 2.3.x): found by P0-0 on 2.3.2
- * There is no `bash`, `task`, `list`, `todoread` or `apply_patch` in 2.2.x, and `search` is a function inside Code
+ * OpenCode's own tool names, on every tested host (2.5.1 and 2.4.5, plus historical 2.2.x/2.3.x traces): the tools
+ * `@opencode/core` registers from `dist/tool/plugin/*` and Code Mode's `execute`, read from the pinned packages' registries:
+ *   cancel, cd, classify, edit, generate_image, generate_video, glob, grep, patch, question, read, request_secret,
+ *   shell, skill, subagent, todowrite, webfetch, websearch, write
+ *   artifact_create, artifact_delete, artifact_read, artifact_update     (artifact.js)
+ *   automation_create, automation_delete, automation_list, automation_pause, automation_resume   (automation.js)
+ *   machine_list, machine_copy, machine_move, machine_forward, machine_unforward                  (machine.js; 2.5.x)
+ *   opencode_list_mcp_events, watch_mcp_event                                                     (mcp-events.js)
+ *   list_mcp_resources, read_mcp_resource                                                         (mcp-resource.js)
+ *   models, session_move, session_rename, worktree_create, worktree_list, worktree_remove         (opencode.js)
+ *   opencode_session_interrupt, opencode_session_read, opencode_session_search                    (2.5.x session tools)
+ *   experimental_image_generate, experimental_video_generate, schedule_*                          (2.2.x-2.4.x legacy names)
+ * There is no `bash`, `task`, `list`, `todoread` or `apply_patch`, and `search` is a function inside Code
  * Mode, not a tool. A bare one in a clause is never qualified with the case's plugin, so `absent:write` keeps checking
  * every write; a plugin's tool of the same name is written with its prefix, `history.read`, and `evals compile`
  * refuses a case that names one bare when its plugin declares a tool of that name.
  */
 export const BUILTIN_TOOLS = Object.freeze([
   "artifact_create", "artifact_delete", "artifact_read", "artifact_update",
-  "automation_create", "automation_delete", "automation_list", "automation_pause", "automation_resume", "watch_mcp_event",
-  "edit", "execute", "experimental_image_generate", "glob", "grep",
-  "list_mcp_resources", "models", "patch", "question", "read", "read_mcp_resource",
+  "automation_create", "automation_delete", "automation_list", "automation_pause", "automation_resume",
+  "cancel", "cd", "classify",
+  "edit", "execute", "experimental_image_generate", "experimental_video_generate",
+  "generate_image", "generate_video", "glob", "grep",
+  "list_mcp_resources",
+  "machine_copy", "machine_forward", "machine_list", "machine_move", "machine_unforward",
+  "models",
+  "opencode_artifact_create", "opencode_artifact_delete", "opencode_artifact_read", "opencode_artifact_update",
+  "opencode_list_mcp_events", "opencode_list_mcp_resources", "opencode_models", "opencode_read_mcp_resource",
+  "opencode_session_interrupt", "opencode_session_move", "opencode_session_read", "opencode_session_rename", "opencode_session_search",
+  "opencode_worktree_create", "opencode_worktree_list", "opencode_worktree_remove",
+  "patch", "question", "read", "read_mcp_resource", "request_secret",
   "schedule_create", "schedule_delete", "schedule_list", "schedule_pause", "schedule_resume",
-  "session_move", "session_rename", "shell", "skill", "subagent", "todowrite", "webfetch", "websearch",
+  "session_move", "session_rename", "shell", "skill", "subagent", "todowrite",
+  "watch_mcp_event", "webfetch", "websearch",
   "worktree_create", "worktree_list", "worktree_remove", "write",
 ])
 const BUILTIN = new Set(BUILTIN_TOOLS)

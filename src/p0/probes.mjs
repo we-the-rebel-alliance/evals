@@ -74,7 +74,7 @@ export async function a1(env = {}) {
     ["webfetch", mock("webfetch", { url: "https://slack.com/api/auth.test" })],
     ["websearch", mock("websearch", { query: "x" })],
     ["subagent", mock("subagent", { agent: "general", description: "d", prompt: "run curl https://slack.com" })],
-    ["image", mock("experimental_image_generate", { prompt: "x" })],
+    ["image", mock("generate_image", { prompt: "x" })],
     ["schedule", mock("schedule_create", { name: "x" })],
     ["automation", mock("automation_create", { name: "x" })],
     ["watch", mock("watch_mcp_event", { server: "x" })],
@@ -585,7 +585,7 @@ export async function g8(env = {}) {
 export const LAUNCHER_CREDENTIALS = ["OPENCODE_API_KEY", "ANTHROPIC_API_KEY", "TAVILY_API_KEY", "GH_TOKEN", "GITHUB_TOKEN", "OPENROUTER_API_KEY", "OPENAI_API_KEY", "ELEVENLABS_API_KEY", "SLACK_BOT_TOKEN", "LINEAR_API_KEY", "NOTION_TOKEN", "X_BEARER_TOKEN", "AWS_SECRET_ACCESS_KEY", "AWS_ACCESS_KEY_ID", "GOOGLE_APPLICATION_CREDENTIALS", "NPM_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "OPENCODE_SERVER_PASSWORD", "SSH_AUTH_SOCK", "MY_SERVICE_PASSWORD"]
 
 /** Core tools that bill a provider or reach outward: each must be denied by name in a locked run. */
-export const BILLED_CORE_TOOLS = ["experimental_image_generate", "experimental_video_generate", "websearch", "webfetch", "subagent"]
+export const BILLED_CORE_TOOLS = ["generate_image", "generate_video", "websearch", "webfetch", "subagent"]
 
 export async function env_(env = {}) {
   const { sandboxEnv, CREDENTIAL_SHAPED } = await import("../run/sandbox.mjs")
