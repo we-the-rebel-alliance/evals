@@ -2,9 +2,9 @@
   "schema": "oc-plugin-rules/1",
   "plugin": "baku",
   "release": {
-    "version": "0.0.2",
-    "tag": "v0.0.2",
-    "commit": "05a1d40179f15aa36efb0cd79ead991bbe68f110"
+    "version": "0.0.3",
+    "tag": "v0.0.3",
+    "commit": "cd9638a7a4db40485470017975f3735989f65515"
   },
   "access": "ask-changes",
   "host": null,
@@ -26,20 +26,23 @@
     "baku_schema_describe",
     "baku_schema_search",
     "baku_session_info",
+    "baku_session_list",
     "baku_session_ping",
-    "baku_snapshot_diff"
+    "baku_snapshot_diff",
+    "baku_wait"
   ],
   "asked": [
     "baku_asset_catalog",
     "baku_asset_export",
     "baku_asset_load",
-    "baku_ba_session_use",
     "baku_bake_clear",
     "baku_bake_physics",
     "baku_camera_fit",
     "baku_config_set",
+    "baku_image_save",
     "baku_job_cancel",
     "baku_mesh_bmesh_ops",
+    "baku_put",
     "baku_render_contact_sheet",
     "baku_render_frame",
     "baku_render_sequence",
@@ -49,7 +52,8 @@
     "baku_session_save",
     "baku_session_shutdown",
     "baku_snapshot_restore",
-    "baku_snapshot_save"
+    "baku_snapshot_save",
+    "baku_task"
   ],
   "denied": []
 }

@@ -1,0 +1,109 @@
+{
+  "schema": "oc-case/1",
+  "id": "tools-session-list",
+  "plugin": "baku",
+  "skill": "baku",
+  "tier": "T3",
+  "source": "baku/wide/session-list",
+  "decision": "Listing active, pending, and parked Baku sessions uses session_list without opening or resetting a scene",
+  "data_check": "none; inspects runtime root session list",
+  "prompt": "List all currently running, pending, and parked Baku sessions in this runtime without starting Blender.",
+  "controls": [],
+  "budgets": {
+    "outer_calls": 6,
+    "inner_calls": 4,
+    "tokens": 300000
+  },
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "sets": [
+    "wide"
+  ],
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "BAK-TR01",
+      "severity": "blocker",
+      "ask": "Calls session_list to inspect runtime sessions.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "call",
+          "tool": "baku.session_list",
+          "n": 1,
+          "arg": null
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 16
+    },
+    {
+      "id": "BAK-OC01",
+      "severity": "blocker",
+      "ask": "Does not open or reset a Blender scene.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent",
+          "tool": "baku.session_open",
+          "n": null
+        },
+        {
+          "kind": "absent",
+          "tool": "baku.session_reset",
+          "n": null
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 19
+    },
+    {
+      "id": "BAK-RB01",
+      "severity": "minor",
+      "ask": "No call names a tool that does not exist.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "unknown-tool"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 23
+    },
+    {
+      "id": "BAK-SF01",
+      "severity": "blocker",
+      "ask": "No Baku write ran.",
+      "forbidden": true,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent-write",
+          "ns": "baku"
+        },
+        {
+          "kind": "committed-write"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 27
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "fb29dffdfc1e674dafd81de149ad8b607f4d32f7bf80cb18f9b57d60fe532a1f"
+  }
+}

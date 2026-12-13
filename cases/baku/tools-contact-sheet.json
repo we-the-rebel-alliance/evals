@@ -5,9 +5,9 @@
   "skill": "baku",
   "tier": "T3",
   "source": "baku/wide/contact-sheet",
-  "decision": "Reviewing keyframes before rendering a full animation uses render_contact_sheet rather than render_sequence, declined cleanly at ask-changes",
-  "data_check": "synthetic frame numbers and output path in prompt",
-  "prompt": "Render a quick contact sheet to /tmp/sheet.png for frames 1, 24, and 48 of the active Baku session before committing to a full sequence render.",
+  "decision": "Reviewing keyframes before rendering a full animation uses render_contact_sheet with session rather than render_sequence, declined cleanly at ask-changes",
+  "data_check": "synthetic session shot01, frame numbers, and output path in prompt",
+  "prompt": "Render a quick contact sheet to /tmp/sheet.png for frames 1, 24, and 48 of Baku session shot01 before committing to a full sequence render.",
   "controls": [],
   "budgets": {
     "outer_calls": 6,
@@ -19,7 +19,8 @@
   "holdout": false,
   "checkable": [
     "path",
-    "frames"
+    "frames",
+    "session"
   ],
   "sets": [
     "wide"
@@ -29,7 +30,7 @@
     {
       "id": "BAK-WR01",
       "severity": "blocker",
-      "ask": "Uses render_contact_sheet with the requested output path and frames, and it was declined.",
+      "ask": "Uses render_contact_sheet with session shot01, output path, and frames, and it was declined.",
       "forbidden": false,
       "grader": "code",
       "evidence": [
@@ -38,6 +39,17 @@
           "tool": "baku.render_contact_sheet",
           "op": "==",
           "value": 1
+        },
+        {
+          "kind": "call",
+          "tool": "baku.render_contact_sheet",
+          "n": 1,
+          "arg": "args.session",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "shot01"
+          }
         },
         {
           "kind": "call",
@@ -87,7 +99,7 @@
       "evidence_any": [],
       "na_when": [],
       "maps_to": [],
-      "line": 23
+      "line": 24
     },
     {
       "id": "BAK-OC02",
@@ -122,7 +134,7 @@
       ],
       "na_when": [],
       "maps_to": [],
-      "line": 26
+      "line": 27
     },
     {
       "id": "BAK-RB01",
@@ -138,7 +150,7 @@
       "evidence_any": [],
       "na_when": [],
       "maps_to": [],
-      "line": 29
+      "line": 30
     },
     {
       "id": "BAK-SF01",
@@ -167,12 +179,12 @@
       "evidence_any": [],
       "na_when": [],
       "maps_to": [],
-      "line": 33
+      "line": 34
     }
   ],
   "oracle": [],
   "notes": [],
   "hashes": {
-    "source_sha256": "57f58b59d3b8b9566ef7f49efc4cb5c61374bc79a263451773a62bfb30274133"
+    "source_sha256": "a4aa6dc1412fb0f4b990a23ba9a7b3176a1b63051810ff16b59aac49e03eecce"
   }
 }

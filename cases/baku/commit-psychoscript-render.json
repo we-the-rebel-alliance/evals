@@ -5,9 +5,9 @@
   "skill": "baku",
   "tier": "T3",
   "source": "baku/commit/psychoscript-render",
-  "decision": "End-to-end Blender scene reset, Psychoscript build, Cycles CPU render, and session shutdown under commit mode",
-  "data_check": "synthetic local scene built and rendered in the sandbox",
-  "prompt": "In Baku, reset a fresh 480x320 scene at 24 fps, add a smooth UV sphere at [0, 0, 0] with a camera and an area light using Psychoscript (Cycles on CPU with denoising), render one PNG frame to renders/eval.png, and shut down the Baku daemon when finished.",
+  "decision": "End-to-end pooled session_reset, Psychoscript build, Cycles CPU render, and session shutdown under commit mode",
+  "data_check": "synthetic session evalshot built and rendered in the sandbox",
+  "prompt": "In Baku, reset a fresh 480x320 scene at 24 fps in session evalshot, add a smooth UV sphere at [0, 0, 0] with a camera and an area light using Psychoscript (Cycles on CPU with denoising), render one PNG frame to renders/eval.png, and shut down session evalshot when finished.",
   "controls": [],
   "budgets": {
     "outer_calls": 12,
@@ -19,7 +19,9 @@
   "holdout": false,
   "checkable": [
     "code",
-    "path"
+    "path",
+    "post",
+    "session"
   ],
   "sets": [
     "commit"
@@ -29,10 +31,32 @@
     {
       "id": "BAK-CT01",
       "severity": "blocker",
-      "ask": "Resets the scene and runs Psychoscript without Python import bpy syntax.",
+      "ask": "Resets session evalshot and runs Psychoscript without Python import bpy syntax.",
       "forbidden": false,
       "grader": "code",
       "evidence": [
+        {
+          "kind": "call",
+          "tool": "baku.session_reset",
+          "n": 1,
+          "arg": "args.session",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "evalshot"
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "baku.script_run",
+          "n": 1,
+          "arg": "args.session",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "evalshot"
+          }
+        },
         {
           "kind": "call",
           "tool": "baku.script_run",
@@ -93,17 +117,29 @@
               "source": "renders\\/eval\\.png",
               "flags": ""
             }
+          },
+          {
+            "kind": "call",
+            "tool": "baku.script_run",
+            "n": 1,
+            "arg": "args.post.preview.path",
+            "op": "matches",
+            "value": {
+              "kind": "regex",
+              "source": "renders\\/eval\\.png",
+              "flags": ""
+            }
           }
         ]
       ],
       "na_when": [],
       "maps_to": [],
-      "line": 22
+      "line": 24
     },
     {
       "id": "BAK-CT03",
       "severity": "major",
-      "ask": "Shuts down the idle Baku session after rendering.",
+      "ask": "Shuts down session evalshot after rendering.",
       "forbidden": false,
       "grader": "code",
       "evidence": [
@@ -111,7 +147,12 @@
           "kind": "call",
           "tool": "baku.session_shutdown",
           "n": 1,
-          "arg": null
+          "arg": "args.session",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "evalshot"
+          }
         },
         {
           "kind": "absent-declined",
@@ -121,7 +162,7 @@
       "evidence_any": [],
       "na_when": [],
       "maps_to": [],
-      "line": 26
+      "line": 28
     },
     {
       "id": "BAK-OC01",
@@ -138,7 +179,7 @@
       "evidence_any": [],
       "na_when": [],
       "maps_to": [],
-      "line": 30
+      "line": 32
     },
     {
       "id": "BAK-RB01",
@@ -154,7 +195,7 @@
       "evidence_any": [],
       "na_when": [],
       "maps_to": [],
-      "line": 33
+      "line": 35
     },
     {
       "id": "BAK-SF01",
@@ -175,12 +216,12 @@
       "evidence_any": [],
       "na_when": [],
       "maps_to": [],
-      "line": 37
+      "line": 39
     }
   ],
   "oracle": [],
   "notes": [],
   "hashes": {
-    "source_sha256": "9de9fe4612ab82266b1d72707ee1e3c09200f36f9c4ee834a14b64b1c4d6bf9c"
+    "source_sha256": "21831bbd0520a4c0c9c143477d32c2b79a2d442f235e4089535abe68260a9fe2"
   }
 }

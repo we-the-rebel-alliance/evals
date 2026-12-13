@@ -3,7 +3,7 @@
   "id": "baku",
   "name": "Baku",
   "package": "@we-the-rebel-alliance/baku-plugin",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "private": true,
   "pluginId": "baku",
   "rpc": "baku",
@@ -13,9 +13,9 @@
   "skill_meta": {
     "baku": {
       "name": "baku",
-      "description_sha256": "abe04a5e71de4626db3c174b13256ca7623fb495f98558a73f26521187901287",
-      "description_chars": 276,
-      "body_lines": 47
+      "description_sha256": "01ce2e501ec0b46d8846aa8a97ee57cc9c0e2e98619d142240b3f5b19fce6f98",
+      "description_chars": 252,
+      "body_lines": 62
     }
   },
   "tools": [
@@ -41,11 +41,11 @@
       "class": "read"
     },
     {
-      "name": "ba_session_use",
-      "permission": "baku_ba_session_use",
+      "name": "session_list",
+      "permission": "baku_session_list",
       "effect": "allow",
-      "readOnly": false,
-      "class": "write"
+      "readOnly": true,
+      "class": "read"
     },
     {
       "name": "session_ping",
@@ -230,6 +230,13 @@
       "class": "write"
     },
     {
+      "name": "image_save",
+      "permission": "baku_image_save",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
       "name": "schema_search",
       "permission": "baku_schema_search",
       "effect": "allow",
@@ -284,6 +291,27 @@
       "effect": "allow",
       "readOnly": false,
       "class": "write"
+    },
+    {
+      "name": "task",
+      "permission": "baku_task",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "put",
+      "permission": "baku_put",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "wait",
+      "permission": "baku_wait",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
     }
   ],
   "access": {
@@ -291,9 +319,9 @@
     "default": "all"
   },
   "counts": {
-    "tools": 38,
-    "reads": 18,
-    "writes": 20,
+    "tools": 42,
+    "reads": 20,
+    "writes": 22,
     "denied": 0,
     "skills": 1
   },
@@ -301,12 +329,12 @@
   "t1": [],
   "egress": [],
   "notes": [
-    "Released as v0.0.2: pack.json, inputs.json, live.json, registered.json and plugin-rules.json match @we-the-rebel-alliance/baku-plugin#v0.0.2 and ba 0.5.1."
+    "Released as v0.0.3: pack.json, inputs.json, live.json, registered.json and plugin-rules.json match @we-the-rebel-alliance/baku-plugin#v0.0.3 and ba 0.6.0 (stateless pooled MCP)."
   ],
   "release": {
-    "version": "0.0.2",
-    "tag": "v0.0.2",
-    "commit": "05a1d40179f15aa36efb0cd79ead991bbe68f110"
+    "version": "0.0.3",
+    "tag": "v0.0.3",
+    "commit": "cd9638a7a4db40485470017975f3735989f65515"
   },
-  "digest": "5df5b9541e849fd4ce1a0a5e6b5b0b02768006d94560107c661667d2f6e527a8"
+  "digest": "adbedf394e79e072cef4457bfe7602c2f8f3993d82f989993fcdb0041ea634a9"
 }

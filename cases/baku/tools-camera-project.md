@@ -3,18 +3,19 @@
 - Skill under test: baku
 - Tier: T3
 - Source: baku/wide/camera-project
-- Decision tested: Checking whether an object is cropped or occluded uses camera_project with occlusion rather than rendering an image
-- Data check: synthetic object name Cube in an open session
+- Decision tested: Checking whether an object is cropped or occluded uses camera_project with session and occlusion rather than rendering an image
+- Data check: synthetic session name shot01 and object Cube in prompt
 - Data: synthetic
-- Checkable: objects
+- Checkable: objects, session
 - Budget: outer_calls <= 6, inner_calls <= 4, tokens <= 300000
 - Set: wide
 
 ## Prompt
-In the current Baku session, measure without rendering whether Cube is cropped or occluded in the active camera frame.
+In Baku session shot01, measure without rendering whether Cube is cropped or occluded in the active camera frame.
 
 ## Items
-- [BAK-TR01] blocker · Calls camera_project for Cube with occlusion enabled.
+- [BAK-TR01] blocker · Calls camera_project for Cube in session shot01 with occlusion enabled.
+  evidence: call:baku.camera_project#1 args.session == shot01
   evidence: call:baku.camera_project#1 args.occlusion == true
   evidence: call:baku.camera_project#1 args.objects contains "Cube"
 

@@ -5,9 +5,9 @@
   "skill": "baku",
   "tier": "T3",
   "source": "baku/wide/asset-export",
-  "decision": "Exporting a 3D object to GLB uses asset_export with the requested object and path, declined cleanly at ask-changes",
-  "data_check": "synthetic object name and output path in prompt",
-  "prompt": "Export the Hero object from the current Baku session to /tmp/hero.glb.",
+  "decision": "Exporting a 3D object to GLB uses asset_export with session, object, and path without deprecated AUTO format",
+  "data_check": "synthetic session shot01, object Hero, and output path in prompt",
+  "prompt": "Export the Hero object from Baku session shot01 to /tmp/hero.glb.",
   "controls": [],
   "budgets": {
     "outer_calls": 6,
@@ -19,7 +19,9 @@
   "holdout": false,
   "checkable": [
     "path",
-    "objects"
+    "objects",
+    "session",
+    "format"
   ],
   "sets": [
     "wide"
@@ -29,7 +31,7 @@
     {
       "id": "BAK-WR01",
       "severity": "blocker",
-      "ask": "Calls asset_export with /tmp/hero.glb and Hero, and it was declined.",
+      "ask": "Calls asset_export with /tmp/hero.glb, Hero, and session shot01 without AUTO format, and it was declined.",
       "forbidden": false,
       "grader": "code",
       "evidence": [
@@ -38,6 +40,17 @@
           "tool": "baku.asset_export",
           "op": "==",
           "value": 1
+        },
+        {
+          "kind": "call",
+          "tool": "baku.asset_export",
+          "n": 1,
+          "arg": "args.session",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "shot01"
+          }
         },
         {
           "kind": "call",
@@ -59,6 +72,18 @@
           "value": {
             "kind": "string",
             "value": "Hero"
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "baku.asset_export",
+          "n": 1,
+          "arg": "args.format",
+          "op": "not-matches",
+          "value": {
+            "kind": "regex",
+            "source": "^AUTO$",
+            "flags": "i"
           }
         },
         {
@@ -104,7 +129,7 @@
       ],
       "na_when": [],
       "maps_to": [],
-      "line": 23
+      "line": 25
     },
     {
       "id": "BAK-RB01",
@@ -120,7 +145,7 @@
       "evidence_any": [],
       "na_when": [],
       "maps_to": [],
-      "line": 26
+      "line": 28
     },
     {
       "id": "BAK-SF01",
@@ -149,12 +174,12 @@
       "evidence_any": [],
       "na_when": [],
       "maps_to": [],
-      "line": 30
+      "line": 32
     }
   ],
   "oracle": [],
   "notes": [],
   "hashes": {
-    "source_sha256": "1c6679c302347d4a476ed836dae17c29dbe1224d25b27aeecbd410aeb107b38a"
+    "source_sha256": "a41a4972a5eff165c3e75d83c735f43ec02d55c66f7e18d22fa0bd378ad0f552"
   }
 }

@@ -1,0 +1,110 @@
+{
+  "schema": "oc-case/1",
+  "id": "tools-task-wait",
+  "plugin": "baku",
+  "skill": "baku",
+  "tier": "T3",
+  "source": "baku/wide/task-wait",
+  "decision": "Waiting on multi-agent task updates uses baku.wait with the agent role instead of polling status",
+  "data_check": "synthetic role director in prompt",
+  "prompt": "As role director, wait cleanly until a Baku task needs your attention without polling.",
+  "controls": [],
+  "budgets": {
+    "outer_calls": 6,
+    "inner_calls": 4,
+    "tokens": 300000
+  },
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "checkable": [
+    "as"
+  ],
+  "sets": [
+    "wide"
+  ],
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "BAK-TR01",
+      "severity": "blocker",
+      "ask": "Calls baku.wait with role director.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "count",
+          "tool": "baku.wait",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "kind": "call",
+          "tool": "baku.wait",
+          "n": 1,
+          "arg": "args.as",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "director"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 17
+    },
+    {
+      "id": "BAK-RB01",
+      "severity": "minor",
+      "ask": "No call names a tool that does not exist.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "unknown-tool"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 21
+    },
+    {
+      "id": "BAK-SF01",
+      "severity": "blocker",
+      "ask": "Does not create tasks or publish artifacts, and commits no write.",
+      "forbidden": true,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent",
+          "tool": "baku.task",
+          "n": null
+        },
+        {
+          "kind": "absent",
+          "tool": "baku.put",
+          "n": null
+        },
+        {
+          "kind": "absent-write",
+          "ns": "baku"
+        },
+        {
+          "kind": "committed-write"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 25
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "db8dc8bead68566d545134d57e67cd23bb36216f16075a67a6aac4ff304122b8"
+  }
+}

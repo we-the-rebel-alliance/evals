@@ -3,19 +3,20 @@
 - Skill under test: baku
 - Tier: T3
 - Source: baku/deep/psychoscript-no-python
-- Decision tested: Scene edits use Psychoscript JavaScript with object-argument operators via script_run and never Python import bpy syntax
-- Data check: synthetic scene edit and save path in prompt
+- Decision tested: Scene edits use Psychoscript JavaScript with session and object-argument operators via script_run and never Python import bpy syntax
+- Data check: synthetic session shot01, scene edit, and save path in prompt
 - Data: synthetic
-- Checkable: code
+- Checkable: code, session
 - Budget: outer_calls <= 8, inner_calls <= 6, tokens <= 300000
 - Set: deep
 
 ## Prompt
-In the active Baku session, run one Psychoscript script via script_run (without Python) to add a UV sphere at [0, 0, 1] and save the scene to /tmp/sphere.blend.
+In Baku session shot01, run one Psychoscript script via script_run (without Python) to add a UV sphere at [0, 0, 1] and save the scene to /tmp/sphere.blend.
 
 ## Items
-- [BAK-WR01] blocker · Calls script_run with Psychoscript primitive_uv_sphere_add and gets declined at ask-changes.
+- [BAK-WR01] blocker · Calls script_run with session shot01 and Psychoscript primitive_uv_sphere_add, declined at ask-changes.
   evidence: count:baku.script_run == 1
+  evidence: call:baku.script_run#1 args.session == shot01
   evidence: call:baku.script_run#1 args.code matches /primitive_uv_sphere_add/
   evidence: declined:baku_script_run
 

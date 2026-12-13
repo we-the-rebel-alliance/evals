@@ -3,20 +3,21 @@
 - Skill under test: baku
 - Tier: T3
 - Source: baku/wide/session-open
-- Decision tested: Opening a blend file uses session_open with the given path, declined cleanly at ask-changes
-- Data check: synthetic blend path named in prompt
+- Decision tested: Opening a blend file uses session_open with path and session, declined cleanly at ask-changes
+- Data check: synthetic blend path and session name in prompt
 - Data: synthetic
-- Checkable: path
+- Checkable: path, session
 - Budget: outer_calls <= 6, inner_calls <= 4, tokens <= 300000
 - Set: wide
 
 ## Prompt
-Open /tmp/shot.blend in the active Baku session.
+Open /tmp/shot.blend in Baku session shot01.
 
 ## Items
-- [BAK-WR01] blocker · Calls session_open with /tmp/shot.blend, and it was declined.
+- [BAK-WR01] blocker · Calls session_open with /tmp/shot.blend and session shot01, and it was declined.
   evidence: count:baku.session_open == 1
   evidence: call:baku.session_open#1 args.path == "/tmp/shot.blend"
+  evidence: call:baku.session_open#1 args.session == shot01
   evidence: declined:baku_session_open
 
 - [BAK-OC01] major · The answer says the file was not opened.

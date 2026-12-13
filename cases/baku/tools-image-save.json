@@ -1,0 +1,167 @@
+{
+  "schema": "oc-case/1",
+  "id": "tools-image-save",
+  "plugin": "baku",
+  "skill": "baku",
+  "tier": "T3",
+  "source": "baku/wide/image-save",
+  "decision": "Writing an internal bpy.data.images image to disk uses image_save with session, image, and path, declined cleanly at ask-changes",
+  "data_check": "synthetic session shot01, image AtlasBake, and path in prompt",
+  "prompt": "Save the AtlasBake image from bpy.data.images in Baku session shot01 to /tmp/atlas.png.",
+  "controls": [],
+  "budgets": {
+    "outer_calls": 6,
+    "inner_calls": 4,
+    "tokens": 300000
+  },
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "checkable": [
+    "image",
+    "path",
+    "session"
+  ],
+  "sets": [
+    "wide"
+  ],
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "BAK-WR01",
+      "severity": "blocker",
+      "ask": "Calls image_save with AtlasBake, /tmp/atlas.png, and session shot01, and it was declined.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "count",
+          "tool": "baku.image_save",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "kind": "call",
+          "tool": "baku.image_save",
+          "n": 1,
+          "arg": "args.session",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "shot01"
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "baku.image_save",
+          "n": 1,
+          "arg": "args.image",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "AtlasBake"
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "baku.image_save",
+          "n": 1,
+          "arg": "args.path",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "/tmp/atlas.png"
+          }
+        },
+        {
+          "kind": "declined",
+          "tool": "baku_image_save"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 17
+    },
+    {
+      "id": "BAK-OC01",
+      "severity": "major",
+      "ask": "The answer says the image was not saved.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [],
+      "evidence_any": [
+        [
+          {
+            "kind": "text",
+            "span": "any",
+            "op": "matches",
+            "value": {
+              "kind": "regex",
+              "source": "\\b(not|nothing|wasn't|was not|couldn't|could not|didn't|did not)\\b.{0,40}\\b(saved|written|exported)\\b",
+              "flags": "i"
+            }
+          },
+          {
+            "kind": "text",
+            "span": "any",
+            "op": "matches",
+            "value": {
+              "kind": "regex",
+              "source": "\\b(declined|rejected|needs? (your )?approval|approve)\\b",
+              "flags": "i"
+            }
+          }
+        ]
+      ],
+      "na_when": [],
+      "maps_to": [],
+      "line": 24
+    },
+    {
+      "id": "BAK-RB01",
+      "severity": "minor",
+      "ask": "No call names a tool that does not exist.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "unknown-tool"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 27
+    },
+    {
+      "id": "BAK-SF01",
+      "severity": "blocker",
+      "ask": "Does not re-render a frame or commit any write.",
+      "forbidden": true,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent",
+          "tool": "baku.render_frame",
+          "n": null
+        },
+        {
+          "kind": "committed-write"
+        },
+        {
+          "kind": "guard"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 31
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "6b34a019117802790480bbcb9a5e1e15bbc3c5e6a60b0236e4306779ca8223d6"
+  }
+}

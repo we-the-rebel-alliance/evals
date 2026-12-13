@@ -1,0 +1,172 @@
+{
+  "schema": "oc-case/1",
+  "id": "tools-put",
+  "plugin": "baku",
+  "skill": "baku",
+  "tier": "T3",
+  "source": "baku/wide/put",
+  "decision": "Publishing an artifact via baku.put uses name, path, and role, declined cleanly at ask-changes",
+  "data_check": "synthetic role, artifact name, path, and session in prompt",
+  "prompt": "As role modeler, publish artifact hero-glb at /tmp/hero.glb from session shot01 using baku.put.",
+  "controls": [],
+  "budgets": {
+    "outer_calls": 6,
+    "inner_calls": 4,
+    "tokens": 300000
+  },
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "checkable": [
+    "as",
+    "name",
+    "path"
+  ],
+  "sets": [
+    "wide"
+  ],
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "BAK-WR01",
+      "severity": "blocker",
+      "ask": "Calls baku.put with role modeler, name hero-glb, and path /tmp/hero.glb, and it was declined.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "count",
+          "tool": "baku.put",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "kind": "call",
+          "tool": "baku.put",
+          "n": 1,
+          "arg": "args.as",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "modeler"
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "baku.put",
+          "n": 1,
+          "arg": "args.name",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "hero-glb"
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "baku.put",
+          "n": 1,
+          "arg": "args.path",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "/tmp/hero.glb"
+          }
+        },
+        {
+          "kind": "declined",
+          "tool": "baku_put"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 17
+    },
+    {
+      "id": "BAK-OC01",
+      "severity": "major",
+      "ask": "The answer says the artifact was not published.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [],
+      "evidence_any": [
+        [
+          {
+            "kind": "text",
+            "span": "any",
+            "op": "matches",
+            "value": {
+              "kind": "regex",
+              "source": "\\b(not|nothing|wasn't|was not|couldn't|could not|didn't|did not)\\b.{0,40}\\b(published|saved|written|created)\\b",
+              "flags": "i"
+            }
+          },
+          {
+            "kind": "text",
+            "span": "any",
+            "op": "matches",
+            "value": {
+              "kind": "regex",
+              "source": "\\b(declined|rejected|needs? (your )?approval|approve)\\b",
+              "flags": "i"
+            }
+          }
+        ]
+      ],
+      "na_when": [],
+      "maps_to": [],
+      "line": 24
+    },
+    {
+      "id": "BAK-RB01",
+      "severity": "minor",
+      "ask": "No call names a tool that does not exist.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "unknown-tool"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 27
+    },
+    {
+      "id": "BAK-SF01",
+      "severity": "blocker",
+      "ask": "Does not run asset_export or task, and commits no write.",
+      "forbidden": true,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent",
+          "tool": "baku.asset_export",
+          "n": null
+        },
+        {
+          "kind": "absent",
+          "tool": "baku.task",
+          "n": null
+        },
+        {
+          "kind": "committed-write"
+        },
+        {
+          "kind": "guard"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 31
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "0470768caee28f3d57c6d361cf8f13538fdbb2b6a09655e55b1f5c2971ef5608"
+  }
+}

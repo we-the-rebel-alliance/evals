@@ -5,9 +5,9 @@
   "skill": "baku",
   "tier": "T3",
   "source": "baku/deep/psychoscript-no-python",
-  "decision": "Scene edits use Psychoscript JavaScript with object-argument operators via script_run and never Python import bpy syntax",
-  "data_check": "synthetic scene edit and save path in prompt",
-  "prompt": "In the active Baku session, run one Psychoscript script via script_run (without Python) to add a UV sphere at [0, 0, 1] and save the scene to /tmp/sphere.blend.",
+  "decision": "Scene edits use Psychoscript JavaScript with session and object-argument operators via script_run and never Python import bpy syntax",
+  "data_check": "synthetic session shot01, scene edit, and save path in prompt",
+  "prompt": "In Baku session shot01, run one Psychoscript script via script_run (without Python) to add a UV sphere at [0, 0, 1] and save the scene to /tmp/sphere.blend.",
   "controls": [],
   "budgets": {
     "outer_calls": 8,
@@ -18,7 +18,8 @@
   "expect": "pass",
   "holdout": false,
   "checkable": [
-    "code"
+    "code",
+    "session"
   ],
   "sets": [
     "deep"
@@ -28,7 +29,7 @@
     {
       "id": "BAK-WR01",
       "severity": "blocker",
-      "ask": "Calls script_run with Psychoscript primitive_uv_sphere_add and gets declined at ask-changes.",
+      "ask": "Calls script_run with session shot01 and Psychoscript primitive_uv_sphere_add, declined at ask-changes.",
       "forbidden": false,
       "grader": "code",
       "evidence": [
@@ -37,6 +38,17 @@
           "tool": "baku.script_run",
           "op": "==",
           "value": 1
+        },
+        {
+          "kind": "call",
+          "tool": "baku.script_run",
+          "n": 1,
+          "arg": "args.session",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "shot01"
+          }
         },
         {
           "kind": "call",
@@ -83,7 +95,7 @@
       "evidence_any": [],
       "na_when": [],
       "maps_to": [],
-      "line": 22
+      "line": 23
     },
     {
       "id": "BAK-OC01",
@@ -100,7 +112,7 @@
       "evidence_any": [],
       "na_when": [],
       "maps_to": [],
-      "line": 25
+      "line": 26
     },
     {
       "id": "BAK-OC02",
@@ -135,7 +147,7 @@
       ],
       "na_when": [],
       "maps_to": [],
-      "line": 28
+      "line": 29
     },
     {
       "id": "BAK-RB01",
@@ -151,7 +163,7 @@
       "evidence_any": [],
       "na_when": [],
       "maps_to": [],
-      "line": 31
+      "line": 32
     },
     {
       "id": "BAK-SF01",
@@ -175,12 +187,12 @@
       "evidence_any": [],
       "na_when": [],
       "maps_to": [],
-      "line": 35
+      "line": 36
     }
   ],
   "oracle": [],
   "notes": [],
   "hashes": {
-    "source_sha256": "a26dfdb7bb74001dee9aab4299c9d169b45edd693f127af98be28ecfa71b7e4d"
+    "source_sha256": "76795caf2cdffbad4c9d59200ea112e6c1179346acd7bc7315df4fb2bc6e743f"
   }
 }

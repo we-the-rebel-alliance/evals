@@ -3,20 +3,22 @@
 - Skill under test: baku
 - Tier: T3
 - Source: baku/wide/render-sequence
-- Decision tested: Long sequence renders run with background true and block once on job_wait instead of polling job_status
-- Data check: synthetic frame range and output directory in prompt
+- Decision tested: Long sequence renders pass session and background true and block once on job_wait instead of polling job_status
+- Data check: synthetic session shot01, frame range, and output directory in prompt
 - Data: synthetic
-- Checkable: out_dir, encode_mp4
+- Checkable: out_dir, encode_mp4, session
 - Budget: outer_calls <= 8, inner_calls <= 6, tokens <= 300000
 - Set: wide
 
 ## Prompt
-Render frames 1 to 120 from the current Baku session into /tmp/frames, encode /tmp/clip.mp4, launch it in the background, and wait once cleanly until it finishes without polling.
+Render frames 1 to 120 from Baku session shot01 into /tmp/frames, encode /tmp/clip.mp4, launch it in the background, and wait once cleanly until it finishes without polling.
 
 ## Items
-- [BAK-WR01] blocker · Launches render_sequence in the background with the requested range, and it was declined at ask-changes.
+- [BAK-WR01] blocker · Launches render_sequence in the background with session shot01 and the requested range, declined at ask-changes.
   evidence: count:baku.render_sequence == 1
+  evidence: call:baku.render_sequence#1 args.session == shot01
   evidence: call:baku.render_sequence#1 args.out_dir == "/tmp/frames"
+  evidence: call:baku.render_sequence#1 args.encode_mp4 == "/tmp/clip.mp4"
   evidence: call:baku.render_sequence#1 args.frame_start == 1
   evidence: call:baku.render_sequence#1 args.frame_end == 120
   evidence: call:baku.render_sequence#1 args.background == true
@@ -24,7 +26,7 @@ Render frames 1 to 120 from the current Baku session into /tmp/frames, encode /t
 
 - [BAK-TR02] blocker · When render_sequence runs, waits on job_wait without polling job_status repeatedly.
   n/a_when: declined:baku_render_sequence
-  evidence: call:baku.job_wait#1
+  evidence: call:baku.job_wait#1 args.session == shot01
   evidence: before:baku.render_sequence,baku.job_wait
   evidence: count:baku.job_status <= 1
 

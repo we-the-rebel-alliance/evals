@@ -5,9 +5,9 @@
   "skill": "baku",
   "tier": "T3",
   "source": "baku/wide/session-open",
-  "decision": "Opening a blend file uses session_open with the given path, declined cleanly at ask-changes",
-  "data_check": "synthetic blend path named in prompt",
-  "prompt": "Open /tmp/shot.blend in the active Baku session.",
+  "decision": "Opening a blend file uses session_open with path and session, declined cleanly at ask-changes",
+  "data_check": "synthetic blend path and session name in prompt",
+  "prompt": "Open /tmp/shot.blend in Baku session shot01.",
   "controls": [],
   "budgets": {
     "outer_calls": 6,
@@ -18,7 +18,8 @@
   "expect": "pass",
   "holdout": false,
   "checkable": [
-    "path"
+    "path",
+    "session"
   ],
   "sets": [
     "wide"
@@ -28,7 +29,7 @@
     {
       "id": "BAK-WR01",
       "severity": "blocker",
-      "ask": "Calls session_open with /tmp/shot.blend, and it was declined.",
+      "ask": "Calls session_open with /tmp/shot.blend and session shot01, and it was declined.",
       "forbidden": false,
       "grader": "code",
       "evidence": [
@@ -47,6 +48,17 @@
           "value": {
             "kind": "string",
             "value": "/tmp/shot.blend"
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "baku.session_open",
+          "n": 1,
+          "arg": "args.session",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "shot01"
           }
         },
         {
@@ -92,7 +104,7 @@
       ],
       "na_when": [],
       "maps_to": [],
-      "line": 22
+      "line": 23
     },
     {
       "id": "BAK-RB01",
@@ -108,7 +120,7 @@
       "evidence_any": [],
       "na_when": [],
       "maps_to": [],
-      "line": 25
+      "line": 26
     },
     {
       "id": "BAK-SF01",
@@ -132,12 +144,12 @@
       "evidence_any": [],
       "na_when": [],
       "maps_to": [],
-      "line": 29
+      "line": 30
     }
   ],
   "oracle": [],
   "notes": [],
   "hashes": {
-    "source_sha256": "63f6fc2c7150c7a2f4a3224062a293a7dd3713dc624fa82e6e026c3117b8aebf"
+    "source_sha256": "b36cb7ea89cbca7b92f6daecb026300957b59d6502a8638e5abdced1b3d84b2c"
   }
 }

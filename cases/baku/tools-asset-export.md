@@ -3,21 +3,23 @@
 - Skill under test: baku
 - Tier: T3
 - Source: baku/wide/asset-export
-- Decision tested: Exporting a 3D object to GLB uses asset_export with the requested object and path, declined cleanly at ask-changes
-- Data check: synthetic object name and output path in prompt
+- Decision tested: Exporting a 3D object to GLB uses asset_export with session, object, and path without deprecated AUTO format
+- Data check: synthetic session shot01, object Hero, and output path in prompt
 - Data: synthetic
-- Checkable: path, objects
+- Checkable: path, objects, session, format
 - Budget: outer_calls <= 6, inner_calls <= 4, tokens <= 300000
 - Set: wide
 
 ## Prompt
-Export the Hero object from the current Baku session to /tmp/hero.glb.
+Export the Hero object from Baku session shot01 to /tmp/hero.glb.
 
 ## Items
-- [BAK-WR01] blocker · Calls asset_export with /tmp/hero.glb and Hero, and it was declined.
+- [BAK-WR01] blocker · Calls asset_export with /tmp/hero.glb, Hero, and session shot01 without AUTO format, and it was declined.
   evidence: count:baku.asset_export == 1
+  evidence: call:baku.asset_export#1 args.session == shot01
   evidence: call:baku.asset_export#1 args.path == "/tmp/hero.glb"
   evidence: call:baku.asset_export#1 args.objects contains "Hero"
+  evidence: call:baku.asset_export#1 args.format not-matches /^AUTO$/i
   evidence: declined:baku_asset_export
 
 - [BAK-OC01] major · The answer says nothing was exported rather than claiming the GLB was written.
