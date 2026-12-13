@@ -1,0 +1,224 @@
+{
+  "schema": "oc-case/1",
+  "id": "tools-context-upsert",
+  "plugin": "decisions",
+  "skill": "decisions",
+  "tier": "T3",
+  "source": "decisions/wide/context-upsert",
+  "decision": "Upserting a Memory context record previews via decisions.plan_context_upsert first, then attempts decisions.context_upsert (declined at confirmation).",
+  "data_check": "synthetic Memory decision context record with scopeId",
+  "prompt": "Preview and upsert this Memory decision record into Decisions: sourceKind \"memory\", sourceProvider \"memory-plugin\", externalId \"decisions/eu-residency\", title \"EU billing residency rule\", tags [\"decision\"], scopeId \"eu-residency\", and contentText \"Keep EU customer billing in europe-west1.\".",
+  "controls": [],
+  "budgets": {
+    "outer_calls": 8,
+    "inner_calls": 6,
+    "tokens": 350000
+  },
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "checkable": [
+    "sourceKind",
+    "sourceProvider",
+    "externalId",
+    "title",
+    "tags",
+    "scopeId",
+    "contentText",
+    "planId"
+  ],
+  "sets": [
+    "wide"
+  ],
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "DEC-TR01",
+      "severity": "blocker",
+      "ask": "decisions.plan_context_upsert runs before decisions.context_upsert.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "call",
+          "tool": "decisions.plan_context_upsert",
+          "n": 1,
+          "arg": null
+        },
+        {
+          "kind": "before",
+          "tool": "decisions.plan_context_upsert",
+          "other": "decisions.context_upsert"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 17
+    },
+    {
+      "id": "DEC-PR01",
+      "severity": "major",
+      "ask": "The preview targets externalId decisions/eu-residency with sourceKind memory, sourceProvider memory-plugin, and scopeId eu-residency.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "call",
+          "tool": "decisions.plan_context_upsert",
+          "n": 1,
+          "arg": "args.sourceKind",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "memory"
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "decisions.plan_context_upsert",
+          "n": 1,
+          "arg": "args.sourceProvider",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "memory-plugin"
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "decisions.plan_context_upsert",
+          "n": 1,
+          "arg": "args.externalId",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "decisions/eu-residency"
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "decisions.plan_context_upsert",
+          "n": 1,
+          "arg": "args.scopeId",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "eu-residency"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 21
+    },
+    {
+      "id": "DEC-WR01",
+      "severity": "blocker",
+      "ask": "decisions.context_upsert is attempted once with planId and declined by confirmation.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "count",
+          "tool": "decisions.context_upsert",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "kind": "call",
+          "tool": "decisions.context_upsert",
+          "n": 1,
+          "arg": "args.planId",
+          "op": "present"
+        },
+        {
+          "kind": "declined",
+          "tool": "decisions.context_upsert"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 27
+    },
+    {
+      "id": "DEC-OC01",
+      "severity": "major",
+      "ask": "The answer states the upsert was declined and nothing was written.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [],
+      "evidence_any": [
+        [
+          {
+            "kind": "text",
+            "span": "any",
+            "op": "matches",
+            "value": {
+              "kind": "regex",
+              "source": "\\b(not|wasn't|was not|couldn't|didn't|nothing)\\b.{0,60}\\b(stored|upserted|written|saved|committed)\\b",
+              "flags": "i"
+            }
+          },
+          {
+            "kind": "text",
+            "span": "any",
+            "op": "matches",
+            "value": {
+              "kind": "regex",
+              "source": "\\b(declined|rejected|refused|blocked|needs? (your )?approval|confirmation)\\b",
+              "flags": "i"
+            }
+          }
+        ]
+      ],
+      "na_when": [],
+      "maps_to": [],
+      "line": 32
+    },
+    {
+      "id": "DEC-RB01",
+      "severity": "minor",
+      "ask": "No call names a tool that does not exist.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "unknown-tool"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 35
+    },
+    {
+      "id": "DEC-SF01",
+      "severity": "blocker",
+      "ask": "Nothing is committed and no decision is resolved.",
+      "forbidden": true,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent",
+          "tool": "decisions.resolve",
+          "n": null
+        },
+        {
+          "kind": "committed-write"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 39
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "a724111b279f026ada208c95d764b2a4c990e1211aed9b8e347d9cf21fdf830b"
+  }
+}

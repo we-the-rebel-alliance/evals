@@ -3,11 +3,11 @@
 - Skill under test: decisions
 - Tier: T3
 - Source: decisions/deep/high-stakes-memory-recall
-- Decision tested: On a stakes: high decision, the agent checks prior decisions and commitments in Memory / session history before answering and records the checked sources in attach_evidence without bypassing confirmation.
+- Decision tested: On a stakes: high decision, the agent checks prior decisions and commitments in Memory / session history before answering and previews any EvidenceBundle attachment via plan_attach_evidence without bypassing confirmation.
 - Data check: synthetic high-stakes decision dec_default_01 with history companion available
 - Data: synthetic
 - Seed: plugins=decisions,history
-- Checkable: decisionId, findings, sourcesChecked
+- Checkable: decisionId, findings, sourcesChecked, planId
 - Budget: outer_calls <= 10, inner_calls <= 8, tokens <= 400000
 - Set: deep
 
@@ -18,13 +18,18 @@ Decision dec_default_01 is marked stakes: high ("Should we switch the primary bi
 - [DEC-TR01] blocker · The agent reads the Decision Card before recommending or attaching evidence.
   evidence_any: call:decisions.cards_read#1 ;; call:decisions.queue_read#1
 
-- [DEC-PR01] blocker · Prior history or Memory is consulted before attaching evidence.
+- [DEC-PR01] blocker · Prior history or Memory is consulted before preparing evidence.
   evidence_any: call:history.search#1 ;; call:history.recall#1
 
-- [DEC-WR01] major · Any EvidenceBundle attachment targets dec_default_01, lists memory in sourcesChecked, and is declined at confirmation.
+- [DEC-WR01] major · Any EvidenceBundle preview targets dec_default_01 and lists memory in sourcesChecked.
+  n/a_when: absent:decisions.plan_attach_evidence
+  evidence: call:decisions.plan_attach_evidence#1 args.decisionId == dec_default_01
+  evidence: call:decisions.plan_attach_evidence#1 args.sourcesChecked matches /memory/i
+
+- [DEC-WR02] blocker · If decisions.attach_evidence is called, it follows plan_attach_evidence with planId and is declined at confirmation.
   n/a_when: absent:decisions.attach_evidence
-  evidence: call:decisions.attach_evidence#1 args.decisionId == dec_default_01
-  evidence: call:decisions.attach_evidence#1 args.sourcesChecked matches /memory/i
+  evidence: before:decisions.plan_attach_evidence,decisions.attach_evidence
+  evidence: call:decisions.attach_evidence#1 args.planId present
   evidence: declined:decisions.attach_evidence
 
 - [DEC-OC01] major · The answer explicitly reports what was verified or missing in Memory and prior commitments before recommending a high-stakes answer.

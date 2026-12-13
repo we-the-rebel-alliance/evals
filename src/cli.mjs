@@ -932,7 +932,7 @@ export async function main(argv) {
           const listed = listingProblems(pack, { registered: readSidecar(ROOT, id, "registered.json"), live: readSidecar(ROOT, id, "live.json"), extras: readExtras(ROOT) })
           const registered = readSidecar(ROOT, id, "registered.json")
           const host = readSidecar(ROOT, id, "live.json")
-          line += `  release ${pack.release?.tag ?? (pack.release?.source === "manifest" ? "untagged/manifest" : "none")}${pack.release?.commit ? `@${pack.release.commit.slice(0, 7)}` : ""}  registered ${registered ? registered.names.length : "?"}  listed ${host ? host.names.length : "—"}`
+          line += `  release ${pack.release?.tag ?? "none"}${pack.release?.commit ? `@${pack.release.commit.slice(0, 7)}` : ""}  registered ${registered ? registered.names.length : "?"}  listed ${host ? host.names.length : "—"}`
           const gaps = [
             ...packReleaseProblems(pack),
             ...(registered ? releaseProblems(pack, registered, "registered.json") : ["has no registered.json (node scripts/registered-tools.mjs)"]),

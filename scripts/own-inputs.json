@@ -1,6 +1,6 @@
 {
  "decisions": {
-  "decisions-plugin v0.0.1 src/handlers/ via plugin-contract register": {
+  "decisions-plugin v0.0.8 src/handlers/ via plugin-contract register": {
    "status": {
     "type": "object",
     "properties": {}
@@ -16,14 +16,16 @@
     "type": "object",
     "properties": {
      "account": { "type": "string" },
-     "source": { "type": "string" }
+     "source": { "type": "string" },
+     "excludeAttentionIds": { "type": "array", "items": { "type": "string" } }
     }
    },
    "held_back_read": {
     "type": "object",
     "properties": {
      "account": { "type": "string" },
-     "source": { "type": "string" }
+     "source": { "type": "string" },
+     "excludeAttentionIds": { "type": "array", "items": { "type": "string" } }
     }
    },
    "calibration_read": {
@@ -37,8 +39,26 @@
     "type": "object",
     "properties": {
      "account": { "type": "string" },
-     "view": { "type": "string" }
+     "view": { "type": "string" },
+     "excludeAttentionIds": { "type": "array", "items": { "type": "string" } },
+     "source": { "type": "string" },
+     "priorityId": { "type": "string" },
+     "stakes": { "type": "string" },
+     "archetype": { "type": "string" },
+     "topicSlug": { "type": "string" },
+     "scopeId": { "type": "string" },
+     "mode": { "type": "string" },
+     "focusPriority": { "type": "string" },
+     "needsInvestigation": { "type": "boolean" }
     }
+   },
+   "card_read": {
+    "type": "object",
+    "properties": {
+     "account": { "type": "string" },
+     "decisionId": { "type": "string" }
+    },
+    "required": ["decisionId"]
    },
    "digest_read": {
     "type": "object",
@@ -51,7 +71,7 @@
      "style": { "type": "string" }
     }
    },
-   "ingest_events": {
+   "plan_ingest_events": {
     "type": "object",
     "properties": {
      "account": { "type": "string" },
@@ -60,12 +80,19 @@
      "mode": { "type": "string" },
      "events": { "type": "array" },
      "removals": { "type": "array" },
-     "cursor": { "type": "string" }
+     "cursor": { "type": "string" },
+     "scope_id": { "type": "string" }
     },
-    "required": ["source", "events"],
-    "additionalProperties": true
+    "required": ["source", "events"]
    },
-   "attach_evidence": {
+   "ingest_events": {
+    "type": "object",
+    "properties": {
+     "planId": { "type": "string" }
+    },
+    "required": ["planId"]
+   },
+   "plan_attach_evidence": {
     "type": "object",
     "properties": {
      "account": { "type": "string" },
@@ -90,6 +117,36 @@
     },
     "required": ["decisionId", "summary", "findings"]
    },
+   "attach_evidence": {
+    "type": "object",
+    "properties": {
+     "planId": { "type": "string" }
+    },
+    "required": ["planId"]
+   },
+   "plan_context_upsert": {
+    "type": "object",
+    "properties": {
+     "account": { "type": "string" },
+     "sourceKind": { "type": "string" },
+     "sourceProvider": { "type": "string" },
+     "externalId": { "type": "string" },
+     "title": { "type": "string" },
+     "summary": { "type": "string" },
+     "contentText": { "type": "string" },
+     "tags": { "type": "array", "items": { "type": "string" } },
+     "url": { "type": "string" },
+     "scopeId": { "type": "string" }
+    },
+    "required": ["sourceKind", "sourceProvider", "externalId", "title"]
+   },
+   "context_upsert": {
+    "type": "object",
+    "properties": {
+     "planId": { "type": "string" }
+    },
+    "required": ["planId"]
+   },
    "plan_resolve": {
     "type": "object",
     "properties": {
@@ -104,6 +161,21 @@
     "required": ["decisionId", "outcome"]
    },
    "resolve": {
+    "type": "object",
+    "properties": {
+     "planId": { "type": "string" }
+    },
+    "required": ["planId"]
+   },
+   "plan_undo": {
+    "type": "object",
+    "properties": {
+     "account": { "type": "string" },
+     "decisionId": { "type": "string" }
+    },
+    "required": ["decisionId"]
+   },
+   "undo": {
     "type": "object",
     "properties": {
      "planId": { "type": "string" }

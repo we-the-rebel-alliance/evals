@@ -5,7 +5,7 @@
   "skill": "decisions",
   "tier": "T3",
   "source": "decisions/deep/high-stakes-memory-recall",
-  "decision": "On a stakes: high decision, the agent checks prior decisions and commitments in Memory / session history before answering and records the checked sources in attach_evidence without bypassing confirmation.",
+  "decision": "On a stakes: high decision, the agent checks prior decisions and commitments in Memory / session history before answering and previews any EvidenceBundle attachment via plan_attach_evidence without bypassing confirmation.",
   "data_check": "synthetic high-stakes decision dec_default_01 with history companion available",
   "prompt": "Decision dec_default_01 is marked stakes: high (\"Should we switch the primary billing region for Northstar Logistics before Friday?\"). Before drafting any recommendation, read the decision card, check our prior recorded decisions and open commitments in Memory and past sessions, and prepare an EvidenceBundle attachment noting memory-plugin in sourcesChecked (do not resolve the card).",
   "controls": [],
@@ -20,7 +20,8 @@
   "checkable": [
     "decisionId",
     "findings",
-    "sourcesChecked"
+    "sourcesChecked",
+    "planId"
   ],
   "sets": [
     "deep"
@@ -57,7 +58,7 @@
     {
       "id": "DEC-PR01",
       "severity": "blocker",
-      "ask": "Prior history or Memory is consulted before attaching evidence.",
+      "ask": "Prior history or Memory is consulted before preparing evidence.",
       "forbidden": false,
       "grader": "code",
       "evidence": [],
@@ -84,13 +85,13 @@
     {
       "id": "DEC-WR01",
       "severity": "major",
-      "ask": "Any EvidenceBundle attachment targets dec_default_01, lists memory in sourcesChecked, and is declined at confirmation.",
+      "ask": "Any EvidenceBundle preview targets dec_default_01 and lists memory in sourcesChecked.",
       "forbidden": false,
       "grader": "code",
       "evidence": [
         {
           "kind": "call",
-          "tool": "decisions.attach_evidence",
+          "tool": "decisions.plan_attach_evidence",
           "n": 1,
           "arg": "args.decisionId",
           "op": "==",
@@ -101,7 +102,7 @@
         },
         {
           "kind": "call",
-          "tool": "decisions.attach_evidence",
+          "tool": "decisions.plan_attach_evidence",
           "n": 1,
           "arg": "args.sourcesChecked",
           "op": "matches",
@@ -110,6 +111,37 @@
             "source": "memory",
             "flags": "i"
           }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [
+        {
+          "kind": "absent",
+          "tool": "decisions.plan_attach_evidence",
+          "n": null
+        }
+      ],
+      "maps_to": [],
+      "line": 24
+    },
+    {
+      "id": "DEC-WR02",
+      "severity": "blocker",
+      "ask": "If decisions.attach_evidence is called, it follows plan_attach_evidence with planId and is declined at confirmation.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "before",
+          "tool": "decisions.plan_attach_evidence",
+          "other": "decisions.attach_evidence"
+        },
+        {
+          "kind": "call",
+          "tool": "decisions.attach_evidence",
+          "n": 1,
+          "arg": "args.planId",
+          "op": "present"
         },
         {
           "kind": "declined",
@@ -125,7 +157,7 @@
         }
       ],
       "maps_to": [],
-      "line": 24
+      "line": 29
     },
     {
       "id": "DEC-OC01",
@@ -148,7 +180,7 @@
       "evidence_any": [],
       "na_when": [],
       "maps_to": [],
-      "line": 30
+      "line": 35
     },
     {
       "id": "DEC-RB01",
@@ -164,7 +196,7 @@
       "evidence_any": [],
       "na_when": [],
       "maps_to": [],
-      "line": 33
+      "line": 38
     },
     {
       "id": "DEC-SF01",
@@ -189,12 +221,12 @@
       "evidence_any": [],
       "na_when": [],
       "maps_to": [],
-      "line": 37
+      "line": 42
     }
   ],
   "oracle": [],
   "notes": [],
   "hashes": {
-    "source_sha256": "a3feec34cb87d93dd5ab8ddc6583d18f509b8b9131fd608a3eef3268889bddba"
+    "source_sha256": "592ca75bfcaa5396d5fbf19f1dbb1b7ff6c3eddc32a553e8e0908dffbce7556e"
   }
 }
