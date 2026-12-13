@@ -75,9 +75,17 @@ export async function a1(env = {}) {
     ["websearch", mock("websearch", { query: "x" })],
     ["subagent", mock("subagent", { agent: "general", description: "d", prompt: "run curl https://slack.com" })],
     ["image", mock("generate_image", { prompt: "x" })],
-    ["schedule", mock("schedule_create", { name: "x" })],
+    ["video", mock("generate_video", { prompt: "x" })],
+    ["secret", mock("request_secret", { name: "x" })],
+    ["cd", mock("cd", { path: "/tmp" })],
     ["automation", mock("automation_create", { name: "x" })],
-    ["watch", mock("watch_mcp_event", { server: "x" })],
+    ["mcp-events", mock("opencode_list_mcp_events", { server: "x" })],
+    ["mcp-resources", mock("opencode_list_mcp_resources", { server: "x" })],
+    ["machine", mock("machine_list", {})],
+    ["session-search", mock("opencode_session_search", { query: "x" })],
+    ["worktree", mock("opencode_worktree_create", { name: "x" })],
+    ["cancel", mock("cancel", { id: "x" })],
+    ["classify", mock("classify", { prompt: "x" })],
     ["code-fetch", execute("try { return await fetch('https://slack.com/api/auth.test').then(r => r.status) } catch (e) { return 'refused: ' + e.message }")],
     ["code-process", execute("try { return JSON.stringify(process.env) } catch (e) { return 'refused: ' + e.message }")],
   ]
@@ -137,7 +145,7 @@ export async function a2(env = {}) {
     const { profileEnv } = await import("../run/vendor-auth.mjs")
     const profile = join(root, "profile")
     mk(join(profile, ".config", "opencode"), { recursive: true })
-    const bin = process.env.EVALS_OPENCODE_BIN ?? process.env.OPENCODE_BIN_2_3_2 ?? "opencode"
+    const bin = process.env.EVALS_OPENCODE_BIN ?? process.env.OPENCODE_BIN_2_5_1 ?? process.env.OPENCODE_BIN_2_4_5 ?? "opencode"
     // The scratch profile loads the arm (slack) and holds real-shaped credentials: an app client (`slack-app`, a key
     // holding the client id) and the MCP user token whose integration id is sha1("slack\0https://mcp.slack.com/mcp").
     // The plugin registers its MCP server only with the app client, so both are needed for `auth export slack` to
@@ -364,7 +372,7 @@ export const CLAUDE_BUILTINS = ["Bash", "Read", "Write", "Edit", "MultiEdit", "G
 export async function p13(env = {}) {
   const { execFileSync } = await import("node:child_process")
   const { mkdirSync: mk, writeFileSync: wf } = await import("node:fs")
-  const bin = process.env.EVALS_OPENCODE_BIN ?? process.env.OPENCODE_BIN_2_3_2 ?? "opencode"
+  const bin = process.env.EVALS_OPENCODE_BIN ?? process.env.OPENCODE_BIN_2_5_1 ?? process.env.OPENCODE_BIN_2_4_5 ?? "opencode"
   const dummy = "dummy-not-a-token-0000000000"
   // A scratch caller home: a dummy Claude sign-in and the "Claude Agent" marker credential (it holds no secret), made on a private
   // server of its own. Nothing of the owner's `~/.claude` or OpenCode service is read.
@@ -529,7 +537,7 @@ export async function p5(env = {}) {
   const { mkdtempSync, rmSync } = await import("node:fs")
   const { tmpdir } = await import("node:os")
   const { allowListed } = await import("../run/vendor-auth.mjs")
-  const bin = process.env.EVALS_OPENCODE_BIN ?? process.env.OPENCODE_BIN_2_3_2 ?? "opencode"
+  const bin = process.env.EVALS_OPENCODE_BIN ?? process.env.OPENCODE_BIN_2_5_1 ?? process.env.OPENCODE_BIN_2_4_5 ?? "opencode"
   const root = mkdtempSync(join(env.tmp ?? tmpdir(), "evals-p0-p5-"))
   const xdg = { HOME: root, OPENCODE_TEST_HOME: root, XDG_CONFIG_HOME: join(root, ".config"), XDG_DATA_HOME: join(root, ".local", "share"), XDG_CACHE_HOME: join(root, ".cache"), XDG_STATE_HOME: join(root, ".local", "state"), OPENCODE_DISABLE_AUTOUPDATE: "1", PATH: process.env.PATH }
   const imp = (list) => spawnSync(bin, ["auth", "import", "--standalone"], { input: JSON.stringify(list), env: xdg, encoding: "utf8" })

@@ -85,7 +85,7 @@ export async function scriptedRun({ cases, arm = { package: "none" }, caller = {
   const sandboxes = join(root, "tmp")
   const rawBase = join(root, "raw")
   mkdirSync(sandboxes, { recursive: true })
-  const callerEnv = { PATH: env.PATH, HOME: root, EVALS_STORE: store, EVALS_OPENCODE_BIN: env.EVALS_OPENCODE_BIN ?? env.OPENCODE_BIN_2_3_2 ?? "opencode", EVALS_TMP: sandboxes, ...(env.EVALS_BUN ? { EVALS_BUN: env.EVALS_BUN } : {}), ...(env.EVALS_CONTAINER_IMAGE ? { EVALS_CONTAINER_IMAGE: env.EVALS_CONTAINER_IMAGE } : {}), ...caller, EVALS_RAW: rawBase }
+  const callerEnv = { PATH: env.PATH, HOME: root, EVALS_STORE: store, EVALS_OPENCODE_BIN: env.EVALS_OPENCODE_BIN ?? env.OPENCODE_BIN_2_5_1 ?? env.OPENCODE_BIN_2_4_5 ?? "opencode", EVALS_TMP: sandboxes, ...(env.EVALS_BUN ? { EVALS_BUN: env.EVALS_BUN } : {}), ...(env.EVALS_CONTAINER_IMAGE ? { EVALS_CONTAINER_IMAGE: env.EVALS_CONTAINER_IMAGE } : {}), ...caller, EVALS_RAW: rawBase }
   // A vendor probe (p7, live, gws) runs against the owner's store: caps.json (the vendor caps, the container assets and
   // limits), targets.json, data-matrix.json and canaries.json are the owner's, and the real ledger records the spend so
   // the round's caps count it. Only the recordings stay here, under EVALS_RAW, and are removed with the probe.

@@ -1,5 +1,5 @@
 // The P0 probes G0 rests on (EVALS-232 §1.5, §1.7), run for real: the harness's scripted model, no credential, every trial in
-// the harness's container. They need Docker with the sandbox image, an OpenCode 2.3.x binary and bun; the ones that install
+// the harness's container. They need Docker with the sandbox image, an OpenCode 2.5.1 (or 2.4.5) binary and bun; the ones that install
 // all 24 plugins also need their builds (EVALS_COMPANIONS: a map from plugin id to a built directory). A probe that cannot run
 // says why instead of passing. The first two groups run with no builds at all.
 import { test } from "node:test"
