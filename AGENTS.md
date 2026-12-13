@@ -70,3 +70,14 @@ mkdocs.yml                the MkDocs site, on the Material theme
 The site is MkDocs Material. `mkdocs.yml` carries the repository's own `site_url`, `repo_url` and `edit_uri`; the
 `docs` job builds it with `mkdocs build --strict`, and the required `ci` check needs that job. Generated sections are
 not used here: the pages are the source of truth, and a relative link that does not resolve fails the build.
+
+<!-- org-baseline:start -->
+## Organisation baseline
+
+- **House style:** British English, short sentences, zero contractions and zero em or en dashes in prose.
+- **Brand neutrality:** standalone platforms, services, plugins and contracts never name a client brand.
+- **Pull requests:** branch from `master`, keep one concern per pull request and pass `ci` before merge.
+- **No direct pushes or unapproved tags:** never push directly to `master` and never tag a release without approval.
+- **Secrets:** never commit, log or print credentials, tokens or private keys.
+- **Standards:** [repository-style.md](https://github.com/we-the-rebel-alliance/principles/blob/master/how-we-work/repository-style.md).
+<!-- org-baseline:end -->

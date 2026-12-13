@@ -81,12 +81,12 @@ test("the release guard runs on a master tag and refuses a tag from another bran
 
 test("every CI job runs on boxd-public, and ci needs each of them", () => {
   const ci = read(".github/workflows/ci.yml")
-  assert.deepEqual(jobsOf(ci), ["test", "privacy", "docs", "actionlint", "ci"])
+  assert.deepEqual(jobsOf(ci), ["test", "privacy", "docs", "actionlint", "repo-check", "ci"])
   assert.deepEqual(runnersOf(ci), Array(5).fill("boxd-public"))
   assert.doesNotMatch(ci, /\b(?:ubuntu|macos|windows)-|self-hosted/)
   assert.match(ci, /^ {2}merge_group:$/m)
   assert.match(ci, /^ {2}ci:\n(?:.*\n)*? {4}if: always\(\)$/m)
-  assert.match(ci, /^ {4}needs: \[test, privacy, docs, actionlint\]$/m)
+  assert.match(ci, /^ {4}needs: \[test, privacy, docs, actionlint, repo-check\]$/m)
 })
 
 test("the privacy scan keeps the ref its event judges, on both event shapes", () => {

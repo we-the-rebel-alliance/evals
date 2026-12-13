@@ -96,10 +96,16 @@ jobs:
       - name: Lint the workflows
         run: actionlint
 
+  repo-check:
+    uses: we-the-rebel-alliance/.github/.github/workflows/reusable-repository-check.yml@master
+    with:
+      runner: boxd-public
+      kind: tool
+
   ci:
     name: ci
     if: always()
-    needs: [test, privacy, docs, actionlint]
+    needs: [test, privacy, docs, actionlint, repo-check]
     runs-on: boxd-public
     timeout-minutes: 5
     steps:
