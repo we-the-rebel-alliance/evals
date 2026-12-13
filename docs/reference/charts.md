@@ -71,12 +71,12 @@ nothing fails every corpus task (none passes or blocks vacuously).
 export EVALS_STORE=… EVALS_STOCK_DIR=…          # the private store, and the stock binaries
 # The scripted model: no credential, nothing live; still one container per trial.
 evals run --plugin charts --iteration charts-scripted --model mock/m1 --scripted --auth none \
-  --set scripted --arm ../opencode-charts --world worlds/charts --host 2.2.5
+  --set scripted --arm ../opencode-charts --world worlds/charts --host 2.5.1
 evals trace --iteration charts-scripted --plugin charts
 evals grade --iteration charts-scripted --plugin charts
 # A live sample, when a model run is authorised: the same tasks, k trials, the same model for both arms.
 evals run --plugin charts --iteration charts-v1-a --model <provider>/<model> --auth <profile> \
-  --set corpus --trials 3 --arm ../opencode-charts --world worlds/charts --host 2.2.5
+  --set corpus --trials 3 --arm ../opencode-charts --world worlds/charts --host 2.5.1
 evals report base=charts-v0-a new=charts-v1-a --plugin charts --set corpus
 ```
 

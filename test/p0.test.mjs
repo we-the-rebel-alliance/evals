@@ -1,5 +1,5 @@
 // The P0 probes G0 rests on (EVALS-232 §1.5, §1.7), run for real: the harness's scripted model, no credential, every trial in
-// the harness's container. They need Docker with the sandbox image, an OpenCode 2.3.x binary and bun; the ones that install
+// the harness's container. They need Docker with the sandbox image, an OpenCode 2.5.1 (or 2.4.5) binary and bun; the ones that install
 // all 24 plugins also need their builds (EVALS_COMPANIONS: a map from plugin id to a built directory). A probe that cannot run
 // says why instead of passing. The first two groups run with no builds at all.
 import { test } from "node:test"
@@ -24,10 +24,10 @@ const reason = (() => {
   const docker = spawnSync("docker", ["version", "--format", "{{.Server.Version}}"], { encoding: "utf8" })
   if (docker.status !== 0) return "docker is not usable"
   if (spawnSync("docker", ["image", "inspect", imageTag()], { encoding: "utf8" }).status !== 0) return "the sandbox image is not built"
-  const bin = process.env.EVALS_OPENCODE_BIN ?? process.env.OPENCODE_BIN_2_3_2 ?? findBinary("opencode")
-  if (!bin) return "no opencode binary (EVALS_OPENCODE_BIN or OPENCODE_BIN_2_3_2)"
+  const bin = process.env.EVALS_OPENCODE_BIN ?? process.env.OPENCODE_BIN_2_5_1 ?? process.env.OPENCODE_BIN_2_4_5 ?? findBinary("opencode")
+  if (!bin) return "no opencode binary (EVALS_OPENCODE_BIN or OPENCODE_BIN_2_5_1)"
   const version = spawnSync(bin, ["--version"], { encoding: "utf8" }).stdout
-  if (!/v?2\.3\./.test(version)) return `opencode ${version.trim()} is not 2.3.x: the lockdown was proved on 2.3.2`
+  if (!/v?2\.(?:4\.5|5\.1)\b/.test(version)) return `opencode ${version.trim()} is not 2.5.1 or 2.4.5`
   if (!findBinary(process.env.EVALS_BUN ?? "bun")) return "no bun (EVALS_BUN)"
   return null
 })()

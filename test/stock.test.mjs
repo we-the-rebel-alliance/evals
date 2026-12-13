@@ -14,8 +14,8 @@ const install = (dir, version, pkg) => {
   return join(bin, "opencode")
 }
 
-test("the tested hosts are the plugins' own: 2.2.3 to 2.2.6, and 2.3.2 (EVALS-232 G9)", () => {
-  assert.deepEqual(TESTED, ["2.2.3", "2.2.4", "2.2.5", "2.2.6", "2.3.2"])
+test("the tested hosts are the plugins' own: 2.5.1 primary and 2.4.5 floor", () => {
+  assert.deepEqual(TESTED, ["2.5.1", "2.4.5"])
   assert.deepEqual(coverageTable([]).versions, TESTED)
 })
 
@@ -28,28 +28,28 @@ test("the platform package is the one npm installs for this machine, best build 
 
 test("a Linux install with all four optional packages resolves to the glibc build, or the musl one on musl", () => {
   const dir = mkdtempSync(join(tmpdir(), "evals-stock-"))
-  const glibc = install(dir, "2.2.6", "cli-linux-x64")
-  install(dir, "2.2.6", "cli-linux-x64-baseline")
-  const musl = install(dir, "2.2.6", "cli-linux-x64-musl")
-  install(dir, "2.2.6", "cli-linux-x64-baseline-musl")
+  const glibc = install(dir, "2.5.1", "cli-linux-x64")
+  install(dir, "2.5.1", "cli-linux-x64-baseline")
+  const musl = install(dir, "2.5.1", "cli-linux-x64-musl")
+  install(dir, "2.5.1", "cli-linux-x64-baseline-musl")
   const env = { EVALS_STOCK_DIR: dir }
-  assert.equal(stockBinary("2.2.6", { env, platform: "linux", arch: "x64", musl: false }), glibc)
-  assert.equal(stockBinary("2.2.6", { env, platform: "linux", arch: "x64", musl: true }), musl)
-  assert.equal(stockBinary("2.2.6", { env, platform: "darwin", arch: "arm64" }), null, "no darwin build in this install")
+  assert.equal(stockBinary("2.5.1", { env, platform: "linux", arch: "x64", musl: false }), glibc)
+  assert.equal(stockBinary("2.5.1", { env, platform: "linux", arch: "x64", musl: true }), musl)
+  assert.equal(stockBinary("2.5.1", { env, platform: "darwin", arch: "arm64" }), null, "no darwin build in this install")
   rmSync(dir, { recursive: true, force: true })
 })
 
 test("a baseline-only install is still found, and OPENCODE_BIN_<version> wins over the directory", () => {
   const dir = mkdtempSync(join(tmpdir(), "evals-stock-"))
-  const baseline = install(dir, "2.2.5", "cli-linux-x64-baseline")
-  const darwin = install(dir, "2.2.3", "cli-darwin-arm64")
+  const baseline = install(dir, "2.4.5", "cli-linux-x64-baseline")
+  const darwin = install(dir, "2.5.1", "cli-darwin-arm64")
   const explicit = join(dir, "explicit-opencode")
   writeFileSync(explicit, "#!/bin/sh\n")
   const target = { platform: "linux", arch: "x64", musl: false }
-  assert.equal(stockBinary("2.2.5", { env: { EVALS_STOCK_DIR: dir }, ...target }), baseline)
-  assert.equal(stockBinary("2.2.5", { env: { EVALS_STOCK_DIR: dir, OPENCODE_BIN_2_2_5: explicit }, ...target }), explicit)
-  assert.equal(stockBinary("2.2.3", { env: { EVALS_STOCK_DIR: dir }, platform: "darwin", arch: "arm64" }), darwin)
-  assert.deepEqual(availableVersions({ env: { EVALS_STOCK_DIR: dir, OPENCODE_BIN_2_2_6: explicit }, ...target }), ["2.2.5", "2.2.6"])
-  assert.equal(stockBinary("2.2.6", { env: {} }), null, "nothing configured is nothing found: no path is guessed")
+  assert.equal(stockBinary("2.4.5", { env: { EVALS_STOCK_DIR: dir }, ...target }), baseline)
+  assert.equal(stockBinary("2.4.5", { env: { EVALS_STOCK_DIR: dir, OPENCODE_BIN_2_4_5: explicit }, ...target }), explicit)
+  assert.equal(stockBinary("2.5.1", { env: { EVALS_STOCK_DIR: dir }, platform: "darwin", arch: "arm64" }), darwin)
+  assert.deepEqual(availableVersions({ env: { EVALS_STOCK_DIR: dir, OPENCODE_BIN_2_5_1: explicit }, ...target }), ["2.5.1", "2.4.5"])
+  assert.equal(stockBinary("2.5.1", { env: {} }), null, "nothing configured is nothing found: no path is guessed")
   rmSync(dir, { recursive: true, force: true })
 })

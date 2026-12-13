@@ -67,12 +67,14 @@ Every run is **locked** unless it says `--tools local`. A trial that holds a ven
 environment; a model with a shell, a file read, a web fetch or a subagent could read it and call the vendor directly, past every
 plugin's `ask-changes`. So the sealed config (`src/run/lockdown.mjs`):
 
-- **removes** `shell`, `read`, `grep`, `glob`, `write`, `edit`, `patch`, `webfetch`, `websearch`, `subagent` and
-  `experimental_image_generate` (and the host's `schedule_*`, `worktree_*`, `session_*` and MCP-resource tools), by a blanket
-  permission `deny` of each tool's own name: that is what takes a tool out of the list the model is offered. A policy
-  `tool.use deny` with resource `<tool>:*` and a `websearch.use` deny are the second lock. (A policy alone removes nothing: it is a
-  call-time check on `<tool>:<input>`, found by probe on OpenCode 2.3.2.) Code Mode keeps a `fetch`, which asks the `webfetch`
-  permission, so it is denied too; `process`, `Bun` and `globalThis` do not exist there, so no token is readable from it;
+- **removes** `shell`, `read`, `grep`, `glob`, `write`, `edit`, `patch`, `webfetch`, `websearch`, `subagent`, `generate_image`,
+  `generate_video`, `request_secret` and `cd` (and the host's `automation_*`, `machine_*`, `opencode_worktree_*`,
+  `opencode_session_*`, `opencode_list_mcp_events`, `opencode_list_mcp_resources`, `opencode_read_mcp_resource`, `cancel`,
+  `classify`, plus legacy `experimental_image_generate`, `experimental_video_generate`, `schedule_*`, `worktree_*`, `session_*`,
+  `watch_mcp_event` and MCP-resource tools), by a blanket permission `deny` of each tool's own name: that is what takes a tool
+  out of the list the model is offered. A policy `tool.use deny` with resource `<tool>:*` and a `websearch.use` deny are the
+  second lock. (A policy alone removes nothing: it is a call-time check on `<tool>:<input>`.) Code Mode keeps a `fetch`, which asks
+  the `webfetch` permission, so it is denied too; `process`, `Bun` and `globalThis` do not exist there, so no token is readable from it;
 - puts an `ask` rule on **every write action of every pack**, and on Tavily's `research` and `crawl` (spending "reads"), which
   `opencode run` rejects. Only the commit set turns its own named actions into `allow`;
 - installs every other plugin as a **companion** at `access: ask-changes` with its caps (`companions` in an arm file: a map from a

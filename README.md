@@ -46,7 +46,7 @@ not affiliated with OpenCode or Anomaly.
   needs a pack and a corpus, not a new harness.
 - **Code-decided verdicts.** Items are settled by clauses over calls, arguments, text, files and state. A person
   labels only the advisory items.
-- **Five tiers.** T0 static checks, T1 host behaviour with no model, T2 re-grading of recordings, T3 live smoke
+- **Five tiers.** T0 static checks, T1 host behaviour with no model (baseline: OpenCode `2.5.1`), T2 re-grading of recordings, T3 live smoke
   tests and T4 distributions.
 - **Isolation by default.** Every run is confined in a container with its own filesystem view, its own network and
   an egress proxy that allows HTTPS to the model provider's hosts only.

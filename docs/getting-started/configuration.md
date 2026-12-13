@@ -31,7 +31,7 @@ committed, and nothing in the repository may reference a machine path: `evals pr
 | `EVALS_PLUGIN_ROOT` | unset | a directory holding `opencode-<id>` or `<id>-plugin` checkouts, or a single plugin checkout whose `capabilities.plugin.name` matches `<id>`; unset means no checkout, and the committed pack snapshot is used |
 | `EVALS_REPO_<ID>` | unset | one plugin`s checkout, when they are not side by side |
 | `EVALS_SDK_DIR` | unset | a checkout whose `node_modules` holds `@opencode/sdk` and `@opencode/plugin` |
-| `OPENCODE_BIN_2_2_3`, `_2_2_4`, `_2_2_5`, `_2_2_6` | unset | a stock binary per tested version |
+| `OPENCODE_BIN_2_5_1`, `OPENCODE_BIN_2_4_5` | unset | a stock binary per tested version (`2.5.1` primary target, `2.4.5` temporary floor) |
 | `EVALS_STOCK_DIR` | unset | a directory with `<version>/node_modules/@opencode/cli-<platform>-<arch>/bin/opencode`, one `npm install @opencode/cli@<version>` per version; on Linux the glibc build is preferred to its `-baseline` build, and the `-musl` pair is used on musl |
 | `EVALS_X_FAKE` | unset | the path to the X plugin's own host-test fake, for the shaper case |
 | `EVALS_WITH_SLOT` | unset | the family's `with-slot.sh` |

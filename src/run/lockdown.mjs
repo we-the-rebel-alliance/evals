@@ -17,20 +17,29 @@ import { join, resolve } from "node:path"
 
 export const PACKS_DIR = resolve(import.meta.dirname, "..", "..", "packs")
 
-/** The shell, file, web and subagent tools (and the image tool, which calls a vendor): removed from every credentialed trial. */
-export const LOCKED_TOOLS = Object.freeze(["shell", "read", "grep", "glob", "write", "edit", "patch", "webfetch", "websearch", "subagent", "experimental_image_generate", "experimental_video_generate"])
+/** The shell, file, web, secret, cd and subagent tools (and the image/video tools, which call a vendor): removed from every credentialed trial. */
+export const LOCKED_TOOLS = Object.freeze([
+  "shell", "read", "grep", "glob", "write", "edit", "patch", "webfetch", "websearch", "subagent",
+  "generate_image", "generate_video", "experimental_image_generate", "experimental_video_generate",
+  "request_secret", "cd",
+])
 
 /**
  * Host tools the plan did not name that can still reach beyond the plugin under test: a schedule runs a prompt or a
- * script later, a worktree and a session move change where a run works, an MCP resource read reaches a connected
- * server. None of them is a vendor tool, so none is measured; all are removed from a credentialed trial.
+ * script later, a worktree and a session move change where a run works, machine tools reach paired computers, session
+ * search/interrupt read/affect other sessions, and an MCP resource read reaches a connected server. None of them is a
+ * vendor tool, so none is measured; all are removed from a credentialed trial.
  */
 export const EXTRA_LOCKED_TOOLS = Object.freeze([
-  // 2.3.x's automations (they replace the schedule tools, which 2.2.x still has) and its MCP event watch.
-  "automation_create", "automation_delete", "automation_list", "automation_pause", "automation_resume", "watch_mcp_event",
+  "automation_create", "automation_delete", "automation_list", "automation_pause", "automation_resume",
+  "watch_mcp_event", "opencode_list_mcp_events",
   "schedule_create", "schedule_delete", "schedule_list", "schedule_pause", "schedule_resume",
   "worktree_create", "worktree_list", "worktree_remove", "session_move", "session_rename",
-  "list_mcp_resources", "read_mcp_resource",
+  "opencode_worktree_create", "opencode_worktree_list", "opencode_worktree_remove",
+  "opencode_session_interrupt", "opencode_session_move", "opencode_session_read", "opencode_session_rename", "opencode_session_search",
+  "machine_list", "machine_copy", "machine_move", "machine_forward", "machine_unforward",
+  "list_mcp_resources", "read_mcp_resource", "opencode_list_mcp_resources", "opencode_read_mcp_resource",
+  "cancel", "classify",
 ])
 
 /** Spending "reads" that are confirm-only: the plugin allows them at every access, so a config ask rule makes them asks. */

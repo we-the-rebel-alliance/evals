@@ -152,8 +152,10 @@ A tool is a name, a glob (`x_*`), a namespace (`history.*`) or a qualified name 
 a run two ways, inside Code Mode's `execute` (ns `history`, tool `read`) or as a direct tool (`history_read`); a
 namespace or a qualified name selects both. A bare name the case's own plugin declares is that plugin's tool
 (`call:pin#1` is `history.pin`), except OpenCode's own tool names, which are never qualified. On every tested host
-(2.2.3 to 2.2.6) they are the tools `@opencode/core` registers, `edit`, `experimental_image_generate`, `glob`, `grep`,
-`patch`, `question`, `read`, `shell`, `skill`, `subagent`, `todowrite`, `webfetch`, `websearch` and `write`, and Code
+(OpenCode `2.5.1` and `2.4.5`, plus historical `2.2.x`/`2.3.x` traces) they are the tools `@opencode/core` registers
+(including `edit`, `generate_image`, `generate_video`, `glob`, `grep`, `patch`, `question`, `read`, `request_secret`,
+`shell`, `skill`, `subagent`, `todowrite`, `webfetch`, `websearch`, `write`, `cd`, `cancel`, `classify`, `machine_*`,
+`opencode_session_*`, `opencode_list_mcp_events`, and legacy `experimental_image_generate`), and Code
 Mode's `execute` (`BUILTIN_TOOLS` in `src/grade/select.mjs`); there is no `bash`, `task`, `list`, `todoread` or
 `apply_patch`, and `search` is a function inside Code Mode, not a tool. A bare built-in name means every tool of that
 name, the built-in included, so `absent:write` in a gws case still sees a built-in `write`; the plugin's tool alone is

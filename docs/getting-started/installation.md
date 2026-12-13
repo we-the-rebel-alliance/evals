@@ -3,7 +3,7 @@
 evals runs on Node 22 or later, on macOS or Linux. The static, case, grading, policy and label tiers need nothing
 else.
 
-For the T1 tier, configure one stock OpenCode binary per version you test (2.2.3 to 2.2.6) and `bun` for the fake
+For the T1 tier, configure one stock OpenCode binary per version you test (`2.5.1` primary target, `2.4.5` temporary floor) and `bun` for the fake
 MCP server. They are configured, never assumed: see [Configuration](configuration.md).
 
 For `evals run`, install Docker 28 or later and make it usable by your user. Every run is confined in a container,
