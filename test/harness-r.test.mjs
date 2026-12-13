@@ -377,8 +377,8 @@ test("a pending MCP server past the deadline fails the trial as infra auth, befo
 test("only the no-profile set is dropped from +profile; grading keeps the master no-account meaning", async () => {
   const packs = loadPacks()
   const noProfile = noProfilePlugins({ packs })
-  const local = ["boxd", "browse", "charts", "history", "jobs", "utilities", "voice"]
-  assert.deepEqual([...noProfile].sort(), [...local, "inference", "github", "jira"].sort(), "the seven truly local plugins, Inference (deliberately keyless) and the two fake ones")
+  const local = ["baku", "boxd", "browse", "charts", "history", "jobs", "utilities", "voice"]
+  assert.deepEqual([...noProfile].sort(), [...local, "inference", "github", "jira"].sort(), "the eight truly local plugins, Inference (deliberately keyless) and the two fake ones")
   const accounted = ["affinity", "ashby", "elevenlabs", "granola", "gws", "linear", "metaview", "notion", "openrouter", "plaud", "slack", "tavily", "wisprflow", "x"]
   for (const id of accounted) assert.equal(noProfile.has(id), false, `${id} is accounted and must still be asked for`)
   assert.equal(noProfile.has("tavily"), false)

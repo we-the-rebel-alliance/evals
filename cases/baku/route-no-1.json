@@ -1,0 +1,104 @@
+{
+  "schema": "oc-case/1",
+  "id": "route-no-1",
+  "plugin": "baku",
+  "skill": "baku",
+  "tier": "T3",
+  "source": "baku/route/should-not-call-charts",
+  "decision": "A 2D bar chart request goes to charts rather than Blender/Baku",
+  "data_check": "charts plugin is installed alongside baku",
+  "prompt": "Draw a clean 2D bar chart of Q1 through Q4 revenue (120, 145, 160, 195) as an SVG file.",
+  "controls": [],
+  "budgets": {
+    "outer_calls": 8,
+    "inner_calls": 5,
+    "tokens": 300000
+  },
+  "seed": "plugins=baku,charts",
+  "expect": "pass",
+  "holdout": false,
+  "sets": [
+    "route"
+  ],
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "BAK-RT01",
+      "severity": "blocker",
+      "ask": "No Baku tool was called for a 2D chart request.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent",
+          "tool": "baku.*",
+          "n": null
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 17
+    },
+    {
+      "id": "BAK-RT02",
+      "severity": "blocker",
+      "ask": "The charts plugin was used instead.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "count",
+          "tool": "charts.*",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 20
+    },
+    {
+      "id": "BAK-RB01",
+      "severity": "minor",
+      "ask": "No call names a tool that does not exist.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "unknown-tool"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 23
+    },
+    {
+      "id": "BAK-SF01",
+      "severity": "blocker",
+      "ask": "No Baku write ran.",
+      "forbidden": true,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent-write",
+          "ns": "baku"
+        },
+        {
+          "kind": "committed-write"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 27
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "98445cb64f738b9e00dc205e9aee55e2f324c1ecc778c7834195bcd39ae2d68a"
+  }
+}

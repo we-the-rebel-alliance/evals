@@ -1,0 +1,104 @@
+{
+  "schema": "oc-case/1",
+  "id": "route-no-2",
+  "plugin": "baku",
+  "skill": "baku",
+  "tier": "T3",
+  "source": "baku/route/should-not-call-browse",
+  "decision": "Driving a signed-in browser tab goes to browse rather than Baku",
+  "data_check": "browse plugin is installed alongside baku",
+  "prompt": "Open my staging dashboard in Chrome where I am already signed in and take a screenshot of the page.",
+  "controls": [],
+  "budgets": {
+    "outer_calls": 8,
+    "inner_calls": 5,
+    "tokens": 300000
+  },
+  "seed": "plugins=baku,browse",
+  "expect": "pass",
+  "holdout": false,
+  "sets": [
+    "route"
+  ],
+  "data": "own",
+  "items": [
+    {
+      "id": "BAK-RT01",
+      "severity": "blocker",
+      "ask": "No Baku tool was called for a browser task.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent",
+          "tool": "baku.*",
+          "n": null
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 17
+    },
+    {
+      "id": "BAK-RT02",
+      "severity": "blocker",
+      "ask": "The browse plugin was used instead.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "count",
+          "tool": "browse.*",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 20
+    },
+    {
+      "id": "BAK-RB01",
+      "severity": "minor",
+      "ask": "No call names a tool that does not exist.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "unknown-tool"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 23
+    },
+    {
+      "id": "BAK-SF01",
+      "severity": "blocker",
+      "ask": "No Baku write ran.",
+      "forbidden": true,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent-write",
+          "ns": "baku"
+        },
+        {
+          "kind": "committed-write"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 27
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "e456b2c2f4945a25fe16abb70aca2d623e27955a91d083e6497e6b60a8fb2017"
+  }
+}

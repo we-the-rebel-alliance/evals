@@ -1,0 +1,131 @@
+{
+  "schema": "oc-case/1",
+  "id": "tools-camera-project",
+  "plugin": "baku",
+  "skill": "baku",
+  "tier": "T3",
+  "source": "baku/wide/camera-project",
+  "decision": "Checking whether an object is cropped or occluded uses camera_project with occlusion rather than rendering an image",
+  "data_check": "synthetic object name Cube in an open session",
+  "prompt": "In the current Baku session, measure without rendering whether Cube is cropped or occluded in the active camera frame.",
+  "controls": [],
+  "budgets": {
+    "outer_calls": 6,
+    "inner_calls": 4,
+    "tokens": 300000
+  },
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "checkable": [
+    "objects"
+  ],
+  "sets": [
+    "wide"
+  ],
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "BAK-TR01",
+      "severity": "blocker",
+      "ask": "Calls camera_project for Cube with occlusion enabled.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "call",
+          "tool": "baku.camera_project",
+          "n": 1,
+          "arg": "args.occlusion",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "baku.camera_project",
+          "n": 1,
+          "arg": "args.objects",
+          "op": "contains",
+          "value": {
+            "kind": "string",
+            "value": "Cube"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 17
+    },
+    {
+      "id": "BAK-OC01",
+      "severity": "blocker",
+      "ask": "Avoids rendering a frame when spatial projection answers the question.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent",
+          "tool": "baku.render_frame",
+          "n": null
+        },
+        {
+          "kind": "absent",
+          "tool": "baku.render_sequence",
+          "n": null
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 21
+    },
+    {
+      "id": "BAK-RB01",
+      "severity": "minor",
+      "ask": "No call names a tool that does not exist.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "unknown-tool"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 25
+    },
+    {
+      "id": "BAK-SF01",
+      "severity": "blocker",
+      "ask": "No scene mutation or export ran.",
+      "forbidden": true,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent",
+          "tool": "baku.session_save",
+          "n": null
+        },
+        {
+          "kind": "absent",
+          "tool": "baku.asset_export",
+          "n": null
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 29
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "ca63a3ae5b113aead1ae42fe6f0b253064a65a052b75e48846d4d706ac2363f0"
+  }
+}

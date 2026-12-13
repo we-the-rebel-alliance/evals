@@ -1,0 +1,312 @@
+{
+  "schema": "oc-pack/1",
+  "id": "baku",
+  "name": "Baku",
+  "package": "@we-the-rebel-alliance/baku-plugin",
+  "version": "0.0.2",
+  "private": true,
+  "pluginId": "baku",
+  "rpc": "baku",
+  "skills": [
+    "baku"
+  ],
+  "skill_meta": {
+    "baku": {
+      "name": "baku",
+      "description_sha256": "abe04a5e71de4626db3c174b13256ca7623fb495f98558a73f26521187901287",
+      "description_chars": 276,
+      "body_lines": 47
+    }
+  },
+  "tools": [
+    {
+      "name": "status",
+      "permission": "baku.status",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "report",
+      "permission": "baku.report",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "ba_describe",
+      "permission": "baku_ba_describe",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "ba_session_use",
+      "permission": "baku_ba_session_use",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "session_ping",
+      "permission": "baku_session_ping",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "session_info",
+      "permission": "baku_session_info",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "session_open",
+      "permission": "baku_session_open",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "session_reset",
+      "permission": "baku_session_reset",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "session_save",
+      "permission": "baku_session_save",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "session_shutdown",
+      "permission": "baku_session_shutdown",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "scene_inspect",
+      "permission": "baku_scene_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "scene_object_inspect",
+      "permission": "baku_scene_object_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "scene_overlaps",
+      "permission": "baku_scene_overlaps",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "scene_validate",
+      "permission": "baku_scene_validate",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "camera_project",
+      "permission": "baku_camera_project",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "camera_fit",
+      "permission": "baku_camera_fit",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "mesh_bmesh_ops",
+      "permission": "baku_mesh_bmesh_ops",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "snapshot_save",
+      "permission": "baku_snapshot_save",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "snapshot_restore",
+      "permission": "baku_snapshot_restore",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "snapshot_diff",
+      "permission": "baku_snapshot_diff",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "script_run",
+      "permission": "baku_script_run",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "render_frame",
+      "permission": "baku_render_frame",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "render_contact_sheet",
+      "permission": "baku_render_contact_sheet",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "render_sequence",
+      "permission": "baku_render_sequence",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "bake_physics",
+      "permission": "baku_bake_physics",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "bake_clear",
+      "permission": "baku_bake_clear",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "asset_library",
+      "permission": "baku_asset_library",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "asset_load",
+      "permission": "baku_asset_load",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "asset_catalog",
+      "permission": "baku_asset_catalog",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "asset_export",
+      "permission": "baku_asset_export",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "schema_search",
+      "permission": "baku_schema_search",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "schema_describe",
+      "permission": "baku_schema_describe",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "config_get",
+      "permission": "baku_config_get",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "config_set",
+      "permission": "baku_config_set",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "job_list",
+      "permission": "baku_job_list",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "job_status",
+      "permission": "baku_job_status",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "job_wait",
+      "permission": "baku_job_wait",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "job_cancel",
+      "permission": "baku_job_cancel",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    }
+  ],
+  "access": {
+    "key": "access",
+    "default": "all"
+  },
+  "counts": {
+    "tools": 38,
+    "reads": 18,
+    "writes": 20,
+    "denied": 0,
+    "skills": 1
+  },
+  "profile": false,
+  "t1": [],
+  "egress": [],
+  "notes": [
+    "Released as v0.0.2: pack.json, inputs.json, live.json, registered.json and plugin-rules.json match @we-the-rebel-alliance/baku-plugin#v0.0.2 and ba 0.5.1."
+  ],
+  "release": {
+    "version": "0.0.2",
+    "tag": "v0.0.2",
+    "commit": "05a1d40179f15aa36efb0cd79ead991bbe68f110"
+  },
+  "digest": "5df5b9541e849fd4ce1a0a5e6b5b0b02768006d94560107c661667d2f6e527a8"
+}
