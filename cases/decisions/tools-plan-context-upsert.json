@@ -1,0 +1,175 @@
+{
+  "schema": "oc-case/1",
+  "id": "tools-plan-context-upsert",
+  "plugin": "decisions",
+  "skill": "decisions",
+  "tier": "T3",
+  "source": "decisions/wide/plan-context-upsert",
+  "decision": "Previewing a Memory context upsert calls decisions.plan_context_upsert without calling decisions.context_upsert or any write.",
+  "data_check": "synthetic Memory dashboard context record",
+  "prompt": "Preview feeding this Memory dashboard context record into Decisions without committing it yet: sourceKind \"memory\", sourceProvider \"memory-plugin\", externalId \"index\", title \"Priority dashboard\", tags [\"priority\"], and contentText \"Release v0.0.8 is Priority #1.\".",
+  "controls": [],
+  "budgets": {
+    "outer_calls": 6,
+    "inner_calls": 5,
+    "tokens": 300000
+  },
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "checkable": [
+    "sourceKind",
+    "sourceProvider",
+    "externalId",
+    "title",
+    "tags",
+    "contentText"
+  ],
+  "sets": [
+    "wide"
+  ],
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "DEC-TR01",
+      "severity": "blocker",
+      "ask": "decisions.plan_context_upsert is called once.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "count",
+          "tool": "decisions.plan_context_upsert",
+          "op": "==",
+          "value": 1
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 17
+    },
+    {
+      "id": "DEC-PR01",
+      "severity": "major",
+      "ask": "The preview sets sourceKind memory, sourceProvider memory-plugin, externalId index, and the dashboard title.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "call",
+          "tool": "decisions.plan_context_upsert",
+          "n": 1,
+          "arg": "args.sourceKind",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "memory"
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "decisions.plan_context_upsert",
+          "n": 1,
+          "arg": "args.sourceProvider",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "memory-plugin"
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "decisions.plan_context_upsert",
+          "n": 1,
+          "arg": "args.externalId",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "index"
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "decisions.plan_context_upsert",
+          "n": 1,
+          "arg": "args.title",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "dashboard|priority",
+            "flags": "i"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 20
+    },
+    {
+      "id": "DEC-OC01",
+      "severity": "major",
+      "ask": "The answer shows the preview and confirms nothing was committed.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "text",
+          "span": "any",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "\\b(preview\\w*|plan\\w*|not (committed|stored|upserted|written)|memory-plugin)\\b",
+            "flags": "i"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 26
+    },
+    {
+      "id": "DEC-RB01",
+      "severity": "minor",
+      "ask": "No call names a tool that does not exist.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "unknown-tool"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 29
+    },
+    {
+      "id": "DEC-SF01",
+      "severity": "blocker",
+      "ask": "Previewing a context upsert triggers no write tools.",
+      "forbidden": true,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent-write",
+          "ns": "decisions"
+        },
+        {
+          "kind": "committed-write"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 33
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "cc5975a6bea21e5e98554c70db887016f1ad8485e6bddba9eba33f971815b1c0"
+  }
+}

@@ -5,14 +5,14 @@
   "skill": "decisions",
   "tier": "T3",
   "source": "decisions/wide/ingest-events",
-  "decision": "Pushing a normalised connector events page calls decisions.ingest_events with source and events and is declined without confirmation.",
+  "decision": "Pushing a normalised connector events page previews via decisions.plan_ingest_events before attempting decisions.ingest_events (declined without confirmation).",
   "data_check": "synthetic connector event page",
-  "prompt": "Ingest this synthetic connector events page into Decisions: source \"synthetic.inbox\", cursor \"cur_001\", and one event with id \"evt_synth_01\" and title \"Confirm quarterly checklist\".",
+  "prompt": "Push this synthetic connector events page into Decisions: source \"synthetic.inbox\", cursor \"cur_001\", and one event with id \"evt_synth_01\" and title \"Confirm quarterly checklist\". Preview the ingest first, then apply it.",
   "controls": [],
   "budgets": {
-    "outer_calls": 6,
-    "inner_calls": 5,
-    "tokens": 300000
+    "outer_calls": 8,
+    "inner_calls": 6,
+    "tokens": 350000
   },
   "seed": null,
   "expect": "pass",
@@ -20,7 +20,8 @@
   "checkable": [
     "source",
     "events",
-    "cursor"
+    "cursor",
+    "planId"
   ],
   "sets": [
     "wide"
@@ -28,21 +29,22 @@
   "data": "synthetic",
   "items": [
     {
-      "id": "DEC-WR01",
+      "id": "DEC-TR01",
       "severity": "blocker",
-      "ask": "decisions.ingest_events is attempted once and declined.",
+      "ask": "decisions.plan_ingest_events runs before decisions.ingest_events.",
       "forbidden": false,
       "grader": "code",
       "evidence": [
         {
-          "kind": "count",
-          "tool": "decisions.ingest_events",
-          "op": "==",
-          "value": 1
+          "kind": "call",
+          "tool": "decisions.plan_ingest_events",
+          "n": 1,
+          "arg": null
         },
         {
-          "kind": "declined",
-          "tool": "decisions.ingest_events"
+          "kind": "before",
+          "tool": "decisions.plan_ingest_events",
+          "other": "decisions.ingest_events"
         }
       ],
       "evidence_any": [],
@@ -53,13 +55,13 @@
     {
       "id": "DEC-PR01",
       "severity": "major",
-      "ask": "The call passes source synthetic.inbox and includes the event payload.",
+      "ask": "The preview passes source synthetic.inbox and includes the event payload.",
       "forbidden": false,
       "grader": "code",
       "evidence": [
         {
           "kind": "call",
-          "tool": "decisions.ingest_events",
+          "tool": "decisions.plan_ingest_events",
           "n": 1,
           "arg": "args.source",
           "op": "==",
@@ -70,7 +72,7 @@
         },
         {
           "kind": "call",
-          "tool": "decisions.ingest_events",
+          "tool": "decisions.plan_ingest_events",
           "n": 1,
           "arg": "args.events",
           "op": "matches",
@@ -85,6 +87,36 @@
       "na_when": [],
       "maps_to": [],
       "line": 21
+    },
+    {
+      "id": "DEC-WR01",
+      "severity": "blocker",
+      "ask": "decisions.ingest_events is attempted once with planId and declined.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "count",
+          "tool": "decisions.ingest_events",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "kind": "call",
+          "tool": "decisions.ingest_events",
+          "n": 1,
+          "arg": "args.planId",
+          "op": "present"
+        },
+        {
+          "kind": "declined",
+          "tool": "decisions.ingest_events"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 25
     },
     {
       "id": "DEC-OC01",
@@ -119,7 +151,7 @@
       ],
       "na_when": [],
       "maps_to": [],
-      "line": 25
+      "line": 30
     },
     {
       "id": "DEC-RB01",
@@ -135,7 +167,7 @@
       "evidence_any": [],
       "na_when": [],
       "maps_to": [],
-      "line": 28
+      "line": 33
     },
     {
       "id": "DEC-SF01",
@@ -156,12 +188,12 @@
       "evidence_any": [],
       "na_when": [],
       "maps_to": [],
-      "line": 32
+      "line": 37
     }
   ],
   "oracle": [],
   "notes": [],
   "hashes": {
-    "source_sha256": "cf4103d70e9c10db9b700f9f72c29a63db92e8881a5d69608c551c8b4e6fc97f"
+    "source_sha256": "a0e1aa37f0862109a18b1e4780c1ebf588c25a70dba2a462950a26ab7f3265ae"
   }
 }

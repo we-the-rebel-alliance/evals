@@ -3,8 +3,8 @@
   "id": "decisions",
   "name": "Decisions",
   "package": "@we-the-rebel-alliance/decisions-plugin",
-  "version": "0.0.1",
-  "private": false,
+  "version": "0.0.8",
+  "private": true,
   "pluginId": "decisions",
   "rpc": "decisions",
   "skills": [
@@ -15,7 +15,7 @@
       "name": "decisions",
       "description_sha256": "887adc2fc3bc0210654aabb72d4ba5c6f8e7fbce0f5d0af88936a9c3c980e867",
       "description_chars": 211,
-      "body_lines": 31
+      "body_lines": 64
     }
   },
   "tools": [
@@ -62,8 +62,22 @@
       "class": "read"
     },
     {
+      "name": "card_read",
+      "permission": "decisions.card_read",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
       "name": "digest_read",
       "permission": "decisions.digest_read",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "plan_ingest_events",
+      "permission": "decisions.plan_ingest_events",
       "effect": "allow",
       "readOnly": true,
       "class": "read"
@@ -76,8 +90,29 @@
       "class": "write"
     },
     {
+      "name": "plan_attach_evidence",
+      "permission": "decisions.plan_attach_evidence",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
       "name": "attach_evidence",
       "permission": "decisions.attach_evidence",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "plan_context_upsert",
+      "permission": "decisions.plan_context_upsert",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "context_upsert",
+      "permission": "decisions.context_upsert",
       "effect": "allow",
       "readOnly": false,
       "class": "write"
@@ -93,6 +128,20 @@
       "name": "resolve",
       "permission": "decisions.resolve",
       "effect": "ask",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "plan_undo",
+      "permission": "decisions.plan_undo",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "undo",
+      "permission": "decisions.undo",
+      "effect": "allow",
       "readOnly": false,
       "class": "write"
     },
@@ -130,13 +179,13 @@
     "default": "all"
   },
   "counts": {
-    "tools": 15,
-    "reads": 10,
-    "writes": 5,
+    "tools": 22,
+    "reads": 15,
+    "writes": 7,
     "denied": 0,
     "skills": 1
   },
-  "digest": "c50b486c9311d6b388758d7a5be7735f90f5103c35f058b1348b70abd192c510",
+  "digest": "2d82bf9712530dfe40a913199d80da180728919b72a537352751d31764ef67e6",
   "t1": [],
   "vocab": [
     "open",
@@ -161,16 +210,31 @@
     "promoted",
     "default",
     "work",
-    "personal"
+    "personal",
+    "calendar",
+    "memory",
+    "meeting_note",
+    "transcript",
+    "doc",
+    "task",
+    "message",
+    "other",
+    "routine",
+    "high",
+    "simple_reply",
+    "investigation",
+    "scheduling",
+    "approval",
+    "dependency",
+    "alert",
+    "closed",
+    "all",
+    "focused"
   ],
   "egress": [],
-  "notes": [
-    "Pre-release: decisions-plugin has no published release tag yet; pack.json, registered.json and plugin-rules.json are manifest-derived from decisions-plugin@f087a54 rather than recorded from a host-loaded tagged release."
-  ],
   "release": {
-    "version": "0.0.1",
-    "tag": null,
-    "commit": "f087a54a78921876f68a40292597d6e2703c4a4b",
-    "source": "manifest"
+    "version": "0.0.8",
+    "tag": "v0.0.8",
+    "commit": "d834182bbca1b02f41bf9808e9dae2a2af6c2041"
   }
 }

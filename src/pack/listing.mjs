@@ -67,18 +67,11 @@ export function ruleProblems(pack, rules) {
 }
 
 /**
- * Whether `pack.release` is well-formed: either a tagged release (`tag === v<version>` and a 40-hex commit),
- * or an explicit untagged manifest-derived pre-release (`tag === null`, `source === "manifest"`,
- * matching `version`, and a 40-hex commit).
+ * Whether `pack.release` is well-formed: a tagged release (`tag === v<version>` and a 40-hex commit).
  */
 export function packReleaseProblems(pack) {
   const r = pack.release
   const commitOk = typeof r?.commit === "string" && /^[0-9a-f]{40}$/.test(r.commit)
-  if (r?.tag === null && r?.source === "manifest") {
-    return r.version === pack.version && commitOk
-      ? []
-      : [`manifest-derived release for v${pack.version} must record matching version and 40-hex commit`]
-  }
   if (!r?.tag || !commitOk || r.tag !== `v${pack.version}`) {
     return [`records no release for v${pack.version} (tag and commit: node scripts/record-releases.mjs)`]
   }
@@ -95,7 +88,5 @@ export function releaseProblems(pack, sidecar, name) {
   if (have.version !== pack.version) out.push(`${name} is of v${have.version ?? "?"}, the pack is v${pack.version}`)
   else if (pack.release?.commit && have.commit && have.commit !== pack.release.commit) out.push(`${name} was recorded from ${String(have.commit).slice(0, 7)}, the pack's release ${pack.release.tag ?? `v${pack.version}`} is ${String(pack.release.commit).slice(0, 7)}: another build of the same version`)
   else if (pack.release?.commit && !have.commit) out.push(`${name} records no release commit (rebuild it: it cannot be tied to ${String(pack.release.commit).slice(0, 7)})`)
-  if (pack.release?.tag === null && have.tag) out.push(`${name} claims tag ${have.tag}, but the pack is untagged`)
-  if (pack.release?.source === "manifest" && have.source !== "manifest") out.push(`${name} must record release.source "manifest" to match the untagged pack`)
   return out
 }

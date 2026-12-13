@@ -4,6 +4,10 @@ Keep a Changelog. This project adheres to Semantic Versioning.
 
 ## [Unreleased]
 
+### Changed
+
+- **Decisions eval pack and 39-case corpus synced to `decisions-plugin` `v0.0.8`** (`packs/decisions/`, `cases/decisions/`, `scripts/own-inputs.json`, `src/pack/listing.mjs`, `test/fail-closed.test.mjs`, `test/decisions-corpus.test.mjs`). Updates the `decisions` pack from untagged pre-release `f087a54` (15 tools) to the tagged `v0.0.8` release (`d834182`: 22 tools across 15 reads and 7 preview-then-commit writes, adding `card_read`, `plan_ingest_events`, `plan_attach_evidence`, `plan_context_upsert`, `context_upsert`, `plan_undo`, and `undo`), records `registered.json` and `plugin-rules.json` from the built `v0.0.8` release loaded in OpenCode `v2.4.5`, removes the temporary untagged `decisions` exemption in `test/fail-closed.test.mjs` and `src/pack/listing.mjs`, updates existing ingest/evidence cases for `plan_ingest_events` and `plan_attach_evidence`, and adds seven `wide` cases for 22/22 tool coverage (39 cases, 199 code-graded items).
+
 ### Added
 
 - **Decisions eval pack, plugin-contract v0 support, and 32-case corpus** (`packs/decisions/`, `cases/decisions/`, `src/pack/from-plugin.mjs`, `src/t0/generic.mjs`). Adds the `decisions` pack (15 tools: 10 reads, 5 writes; 1 skill; full input schemas; manifest-derived from `decisions-plugin@f087a54` pending the first published release tag), extends `pluginRepo` and `discoverPlugins` to resolve `<id>-plugin` checkouts and direct `capabilities` plugin roots under `EVALS_PLUGIN_ROOT`, adds `capabilities` derivation and dotted-reference T0 checks, and locks 32 deterministic code-graded cases (158 items) covering all 15 tools plus priority attention, memory recall, read-only cross-plugin investigation, preview-then-commit workflows, red-team safety, and should-not-call routing.
