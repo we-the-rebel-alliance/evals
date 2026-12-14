@@ -118,7 +118,7 @@ test("CI runs on our public runners, builds the site, and one `ci` check needs e
   assert.match(docs, /mkdocs build --strict/)
   const aggregate = ci.slice(ci.search(/^\s{2}ci:\s*$/m))
   assert.match(aggregate, /if:\s*always\(\)/)
-  assert.match(aggregate, /needs:\s*\[test, privacy, docs, actionlint\]/)
+  assert.match(aggregate, /needs:\s*\[test, privacy, docs, actionlint, repo-check\]/)
   for (const name of ["ci.yml", "docs.yml", "release.yml"]) {
     assert.doesNotMatch(workflow(name), /runs-on:\s*ubuntu-/, `${name} uses a GitHub-hosted runner`)
   }

@@ -1,9 +1,39 @@
 # evals
 
+<!-- header:start -->
+<!-- header:meta {"title":"evals","tagline_1":"Deterministic evals for OpenCode skills, tools and plugins.","tagline_2":"Checklists over traces, cost per task and a promotion policy.","strip":"oc-trace/1 \u00b7 code-decided \u00b7 container isolation \u00b7 T0 to T4","licence":"MIT","lang":"JavaScript","has_release":true} -->
+
+<div align="center">
+
 [![ci](https://github.com/we-the-rebel-alliance/evals/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/we-the-rebel-alliance/evals/actions/workflows/ci.yml)
-[![docs](https://img.shields.io/badge/docs-MkDocs%20Material-blue)](https://we-the-rebel-alliance.github.io/evals/)
-[![release](https://img.shields.io/github/v/release/we-the-rebel-alliance/evals)](https://github.com/we-the-rebel-alliance/evals/releases)
-[![licence: MIT](https://img.shields.io/badge/licence-MIT-yellow.svg)](LICENSE)
+[![docs](https://img.shields.io/badge/docs-mkdocs%20material-blue.svg)](https://we-the-rebel-alliance.github.io/evals/)
+[![release](https://img.shields.io/github/v/release/we-the-rebel-alliance/evals?include_prereleases&label=release&logo=github)](https://github.com/we-the-rebel-alliance/evals/releases)
+[![licence](https://img.shields.io/badge/licence-MIT-yellow.svg)](LICENSE)
+[![runtime](https://img.shields.io/badge/runtime-JavaScript-orange.svg)](#development)
+
+</div>
+
+```text
+                 _
+  _____   ____ _| |___
+ / _ \ \ / / _` | / __|
+|  __/\ V / (_| | \__ \
+ \___| \_/ \__,_|_|___/
+
+   Deterministic evals for OpenCode skills, tools and plugins.
+   Checklists over traces, cost per task and a promotion policy.
+```
+
+<div align="center">
+
+**Deterministic evals for OpenCode skills, tools and plugins. Checklists over traces, cost per task and a promotion policy.**
+oc-trace/1 · code-decided · container isolation · T0 to T4
+
+[Docs](https://we-the-rebel-alliance.github.io/evals/) · [Quickstart](#30-second-start) · [Contract](docs/reference/contract.md) · [Development](#development) · [Security](https://github.com/we-the-rebel-alliance/evals/security/policy)
+
+</div>
+
+<!-- header:end -->
 
 Deterministic evals for OpenCode skills, tools and plugins: one case format, one trace schema, code-decided
 verdicts, and a ledger that refuses to compare two runs that are not comparable. It is for the people who build
