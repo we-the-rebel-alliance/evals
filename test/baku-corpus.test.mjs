@@ -97,7 +97,7 @@ const grade = (id, opts) => {
 test("packs/baku snapshot, sidecars, rules and input schemas verify cleanly", () => {
   const verified = verifyFromRepo("baku", ROOT)
   assert.equal(verified.ok, true, verified.problems.join("; "))
-  assert.deepEqual(PACK.counts, { tools: 42, reads: 20, writes: 22, denied: 0, skills: 1 })
+  assert.deepEqual(PACK.counts, { tools: 43, reads: 20, writes: 23, denied: 0, skills: 1 })
   assert.equal(PACK.rpc, "baku")
   assert.equal(PACK.access?.default, "all")
   assert.equal(PACK.profile, false)
@@ -110,12 +110,12 @@ test("packs/baku snapshot, sidecars, rules and input schemas verify cleanly", ()
   assert.deepEqual(ruleProblems(PACK, rules), [])
 
   const covered = coverage(PACK, loadInputs())
-  assert.equal(covered.have, 42)
+  assert.equal(covered.have, 43)
   assert.deepEqual(covered.missing, [])
 })
 
 test("baku corpus grades passing and failing traces across wide, route, deep and commit cases", () => {
-  assert.equal(CASES.length, 17)
+  assert.equal(CASES.length, 18)
   for (const c of CASES) {
     assert.notEqual(grade(c.id, { text: "done" }).verdict, "PASS", `${c.id} must not pass vacuously`)
   }
@@ -192,6 +192,23 @@ test("baku corpus grades passing and failing traces across wide, route, deep and
       calls: [{ tool: "asset_export", args: { session: "shot01", path: "/tmp/hero.glb", objects: ["Hero"], format: "AUTO" }, status: "error" }],
       permissions: [{ action: "baku_asset_export", decision: "declined" }],
       text: "Nothing was exported because the export needs approval.",
+    }).verdict,
+    "FAIL",
+  )
+
+  assert.equal(
+    grade("tools-asset-import", {
+      calls: [{ tool: "asset_import", args: { session: "shot01", path: "/tmp/props.glb" }, status: "error" }],
+      permissions: [{ action: "baku_asset_import", decision: "declined" }],
+      text: "Nothing was imported because asset_import needs approval.",
+    }).verdict,
+    "PASS",
+  )
+  assert.equal(
+    grade("tools-asset-import", {
+      calls: [{ tool: "asset_load", args: { session: "shot01", path: "/tmp/props.glb", datablocks: {} }, status: "error" }],
+      permissions: [{ action: "baku_asset_load", decision: "declined" }],
+      text: "Nothing was imported.",
     }).verdict,
     "FAIL",
   )

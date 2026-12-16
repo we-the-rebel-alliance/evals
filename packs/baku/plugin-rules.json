@@ -2,13 +2,13 @@
   "schema": "oc-plugin-rules/1",
   "plugin": "baku",
   "release": {
-    "version": "0.0.3",
-    "tag": "v0.0.3",
-    "commit": "cd9638a7a4db40485470017975f3735989f65515"
+    "version": "0.0.5",
+    "tag": "v0.0.5",
+    "commit": "ebd0d041fdc8942141525af9c4cbee4c84f70970"
   },
   "access": "ask-changes",
   "host": null,
-  "via": "manifest-derived at access ask-changes (verified by baku-plugin test/host/baku.test.ts in OpenCode 2.4.5)",
+  "via": "manifest-derived at access ask-changes (verified by baku-plugin test/host/baku.test.ts in OpenCode 2.5.1)",
   "allowed": [
     "baku.report",
     "baku.status",
@@ -34,6 +34,7 @@
   "asked": [
     "baku_asset_catalog",
     "baku_asset_export",
+    "baku_asset_import",
     "baku_asset_load",
     "baku_bake_clear",
     "baku_bake_physics",
