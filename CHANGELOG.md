@@ -4,6 +4,10 @@ Keep a Changelog. This project adheres to Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- **PsychoEngine eval pack** (`packs/psychoengine/`). Adds the `psychoengine` pack derived from `psychoengine-plugin` `v0.0.0` at release commit `4b4b4a3`: 320 tools (178 reads, 142 writes, 0 denied), one skill, full input schemas from the `pe 0.2.2` registry, `registered.json` and `plugin-rules.json` sidecars, and the `PSY` item prefix for wide skeletons.
+
 ### Changed
 
 - **Decisions eval pack and 39-case corpus synced to `decisions-plugin` `v0.0.8`** (`packs/decisions/`, `cases/decisions/`, `scripts/own-inputs.json`, `src/pack/listing.mjs`, `test/fail-closed.test.mjs`, `test/decisions-corpus.test.mjs`). Updates the `decisions` pack from untagged pre-release `f087a54` (15 tools) to the tagged `v0.0.8` release (`d834182`: 22 tools across 15 reads and 7 preview-then-commit writes, adding `card_read`, `plan_ingest_events`, `plan_attach_evidence`, `plan_context_upsert`, `context_upsert`, `plan_undo`, and `undo`), records `registered.json` and `plugin-rules.json` from the built `v0.0.8` release loaded in OpenCode `v2.4.5`, removes the temporary untagged `decisions` exemption in `test/fail-closed.test.mjs` and `src/pack/listing.mjs`, updates existing ingest/evidence cases for `plan_ingest_events` and `plan_attach_evidence`, and adds seven `wide` cases for 22/22 tool coverage (39 cases, 199 code-graded items).

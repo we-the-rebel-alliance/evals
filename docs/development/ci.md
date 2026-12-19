@@ -55,7 +55,7 @@ request, on a push to `master` and on a merge group GitHub's Merge Queue makes:
 - **ci**: the one required check. It needs `test`, `privacy`, `docs` and `actionlint`, runs with `if: always()`, and
   fails unless all four succeeded.
 
-`evals pack` verifies the committed snapshots in `packs/` (24 plugins): schema, digest, counts, the family's
+`evals pack` verifies the committed snapshots in `packs/` (26 plugins): schema, digest, counts, the family's
 invariants and the scripted cases. It does not need a plugin checkout, which is why a plugin that is not on GitHub
 is still covered. On a machine with checkouts the same command reports drift between a
 plugin's live `jelly` declaration and its snapshot; `evals pack --sync` refreshes a snapshot after review.

@@ -89,7 +89,7 @@ plugin's `ask-changes`. So the sealed config (`src/run/lockdown.mjs`):
 
 `evals p0 [a1|a2|a3|a4|a5|c|g|g8|halt|unknown|consent|tavily|live|p7|gws|env|p1|p2|p3|p4|p5|p13|all] [--companions FILE]` runs the probes the gate rests on, with the scripted model, no credential
 and every trial in a container: **a1** shell/file/web/subagent tools refused, no egress, a canary credential in no output;
-**a2** all 24 plugins at ask-changes, every write action asks (at access `all` too), the local writes decline end to end;
+**a2** all 26 plugins at ask-changes, every write action asks (at access `all` too), the local writes decline end to end;
 **a3** a foreign-session ask is rejected within 5 s (and hangs without the guard); **a4** Tavily research and crawl are
 confirm-only; **unknown** a tool no pack lists is asked and declined at every access, refused in commit mode, and one that completes halts the wave; **consent** no tool a plugin's own rules ask for is an allow in the sealed config (Slack's private search and file read, X's DM reads asked), the Tavily metered reads the one exception; **tavily** when all five Tavily tools are spend-class, search, extract and map still run and research and crawl are asked; **a5** gws commits ask, and the guard's plan registry; **c** the token-priced round ceiling refuses the second
 launch; **g** the guard is deny-by-default at access `all`, and the suite fails without it.

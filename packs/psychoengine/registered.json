@@ -1,0 +1,23 @@
+{
+ "schema": "oc-registered/1",
+ "plugin": "psychoengine",
+ "release": {
+  "version": "0.0.0",
+  "tag": "v0.0.0",
+  "commit": "4b4b4a3633f5c1aa02e04337eba96d9ef621205a"
+ },
+ "host": "opencode v2.6.4",
+ "via": "the built v0.0.0 release loaded in the OpenCode 2.6.4 host test with no sign-in, listing the psychoengine namespace tools",
+ "names": [
+  "call",
+  "describe",
+  "guide",
+  "report",
+  "search",
+  "session_attach",
+  "session_list",
+  "session_open",
+  "script_run",
+  "status"
+ ]
+}
