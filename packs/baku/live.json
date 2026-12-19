@@ -1,8 +1,8 @@
 {
   "schema": "oc-live/1",
   "plugin": "baku",
-  "listedAt": "2026-12-16",
-  "via": "ba mcp 0.7.2 stateless tools/list + baku-plugin capabilities (status shadows MCP status)",
+  "listedAt": "2026-12-19",
+  "via": "ba mcp 0.7.5 stateless tools/list + baku-plugin capabilities (status shadows MCP status)",
   "names": [
     "asset_catalog",
     "asset_export",

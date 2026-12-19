@@ -2,13 +2,13 @@
   "schema": "oc-plugin-rules/1",
   "plugin": "baku",
   "release": {
-    "version": "0.0.5",
-    "tag": "v0.0.5",
-    "commit": "ebd0d041fdc8942141525af9c4cbee4c84f70970"
+    "version": "0.0.6",
+    "tag": "v0.0.6",
+    "commit": "0434eb2957f39474182b997f6eb64b33fd8e0af1"
   },
   "access": "ask-changes",
   "host": null,
-  "via": "manifest-derived at access ask-changes (verified by baku-plugin test/host/baku.test.ts in OpenCode 2.5.1)",
+  "via": "manifest-derived at access ask-changes (verified by baku-plugin test/host/baku.test.ts in OpenCode 2.6.4)",
   "allowed": [
     "baku.report",
     "baku.status",

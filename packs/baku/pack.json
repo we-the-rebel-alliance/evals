@@ -3,7 +3,7 @@
   "id": "baku",
   "name": "Baku",
   "package": "@we-the-rebel-alliance/baku-plugin",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "private": true,
   "pluginId": "baku",
   "rpc": "baku",
@@ -13,9 +13,9 @@
   "skill_meta": {
     "baku": {
       "name": "baku",
-      "description_sha256": "f0dbd30e6159a7f9b1f428e3b1849e79ec383e1135ae5cef67673a73c1f1b0c6",
-      "description_chars": 274,
-      "body_lines": 86
+      "description_sha256": "f8ac31443934bf62d370b3e199f424501e7ab6c7c5b7e3032d64416838355cb1",
+      "description_chars": 281,
+      "body_lines": 103
     }
   },
   "tools": [
@@ -336,12 +336,12 @@
   "t1": [],
   "egress": [],
   "notes": [
-    "Released as v0.0.5: pack.json, inputs.json, live.json, registered.json and plugin-rules.json match @we-the-rebel-alliance/baku-plugin#v0.0.5 and ba 0.7.2 (stateless pooled MCP)."
+    "Released as v0.0.6: pack.json, inputs.json, live.json, registered.json and plugin-rules.json match @we-the-rebel-alliance/baku-plugin#v0.0.6 (plugin-contract v0.9.0 / OpenCode 2.6.4) and ba 0.7.5 (stateless pooled MCP)."
   ],
   "release": {
-    "version": "0.0.5",
-    "tag": "v0.0.5",
-    "commit": "ebd0d041fdc8942141525af9c4cbee4c84f70970"
+    "version": "0.0.6",
+    "tag": "v0.0.6",
+    "commit": "0434eb2957f39474182b997f6eb64b33fd8e0af1"
   },
-  "digest": "2ed95a322dabae3285d553d8c898d001299f81fd4de925f962151e5e4e89c90b"
+  "digest": "951e628aaa83af45b3915ca39d3bd2461cbbeab6299d928819c06d87b1f249e3"
 }
