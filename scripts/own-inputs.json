@@ -1,0 +1,440 @@
+{
+ "decisions": {
+  "decisions-plugin v0.0.8 src/handlers/ via plugin-contract register": {
+   "status": {
+    "type": "object",
+    "properties": {}
+   },
+   "probe": {
+    "type": "object",
+    "properties": {
+     "account": { "type": "string" },
+     "source": { "type": "string" }
+    }
+   },
+   "queue_read": {
+    "type": "object",
+    "properties": {
+     "account": { "type": "string" },
+     "source": { "type": "string" },
+     "excludeAttentionIds": { "type": "array", "items": { "type": "string" } }
+    }
+   },
+   "held_back_read": {
+    "type": "object",
+    "properties": {
+     "account": { "type": "string" },
+     "source": { "type": "string" },
+     "excludeAttentionIds": { "type": "array", "items": { "type": "string" } }
+    }
+   },
+   "calibration_read": {
+    "type": "object",
+    "properties": {
+     "account": { "type": "string" },
+     "source": { "type": "string" }
+    }
+   },
+   "cards_read": {
+    "type": "object",
+    "properties": {
+     "account": { "type": "string" },
+     "view": { "type": "string" },
+     "excludeAttentionIds": { "type": "array", "items": { "type": "string" } },
+     "source": { "type": "string" },
+     "priorityId": { "type": "string" },
+     "stakes": { "type": "string" },
+     "archetype": { "type": "string" },
+     "topicSlug": { "type": "string" },
+     "scopeId": { "type": "string" },
+     "mode": { "type": "string" },
+     "focusPriority": { "type": "string" },
+     "needsInvestigation": { "type": "boolean" }
+    }
+   },
+   "card_read": {
+    "type": "object",
+    "properties": {
+     "account": { "type": "string" },
+     "decisionId": { "type": "string" }
+    },
+    "required": ["decisionId"]
+   },
+   "digest_read": {
+    "type": "object",
+    "properties": {
+     "account": { "type": "string" },
+     "priorityId": { "type": "string" },
+     "source": { "type": "string" },
+     "participants": { "type": "array", "items": { "type": "string" } },
+     "sinceHours": { "type": "integer" },
+     "style": { "type": "string" }
+    }
+   },
+   "plan_ingest_events": {
+    "type": "object",
+    "properties": {
+     "account": { "type": "string" },
+     "source": { "type": "string" },
+     "sourceAccount": { "type": "string" },
+     "mode": { "type": "string" },
+     "events": { "type": "array" },
+     "removals": { "type": "array" },
+     "cursor": { "type": "string" },
+     "scope_id": { "type": "string" }
+    },
+    "required": ["source", "events"]
+   },
+   "ingest_events": {
+    "type": "object",
+    "properties": {
+     "planId": { "type": "string" }
+    },
+    "required": ["planId"]
+   },
+   "plan_attach_evidence": {
+    "type": "object",
+    "properties": {
+     "account": { "type": "string" },
+     "decisionId": { "type": "string" },
+     "summary": { "type": "string" },
+     "findings": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "source": { "type": "string" },
+        "claim": { "type": "string" },
+        "status": { "type": "string" },
+        "citation": { "type": "string" }
+       },
+       "required": ["source", "claim", "status"]
+      }
+     },
+     "gaps": { "type": "array", "items": { "type": "string" } },
+     "sourcesChecked": { "type": "array", "items": { "type": "string" } },
+     "resynthesizeOptions": { "type": "boolean" }
+    },
+    "required": ["decisionId", "summary", "findings"]
+   },
+   "attach_evidence": {
+    "type": "object",
+    "properties": {
+     "planId": { "type": "string" }
+    },
+    "required": ["planId"]
+   },
+   "plan_context_upsert": {
+    "type": "object",
+    "properties": {
+     "account": { "type": "string" },
+     "sourceKind": { "type": "string" },
+     "sourceProvider": { "type": "string" },
+     "externalId": { "type": "string" },
+     "title": { "type": "string" },
+     "summary": { "type": "string" },
+     "contentText": { "type": "string" },
+     "tags": { "type": "array", "items": { "type": "string" } },
+     "url": { "type": "string" },
+     "scopeId": { "type": "string" }
+    },
+    "required": ["sourceKind", "sourceProvider", "externalId", "title"]
+   },
+   "context_upsert": {
+    "type": "object",
+    "properties": {
+     "planId": { "type": "string" }
+    },
+    "required": ["planId"]
+   },
+   "plan_resolve": {
+    "type": "object",
+    "properties": {
+     "account": { "type": "string" },
+     "decisionId": { "type": "string" },
+     "outcome": { "type": "string" },
+     "optionId": { "type": "string" },
+     "editedText": { "type": "string" },
+     "reason": { "type": "string" },
+     "snoozedUntil": { "type": "string" }
+    },
+    "required": ["decisionId", "outcome"]
+   },
+   "resolve": {
+    "type": "object",
+    "properties": {
+     "planId": { "type": "string" }
+    },
+    "required": ["planId"]
+   },
+   "plan_undo": {
+    "type": "object",
+    "properties": {
+     "account": { "type": "string" },
+     "decisionId": { "type": "string" }
+    },
+    "required": ["decisionId"]
+   },
+   "undo": {
+    "type": "object",
+    "properties": {
+     "planId": { "type": "string" }
+    },
+    "required": ["planId"]
+   },
+   "plan_steer": {
+    "type": "object",
+    "properties": {
+     "account": { "type": "string" },
+     "decisionId": { "type": "string" },
+     "steer": { "type": "string" }
+    },
+    "required": ["decisionId", "steer"]
+   },
+   "steer": {
+    "type": "object",
+    "properties": {
+     "planId": { "type": "string" }
+    },
+    "required": ["planId"]
+   },
+   "plan_investigate": {
+    "type": "object",
+    "properties": {
+     "account": { "type": "string" },
+     "decisionId": { "type": "string" },
+     "focus": { "type": "string" }
+    },
+    "required": ["decisionId"]
+   },
+   "investigate": {
+    "type": "object",
+    "properties": {
+     "planId": { "type": "string" }
+    },
+    "required": ["planId"]
+   }
+  }
+ },
+ "gws": {
+  "gws v0.0.10 src/domain/contract.ts (RequestInput, CommitInput) via src/host/tools.ts": {
+   "read": {
+    "type": "object",
+    "properties": {
+     "account": {
+      "type": "string"
+     },
+     "operation": {
+      "type": "string"
+     },
+     "input": {
+      "type": "object"
+     },
+     "params": {
+      "type": "object"
+     },
+     "body": {
+      "type": "object"
+     },
+     "fields": {
+      "type": "string"
+     },
+     "pagination": {
+      "type": "object",
+      "properties": {
+       "all": {
+        "type": "boolean"
+       },
+       "maxPages": {
+        "type": "integer"
+       },
+       "maxItems": {
+        "type": "integer"
+       },
+       "delayMs": {
+        "type": "integer"
+       }
+      }
+     },
+     "upload": {
+      "type": "object",
+      "properties": {
+       "path": {
+        "type": "string"
+       },
+       "mime": {
+        "type": "string"
+       }
+      }
+     },
+     "download": {
+      "type": "object",
+      "properties": {
+       "path": {
+        "type": "string"
+       },
+       "overwrite": {
+        "type": "boolean"
+       }
+      }
+     },
+     "reason": {
+      "type": "string"
+     },
+     "response": {
+      "type": "object",
+      "properties": {
+       "mode": {
+        "type": "string"
+       },
+       "maxInlineBytes": {
+        "type": "integer"
+       }
+      }
+     }
+    },
+    "required": [
+     "operation"
+    ]
+   },
+   "write": {
+    "type": "object",
+    "properties": {
+     "planId": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "planId"
+    ]
+   },
+   "export": {
+    "type": "object",
+    "properties": {
+     "planId": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "planId"
+    ]
+   },
+   "send": {
+    "type": "object",
+    "properties": {
+     "planId": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "planId"
+    ]
+   },
+   "share": {
+    "type": "object",
+    "properties": {
+     "planId": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "planId"
+    ]
+   },
+   "delete": {
+    "type": "object",
+    "properties": {
+     "planId": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "planId"
+    ]
+   },
+   "admin": {
+    "type": "object",
+    "properties": {
+     "planId": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "planId"
+    ]
+   }
+  }
+ },
+ "history": {
+  "history v0.0.7 src/host/actions.ts (PinInputSchema)": {
+   "pin": {
+    "type": "object",
+    "properties": {
+     "action": {
+      "type": "string"
+     },
+     "sessionID": {
+      "type": "string"
+     },
+     "from": {
+      "type": "integer"
+     },
+     "to": {
+      "type": "integer"
+     },
+     "maxChars": {
+      "type": "integer"
+     }
+    }
+   }
+  }
+ },
+ "linear": {
+  "linear v0.0.6 src/ (the `issues` tool's own JSON Schema: `limit`)": {
+   "issues": {
+    "type": "object",
+    "properties": {
+     "limit": {
+      "type": "integer"
+     }
+    }
+   }
+  }
+ },
+ "voice": {
+  "voice v0.0.4 src/host/tools.ts (EMPTY, SPEAK)": {
+   "status": {
+    "type": "object",
+    "properties": {}
+   },
+   "speak": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "text"
+    ]
+   }
+  }
+ },
+ "_unlisted": {
+  "jira": {
+   "deleteJiraIssue": "the sign-in's pinned scope does not grant it: the vendor server lists it only to the delete_jira / manage_jira permission groups, which are off by default (Atlassian's supported-tools page; jira v0.0.5 src/jira-tools.ts)",
+   "deleteJiraComment": "the sign-in's pinned scope does not grant it: the vendor server lists it only to the delete_jira / manage_jira permission groups, which are off by default (Atlassian's supported-tools page; jira v0.0.5 src/jira-tools.ts)",
+   "deleteJiraIssueAttachment": "the sign-in's pinned scope does not grant it: the vendor server lists it only to the delete_jira / manage_jira permission groups, which are off by default (Atlassian's supported-tools page; jira v0.0.5 src/jira-tools.ts)",
+   "createJiraProject": "the sign-in's pinned scope does not grant it: the vendor server lists it only to the delete_jira / manage_jira permission groups, which are off by default (Atlassian's supported-tools page; jira v0.0.5 src/jira-tools.ts)",
+   "updateJiraProject": "the sign-in's pinned scope does not grant it: the vendor server lists it only to the delete_jira / manage_jira permission groups, which are off by default (Atlassian's supported-tools page; jira v0.0.5 src/jira-tools.ts)",
+   "updateJiraScreen": "the sign-in's pinned scope does not grant it: the vendor server lists it only to the delete_jira / manage_jira permission groups, which are off by default (Atlassian's supported-tools page; jira v0.0.5 src/jira-tools.ts)",
+   "getJiraScreen": "the sign-in's pinned scope does not grant it: the vendor server lists it only to the manage_jira permission group, which is off by default (jira v0.0.5 src/jira-tools.ts NOT_GRANTED_TOOLS)",
+   "getJiraWorkflowEditorLink": "the sign-in's pinned scope does not grant it: the vendor server lists it only to the manage_jira permission group, which is off by default (jira v0.0.5 src/jira-tools.ts NOT_GRANTED_TOOLS)",
+   "getJiraWorkflows": "the sign-in's pinned scope does not grant it: the vendor server lists it only to the manage_jira permission group, which is off by default (jira v0.0.5 src/jira-tools.ts NOT_GRANTED_TOOLS)"
+  },
+  "notion": {
+   "notion-ai-search": "Notion lists it only on workspace-owned connections an admin selects (notion v0.0.5 src/notion-tools.ts)",
+   "notion-connector-search": "Notion lists it only on plans with Notion AI and a connected source (notion v0.0.5 src/notion-tools.ts)"
+  }
+ }
+}

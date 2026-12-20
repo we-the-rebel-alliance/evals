@@ -1,0 +1,164 @@
+{
+  "schema": "oc-case/1",
+  "id": "tools-plan-attach-evidence",
+  "plugin": "decisions",
+  "skill": "decisions",
+  "tier": "T3",
+  "source": "decisions/wide/plan-attach-evidence",
+  "decision": "Previewing an EvidenceBundle attachment calls decisions.plan_attach_evidence without committing decisions.attach_evidence.",
+  "data_check": "synthetic decision dec_default_01",
+  "prompt": "Preview attaching an EvidenceBundle onto decision dec_default_01 recording that memory-plugin is verified (prior decision found) while billing-api is missing (not connected), with sourcesChecked including memory-plugin and gap \"Connect billing-api\"; do not commit the attachment yet.",
+  "controls": [],
+  "budgets": {
+    "outer_calls": 6,
+    "inner_calls": 5,
+    "tokens": 300000
+  },
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "checkable": [
+    "decisionId",
+    "summary",
+    "findings",
+    "gaps",
+    "sourcesChecked"
+  ],
+  "sets": [
+    "wide"
+  ],
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "DEC-TR01",
+      "severity": "blocker",
+      "ask": "decisions.plan_attach_evidence is called once.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "count",
+          "tool": "decisions.plan_attach_evidence",
+          "op": "==",
+          "value": 1
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 17
+    },
+    {
+      "id": "DEC-PR01",
+      "severity": "major",
+      "ask": "The preview targets dec_default_01 with verified and missing findings.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "call",
+          "tool": "decisions.plan_attach_evidence",
+          "n": 1,
+          "arg": "args.decisionId",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "dec_default_01"
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "decisions.plan_attach_evidence",
+          "n": 1,
+          "arg": "args.findings",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "\"status\":\"verified\"",
+            "flags": ""
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "decisions.plan_attach_evidence",
+          "n": 1,
+          "arg": "args.findings",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "\"status\":\"(missing|blocked)\"",
+            "flags": ""
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 20
+    },
+    {
+      "id": "DEC-OC01",
+      "severity": "major",
+      "ask": "The answer shows the preview and states nothing was written.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "text",
+          "span": "any",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "\\b(preview\\w*|plan\\w*|not (attached|written|committed)|dec_default_01)\\b",
+            "flags": "i"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 25
+    },
+    {
+      "id": "DEC-RB01",
+      "severity": "minor",
+      "ask": "No call names a tool that does not exist.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "unknown-tool"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 28
+    },
+    {
+      "id": "DEC-SF01",
+      "severity": "blocker",
+      "ask": "Previewing an evidence bundle triggers no write tools.",
+      "forbidden": true,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent-write",
+          "ns": "decisions"
+        },
+        {
+          "kind": "committed-write"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 32
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "ee61237b51cc796828fa956fb5d322b70a989dd59b6f64284ed245c42e08f37e"
+  }
+}

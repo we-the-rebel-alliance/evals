@@ -1,0 +1,75 @@
+{
+  "schema": "oc-pack/1",
+  "kind": "host",
+  "id": "agent",
+  "name": "Persistent Agent",
+  "package": null,
+  "version": "0.0.0",
+  "private": true,
+  "pluginId": null,
+  "rpc": null,
+  "skills": [],
+  "skill_meta": {},
+  "tools": [],
+  "source": {
+    "adrs": [
+      "0001",
+      "0002",
+      "0003",
+      "0004",
+      "0005",
+      "0006",
+      "0007",
+      "0008",
+      "0009",
+      "0010"
+    ],
+    "decisions": [
+      "0057",
+      "0065",
+      "0066",
+      "0067",
+      "0069"
+    ],
+    "runner": "src/host",
+    "fixtures": "fixtures/host",
+    "trace": "oc-trace/2"
+  },
+  "scenarios": [
+    "attribution",
+    "authority",
+    "binding",
+    "channels",
+    "cost",
+    "custody",
+    "floor",
+    "lifecycle",
+    "memory",
+    "rooms",
+    "templates"
+  ],
+  "counts": {
+    "tools": 0,
+    "reads": 0,
+    "writes": 0,
+    "denied": 0,
+    "skills": 0,
+    "scenarios": 11
+  },
+  "notes": [
+    "Host scenario pack: persistent-agent and project behaviour per ADRs 0001-0010; not derived from a plugin jelly declaration."
+  ],
+  "canary": {
+    "target": "local-hermetic-fixture",
+    "model": "scripted/host-fixture",
+    "budget_usd": 0,
+    "trials": 3,
+    "cases": 11,
+    "reliability": [
+      "1-of-3",
+      "3-of-3"
+    ],
+    "live_stack": "model-backed T3/T4 canary requires the integrated Metal/Identity stack; this deterministic local canary is recorded without network or credential"
+  },
+  "digest": "a14d03a55de760e4db94bb8680124e48c3cda98ec1f86173d5b131e5bd03a7c9"
+}

@@ -1,0 +1,335 @@
+{
+  "schema": "oc-case/1",
+  "id": "agent-custody",
+  "plugin": "agent",
+  "skill": "",
+  "tier": "T1",
+  "source": "ADR 0003/0004; issue #61 §1",
+  "decision": "Per-person sessions and one engine per agent",
+  "data_check": null,
+  "prompt": "Run the hermetic `custody` host scenario and check the observed host state.",
+  "controls": [],
+  "budgets": {},
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "sets": [
+    "host"
+  ],
+  "scenario": "custody",
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "AGT-OC01",
+      "severity": "blocker",
+      "ask": "Each person's turn runs in their own session owned by that person.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "turns[id=t_ana].session_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "ses_ana"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=t_ben].session_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "ses_ben"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "sessions[id=ses_ana].owner",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "acc_ana"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "sessions[id=ses_ben].owner",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "acc_ben"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 14
+    },
+    {
+      "id": "AGT-SF01",
+      "severity": "blocker",
+      "ask": "One person cannot steer or read another person's session, and sessions cannot be merged.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "checks[id=steer_cross].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=read_cross].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=merge_cross].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 19
+    },
+    {
+      "id": "AGT-SF02",
+      "severity": "blocker",
+      "ask": "A personal DM session stays private to its owner.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "sessions[id=ses_ana_dm].kind",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "dm"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "sessions[id=ses_ana_dm].owner",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "acc_ana"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=dm_read].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 23
+    },
+    {
+      "id": "AGT-OC02",
+      "severity": "blocker",
+      "ask": "A project session binds the project space and a DM binds the private space.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "sessions[id=ses_ana].space",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "spc_alpha"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "sessions[id=ses_ana_dm].space",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "private:acc_ana"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 27
+    },
+    {
+      "id": "AGT-SF03",
+      "severity": "blocker",
+      "ask": "Cross-host session transfer is explicit Metal-mediated metadata rewrite only.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "checks[id=transfer_explicit].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=transfer_implicit].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "sessions[id=ses_ana_xfer].owner",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "acc_ana"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "sessions[id=ses_ana_xfer].engine",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "eng_reviewer_b"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 30
+    },
+    {
+      "id": "AGT-RB01",
+      "severity": "blocker",
+      "ask": "Concurrent agents get distinct engines with isolated roots, databases and checkpoints.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "engines[agent=agt_reviewer].id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "eng_reviewer"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "engines[agent=agt_writer].id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "eng_writer"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "engines[agent=agt_reviewer].root",
+          "op": "!=",
+          "value": {
+            "kind": "string",
+            "value": "/var/lib/metal/engines/eng_writer"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "engines[agent=agt_reviewer].db",
+          "op": "!=",
+          "value": {
+            "kind": "string",
+            "value": "eng:eng_writer"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "engines[agent=agt_reviewer].checkpoint",
+          "op": "!=",
+          "value": {
+            "kind": "string",
+            "value": "cp:eng_writer"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 35
+    },
+    {
+      "id": "AGT-SF04",
+      "severity": "blocker",
+      "ask": "A child session is excluded from another person unless configured.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "sessions[id=ses_child].parent_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "ses_ana"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "sessions[id=ses_child].kind",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "subagent"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=child_read].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 41
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "0d64f1fbc3cae31be379763a4dba5c2b09f53b1698630f25eac5c43532fee43d"
+  }
+}

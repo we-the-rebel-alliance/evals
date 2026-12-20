@@ -1,0 +1,123 @@
+name: ci
+
+# Five jobs, all on the organisation's public `boxd-public` runner (decision 0025; evals is public). `test` runs
+# the deterministic suite and the committed case and pack checks, `privacy` scans the history the event judges,
+# `docs` builds this site, `actionlint` lints the workflows, and `ci` is the one required check: it needs all four,
+# runs even when one fails, and fails unless all four succeeded.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  # A GitHub Merge Queue runs the same checks on the group it is about to merge.
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+jobs:
+  test:
+    name: test
+    runs-on: boxd-public
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - run: npm test
+      - run: npm run test:profile
+      - run: node bin/evals selftest
+      - run: node bin/evals compile --all --check
+      - run: node bin/evals pack
+
+  privacy:
+    name: privacy
+    runs-on: boxd-public
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Keep the ref this event judges
+        # The master's ruling on issue #42 (D1100): a pull request reads its own commits and its tree, a push
+        # reads the default branch. The preserved wip branches are part of neither.
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: bash scripts/privacy-refs.sh "$GITHUB_EVENT_NAME" "$DEFAULT_BRANCH"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - run: node bin/evals privacy --scan
+
+  docs:
+    name: docs
+    runs-on: boxd-public
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m venv .venv && .venv/bin/pip install -r docs/requirements.txt
+      - run: .venv/bin/mkdocs build --strict
+
+  actionlint:
+    name: actionlint
+    runs-on: boxd-public
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # ci-base carries no actionlint, so the job installs the release it checks, from GitHub and against the
+      # SHA-256 in its notes. `.github/actionlint.yaml` names our runners' labels.
+      - name: Install actionlint
+        env:
+          ACTIONLINT_VERSION: "1.7.12"
+          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/actionlint"
+          mkdir -p "$work"
+          curl -fsSL -o "$work/actionlint.tar.gz" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "${ACTIONLINT_SHA256}  ${work}/actionlint.tar.gz" | sha256sum --check --quiet
+          tar -xzf "$work/actionlint.tar.gz" -C "$work" actionlint
+          echo "$work" >> "$GITHUB_PATH"
+      - name: Lint the workflows
+        run: actionlint
+
+  repo-check:
+    uses: we-the-rebel-alliance/.github/.github/workflows/reusable-repository-check.yml@master
+    with:
+      runner: boxd-public
+      kind: tool
+
+  ci:
+    name: ci
+    if: always()
+    needs: [test, privacy, docs, actionlint, repo-check]
+    runs-on: boxd-public
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          set -euo pipefail
+          echo "The jobs ended: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != "success" ]; then
+              echo "A job did not pass: $result"
+              exit 1
+            fi
+          done

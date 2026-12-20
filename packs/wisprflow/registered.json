@@ -1,0 +1,14 @@
+{
+ "schema": "oc-registered/1",
+ "plugin": "wisprflow",
+ "release": {
+  "version": "0.0.7",
+  "tag": "v0.0.7",
+  "commit": "131e226ae21e2f431baa986ff627a7f51b500dae"
+ },
+ "host": "opencode v2.3.2",
+ "via": "the built release loaded in the host with no sign-in, listed by Code Mode's search({ namespace })",
+ "names": [
+  "events_list"
+ ]
+}

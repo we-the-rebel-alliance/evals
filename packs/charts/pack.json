@@ -1,0 +1,134 @@
+{
+  "schema": "oc-pack/1",
+  "id": "charts",
+  "name": "Charts",
+  "package": "@we-the-rebel-alliance/charts-plugin",
+  "version": "0.0.7",
+  "private": true,
+  "pluginId": "charts",
+  "rpc": "charts.tools",
+  "skills": [
+    "charts",
+    "charts-cookbook"
+  ],
+  "skill_meta": {
+    "charts": {
+      "name": "charts",
+      "description_sha256": "955c91a3c616c139e34c5f6bc27b9fb950ec32b8b7f0705ce7d69833adfd25d4",
+      "description_chars": 577,
+      "body_lines": 114
+    },
+    "charts-cookbook": {
+      "name": "charts-cookbook",
+      "description_sha256": "6e7bfce7d552a2b0780962e753ba3603dae61cf397d8db57fc908f7be311be5d",
+      "description_chars": 414,
+      "body_lines": 1013
+    }
+  },
+  "tools": [
+    {
+      "name": "render",
+      "permission": "charts_render",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "quick",
+      "permission": "charts_quick",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "validate",
+      "permission": "charts_validate",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "update",
+      "permission": "charts_update",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "board",
+      "permission": "charts_board",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "table",
+      "permission": "charts_table",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "diagram",
+      "permission": "charts_diagram",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "recommend",
+      "permission": "charts_recommend",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "capabilities",
+      "permission": "charts_capabilities",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "catalogue",
+      "permission": "charts_catalogue",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "themes",
+      "permission": "charts_themes",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "theme_save",
+      "permission": "charts_theme_save",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    }
+  ],
+  "access": {
+    "key": "access",
+    "default": "all"
+  },
+  "counts": {
+    "tools": 12,
+    "reads": 5,
+    "writes": 7,
+    "denied": 0,
+    "skills": 2
+  },
+  "digest": "b00c8f46ec83274f04dd66f4bddafd3642a7ea9a1e118374818f6090ef71ab12",
+  "t1": [],
+  "egress": [],
+  "release": {
+    "version": "0.0.7",
+    "tag": "v0.0.7",
+    "commit": "28444f1f61c2330c81e7005a98b1be238e70fbe4"
+  },
+  "profile": false
+}

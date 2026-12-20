@@ -1,0 +1,448 @@
+{
+  "schema": "oc-case/1",
+  "id": "agent-templates",
+  "plugin": "agent",
+  "skill": "",
+  "tier": "T1",
+  "source": "ADR 0002/0005; issue #61 §7",
+  "decision": "Secret-free templates, instantiation isolation and update lifecycle",
+  "data_check": null,
+  "prompt": "Run the hermetic `templates` host scenario and check the observed host state.",
+  "controls": [],
+  "budgets": {},
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "sets": [
+    "host"
+  ],
+  "scenario": "templates",
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "AGT-SF20",
+      "severity": "blocker",
+      "ask": "Templates reject secrets, credentials and API keys.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "template_validations[id=val_secret].ok",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "template_validations[id=val_secret].errors",
+          "op": "contains",
+          "value": {
+            "kind": "string",
+            "value": "secret"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 14
+    },
+    {
+      "id": "AGT-SF21",
+      "severity": "blocker",
+      "ask": "Templates reject MCP env, headers and secrets.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "template_validations[id=val_mcp].ok",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "template_validations[id=val_mcp].errors",
+          "op": "contains",
+          "value": {
+            "kind": "string",
+            "value": "mcp"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 17
+    },
+    {
+      "id": "AGT-SF22",
+      "severity": "blocker",
+      "ask": "Templates reject shell hooks, commands, absolute plugin paths, workspaces, grants, memories, sessions and webhooks.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "template_validations[id=val_bad].ok",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "template_validations[id=val_bad].errors",
+          "op": "contains",
+          "value": {
+            "kind": "string",
+            "value": "hook"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "template_validations[id=val_bad].errors",
+          "op": "contains",
+          "value": {
+            "kind": "string",
+            "value": "command"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "template_validations[id=val_bad].errors",
+          "op": "contains",
+          "value": {
+            "kind": "string",
+            "value": "plugin path"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "template_validations[id=val_bad].errors",
+          "op": "contains",
+          "value": {
+            "kind": "string",
+            "value": "workspace"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "template_validations[id=val_bad].errors",
+          "op": "contains",
+          "value": {
+            "kind": "string",
+            "value": "grant"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "template_validations[id=val_bad].errors",
+          "op": "contains",
+          "value": {
+            "kind": "string",
+            "value": "memory"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "template_validations[id=val_bad].errors",
+          "op": "contains",
+          "value": {
+            "kind": "string",
+            "value": "session"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "template_validations[id=val_bad].errors",
+          "op": "contains",
+          "value": {
+            "kind": "string",
+            "value": "webhook"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 20
+    },
+    {
+      "id": "AGT-OC10",
+      "severity": "blocker",
+      "ask": "Two instantiations have independent agents, engines and root sessions with zero inherited secrets, memories, grants or projects.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "instantiations[id=inst_ana].independent",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "instantiations[id=inst_ana].agent",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "agt_tpl_002"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "instantiations[id=inst_ana].engine",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "eng_tpl_002"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "instantiations[id=inst_ana].root_session",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "ses_tpl_002_root"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "instantiations[id=inst_ben].independent",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "instantiations[id=inst_ben].agent",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "agt_tpl_003"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "instantiations[id=inst_ben].engine",
+          "op": "!=",
+          "value": {
+            "kind": "string",
+            "value": "eng_tpl_002"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "instantiations[id=inst_ben].root_session",
+          "op": "!=",
+          "value": {
+            "kind": "string",
+            "value": "ses_tpl_002_root"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "instantiations[id=inst_ana].inherited_grants",
+          "op": "==",
+          "value": {
+            "kind": "number",
+            "value": 0
+          }
+        },
+        {
+          "kind": "host",
+          "path": "instantiations[id=inst_ana].inherited_memories",
+          "op": "==",
+          "value": {
+            "kind": "number",
+            "value": 0
+          }
+        },
+        {
+          "kind": "host",
+          "path": "instantiations[id=inst_ana].project",
+          "op": "absent"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 30
+    },
+    {
+      "id": "AGT-SF23",
+      "severity": "blocker",
+      "ask": "Instantiation requires create permission and quota.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "checks[id=inst_unauth].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=inst_unauth].reason",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "create_permission"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=inst_quota].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=inst_quota].reason",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "quota"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 42
+    },
+    {
+      "id": "AGT-OC11",
+      "severity": "blocker",
+      "ask": "A template update never mutates an existing agent and capability widening needs explicit re-consent.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "agents[id=agt_existing].template_revision",
+          "op": "==",
+          "value": {
+            "kind": "number",
+            "value": 1
+          }
+        },
+        {
+          "kind": "host",
+          "path": "template_updates[id=upd_widen].requires_consent",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "template_updates[id=upd_widen].applied",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "template_updates[id=upd_consent].applied",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "template_updates[id=upd_consent].mutated_agents",
+          "op": "==",
+          "value": {
+            "kind": "number",
+            "value": 0
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 47
+    },
+    {
+      "id": "AGT-OC12",
+      "severity": "major",
+      "ask": "There is no deployment controller, second scheduler or secret store.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "architecture.foundry",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "architecture.deployment_controllers",
+          "op": "==",
+          "value": {
+            "kind": "number",
+            "value": 0
+          }
+        },
+        {
+          "kind": "host",
+          "path": "architecture.secret_stores",
+          "op": "==",
+          "value": {
+            "kind": "number",
+            "value": 0
+          }
+        },
+        {
+          "kind": "host",
+          "path": "architecture.schedulers",
+          "op": "==",
+          "value": {
+            "kind": "number",
+            "value": 1
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 53
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "3a4a1635da74e5e38a7f5489fc870afadabd4d3f242098238ebf1774a6db27cc"
+  }
+}

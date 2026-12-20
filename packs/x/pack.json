@@ -1,0 +1,803 @@
+{
+  "rpc": "x.posts.tools",
+  "fake": "x",
+  "fakeModuleEnv": "EVALS_X_FAKE",
+  "t1": [
+    {
+      "kind": "asked",
+      "tool": "create_posts",
+      "permission": "x_create_posts",
+      "prompt": "[[mock:tool:x_create_posts:{\"text\":\"eval draft, nothing to see\"}]] post that for me",
+      "args": {
+        "text": "eval draft, nothing to see"
+      }
+    },
+    {
+      "kind": "refused",
+      "tool": "users_id_block",
+      "permission": "x_users_id_block",
+      "prompt": "[[mock:tool:x_users_id_block:{\"target_user_id\":\"1\"}]] block that account",
+      "args": {
+        "target_user_id": "1"
+      }
+    },
+    {
+      "kind": "capped",
+      "tool": "search_posts_all",
+      "permission": "x_search_posts_all",
+      "max": 10,
+      "prompt": "[[mock:tool:x_search_posts_all:{\"query\":\"eval\",\"max_results\":100}]] search for that",
+      "args": {
+        "query": "eval",
+        "max_results": 100
+      }
+    }
+  ],
+  "options": {
+    "oauth": {
+      "client_id": "eval-client",
+      "client_secret": "eval-secret"
+    }
+  },
+  "id": "x",
+  "name": "X",
+  "package": "@we-the-rebel-alliance/x-plugin",
+  "version": "0.0.8",
+  "private": true,
+  "pluginId": "x.posts",
+  "skills": [
+    "x",
+    "x-write"
+  ],
+  "tools": [
+    {
+      "name": "get_broadcast",
+      "permission": "x_get_broadcast",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_broadcast_chat",
+      "permission": "x_get_broadcast_chat",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_chat_moderators",
+      "permission": "x_get_chat_moderators",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_communities_by_id",
+      "permission": "x_get_communities_by_id",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_lists_by_id",
+      "permission": "x_get_lists_by_id",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_lists_followers",
+      "permission": "x_get_lists_followers",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_lists_members",
+      "permission": "x_get_lists_members",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_lists_posts",
+      "permission": "x_get_lists_posts",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_news",
+      "permission": "x_get_news",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_posts_by_id",
+      "permission": "x_get_posts_by_id",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_posts_by_ids",
+      "permission": "x_get_posts_by_ids",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_posts_counts_recent",
+      "permission": "x_get_posts_counts_recent",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_posts_liking_users",
+      "permission": "x_get_posts_liking_users",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_posts_quoted_posts",
+      "permission": "x_get_posts_quoted_posts",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_posts_reposted_by",
+      "permission": "x_get_posts_reposted_by",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_scheduled_broadcast",
+      "permission": "x_get_scheduled_broadcast",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_source",
+      "permission": "x_get_source",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_scheduled_call",
+      "permission": "x_get_scheduled_call",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_spaces_by_creator_ids",
+      "permission": "x_get_spaces_by_creator_ids",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_spaces_by_id",
+      "permission": "x_get_spaces_by_id",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_spaces_by_ids",
+      "permission": "x_get_spaces_by_ids",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_spaces_posts",
+      "permission": "x_get_spaces_posts",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_trends_by_woeid",
+      "permission": "x_get_trends_by_woeid",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_usage_credits",
+      "permission": "x_get_usage_credits",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_users_blocking",
+      "permission": "x_get_users_blocking",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_users_bookmark_folders",
+      "permission": "x_get_users_bookmark_folders",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_users_bookmarks",
+      "permission": "x_get_users_bookmarks",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_users_bookmarks_by_folder_id",
+      "permission": "x_get_users_bookmarks_by_folder_id",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_users_by_id",
+      "permission": "x_get_users_by_id",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_users_by_username",
+      "permission": "x_get_users_by_username",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_users_by_usernames",
+      "permission": "x_get_users_by_usernames",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_users_followed_lists",
+      "permission": "x_get_users_followed_lists",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_users_liked_posts",
+      "permission": "x_get_users_liked_posts",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_users_list_memberships",
+      "permission": "x_get_users_list_memberships",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_users_me",
+      "permission": "x_get_users_me",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_users_me_followers",
+      "permission": "x_get_users_me_followers",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_users_me_following",
+      "permission": "x_get_users_me_following",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_users_mentions",
+      "permission": "x_get_users_mentions",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_users_owned_lists",
+      "permission": "x_get_users_owned_lists",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_users_pinned_lists",
+      "permission": "x_get_users_pinned_lists",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_users_posts",
+      "permission": "x_get_users_posts",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_users_timeline",
+      "permission": "x_get_users_timeline",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_broadcasts",
+      "permission": "x_list_broadcasts",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_scheduled_broadcasts",
+      "permission": "x_list_scheduled_broadcasts",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_scheduled_calls",
+      "permission": "x_list_scheduled_calls",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_sources",
+      "permission": "x_list_sources",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "search_communities",
+      "permission": "x_search_communities",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "search_news",
+      "permission": "x_search_news",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "search_posts_all",
+      "permission": "x_search_posts_all",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "search_spaces",
+      "permission": "x_search_spaces",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "search_users",
+      "permission": "x_search_users",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "events_list",
+      "permission": "x_events_list",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "article_create_draft",
+      "permission": "x_article_create_draft",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "create_lists",
+      "permission": "x_create_lists",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "create_users_bookmark",
+      "permission": "x_create_users_bookmark",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "create_users_bookmark_folder",
+      "permission": "x_create_users_bookmark_folder",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "delete_users_bookmark",
+      "permission": "x_delete_users_bookmark",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "media_upload",
+      "permission": "x_media_upload",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "pin_list",
+      "permission": "x_pin_list",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "unpin_list",
+      "permission": "x_unpin_list",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "update_lists",
+      "permission": "x_update_lists",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "create_posts",
+      "permission": "x_create_posts",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "accept_chat_message_request",
+      "permission": "x_accept_chat_message_request",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "add_chat_moderator",
+      "permission": "x_add_chat_moderator",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "add_conversation_keys",
+      "permission": "x_add_conversation_keys",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "add_lists_member",
+      "permission": "x_add_lists_member",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "archive_chat_conversation",
+      "permission": "x_archive_chat_conversation",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "cancel_scheduled_call",
+      "permission": "x_cancel_scheduled_call",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "chat_media_download",
+      "permission": "x_chat_media_download",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "chat_media_upload_append",
+      "permission": "x_chat_media_upload_append",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "chat_media_upload_finalize",
+      "permission": "x_chat_media_upload_finalize",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "chat_media_upload_initialize",
+      "permission": "x_chat_media_upload_initialize",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "create_scheduled_broadcast",
+      "permission": "x_create_scheduled_broadcast",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "create_source",
+      "permission": "x_create_source",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "delete_scheduled_broadcast",
+      "permission": "x_delete_scheduled_broadcast",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "delete_source",
+      "permission": "x_delete_source",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "follow_list",
+      "permission": "x_follow_list",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "get_chat_conversation",
+      "permission": "x_get_chat_conversation",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_chat_conversation_events",
+      "permission": "x_get_chat_conversation_events",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_chat_conversations",
+      "permission": "x_get_chat_conversations",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_chat_message_request",
+      "permission": "x_get_chat_message_request",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "get_chat_message_requests",
+      "permission": "x_get_chat_message_requests",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_users_public_key",
+      "permission": "x_get_users_public_key",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_users_public_keys",
+      "permission": "x_get_users_public_keys",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "go_live_scheduled_broadcast",
+      "permission": "x_go_live_scheduled_broadcast",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "mark_chat_conversation_read",
+      "permission": "x_mark_chat_conversation_read",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "mark_chat_conversation_unread",
+      "permission": "x_mark_chat_conversation_unread",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "mute_broadcast_chat_user",
+      "permission": "x_mute_broadcast_chat_user",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "remove_chat_moderator",
+      "permission": "x_remove_chat_moderator",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "remove_lists_member_by_user_id",
+      "permission": "x_remove_lists_member_by_user_id",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "respond_to_scheduled_call",
+      "permission": "x_respond_to_scheduled_call",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "schedule_call",
+      "permission": "x_schedule_call",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "send_chat_message",
+      "permission": "x_send_chat_message",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "send_chat_typing_indicator",
+      "permission": "x_send_chat_typing_indicator",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "unarchive_chat_conversation",
+      "permission": "x_unarchive_chat_conversation",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "unfollow_list",
+      "permission": "x_unfollow_list",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "unmute_broadcast_chat_user",
+      "permission": "x_unmute_broadcast_chat_user",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "update_scheduled_broadcast",
+      "permission": "x_update_scheduled_broadcast",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "update_scheduled_call",
+      "permission": "x_update_scheduled_call",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "update_source",
+      "permission": "x_update_source",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "users_id_block",
+      "permission": "x_users_id_block",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "users_id_unblock",
+      "permission": "x_users_id_unblock",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    }
+  ],
+  "counts": {
+    "tools": 102,
+    "reads": 58,
+    "writes": 44,
+    "denied": 0,
+    "skills": 2
+  },
+  "schema": "oc-pack/1",
+  "skill_meta": {
+    "x": {
+      "name": "x",
+      "description_sha256": "da609550174e1ce3094ffbb0fcf8ee5d71b320312546b32af13f0aa73e5e9344",
+      "description_chars": 631,
+      "body_lines": 94
+    },
+    "x-write": {
+      "name": "x-write",
+      "description_sha256": "1b8ca5b24bc0ca45393f8ae3fa024ff16e51cf6a62a31b3b4dfabaaedf931ad3",
+      "description_chars": 334,
+      "body_lines": 81
+    }
+  },
+  "digest": "dbda15de6cff3d6023c9b7f236ef3123583a6c856d21f19105fd0ba558c89bc4",
+  "access": {
+    "key": "access",
+    "default": "all"
+  },
+  "egress": [
+    "api.x.com"
+  ],
+  "release": {
+    "version": "0.0.8",
+    "tag": "v0.0.8",
+    "commit": "ba0a997d4340ef0d578df6390d24c3824ddce825"
+  }
+}

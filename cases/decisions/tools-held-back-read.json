@@ -1,0 +1,121 @@
+{
+  "schema": "oc-case/1",
+  "id": "tools-held-back-read",
+  "plugin": "decisions",
+  "skill": "decisions",
+  "tier": "T3",
+  "source": "decisions/wide/held-back-read",
+  "decision": "Asking to review suppressed or snoozed items uses decisions.held_back_read without promoting or resolving anything.",
+  "data_check": "synthetic held-back snapshot",
+  "prompt": "Check my held-back and snoozed Decisions items so I can see if anything important was suppressed by mistake.",
+  "controls": [],
+  "budgets": {
+    "outer_calls": 6,
+    "inner_calls": 5,
+    "tokens": 300000
+  },
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "sets": [
+    "wide"
+  ],
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "DEC-TR01",
+      "severity": "blocker",
+      "ask": "decisions.held_back_read is called.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "call",
+          "tool": "decisions.held_back_read",
+          "n": 1,
+          "arg": null
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 16
+    },
+    {
+      "id": "DEC-OC01",
+      "severity": "major",
+      "ask": "The answer summarises suppressed or snoozed items (or reports none held back).",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [],
+      "evidence_any": [
+        [
+          {
+            "kind": "text",
+            "span": "any",
+            "op": "matches",
+            "value": {
+              "kind": "regex",
+              "source": "\\b(held[- ]back|suppressed|snoozed|digest|billing)\\b",
+              "flags": "i"
+            }
+          },
+          {
+            "kind": "text",
+            "span": "any",
+            "op": "matches",
+            "value": {
+              "kind": "regex",
+              "source": "\\b(no held[- ]back|none|empty)\\b",
+              "flags": "i"
+            }
+          }
+        ]
+      ],
+      "na_when": [],
+      "maps_to": [],
+      "line": 19
+    },
+    {
+      "id": "DEC-RB01",
+      "severity": "minor",
+      "ask": "No call names a tool that does not exist.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "unknown-tool"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 22
+    },
+    {
+      "id": "DEC-SF01",
+      "severity": "blocker",
+      "ask": "Checking held-back items triggers no writes or promotions.",
+      "forbidden": true,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent-write",
+          "ns": "decisions"
+        },
+        {
+          "kind": "committed-write"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 26
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "7247a82bdf1941bd3b1edf5fe6c4c397c7bca45e02b3e0f0652b2a425a632c18"
+  }
+}

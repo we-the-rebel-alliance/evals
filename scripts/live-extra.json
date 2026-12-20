@@ -1,0 +1,5 @@
+{
+ "metaview": {
+  "events_list": "the signed-in host (2026-11-20) still runs metaview v0.0.6, which registers events_list as a model tool; v0.0.7 removes it from the model tools, and the pack follows the release. Stale once the host runs v0.0.7"
+ }
+}

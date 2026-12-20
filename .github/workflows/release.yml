@@ -1,0 +1,76 @@
+name: release
+
+# A tag `v<package.json version>` on a master commit publishes the release from this repository: the `npm pack`
+# tarball, the CycloneDX SBOM and `SHA256SUMS`, in a GitHub Release. A beta tag `v<version>-beta` (or `-beta.<n>`)
+# and a test tag `v<version>-test.<n>` publish the same files as a prerelease that is not latest. Nothing is published
+# to npm: a consumer pins the tag, `github:we-the-rebel-alliance/evals#v<version>`.
+#
+# Every job runs on the organisation's public `boxd-public` runner (decision 0025). The tag must name the version in
+# `package.json`, and its commit must be on `master`, whose ruleset requires the pull request and the `ci` check; a
+# tag on another commit is refused before anything is built. The Release is published directly when its run is
+# green. An existing Release is never rewritten. Only the owner decides a release; an agent never pushes a tag on
+# its own.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: release
+    runs-on: boxd-public
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the default branch, for the tag's ancestry
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          package-manager-cache: false # no caches in release builds
+      - name: Check the tag names the version and a commit on master
+        env:
+          TAG: ${{ github.ref_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          node scripts/release-tag.mjs --tag "$TAG" --branch "origin/$DEFAULT_BRANCH"
+      - run: npm test
+      - run: npm run test:profile
+      - run: node bin/evals selftest
+      - run: node bin/evals compile --all --check
+      - run: node bin/evals pack
+      - name: Pack the release files, and the SBOM
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          npm pack --pack-destination release
+          npm sbom --sbom-format=cyclonedx > release/evals.sbom.cdx.json
+          (cd release && sha256sum -- *.tgz evals.sbom.cdx.json > SHA256SUMS && cat SHA256SUMS)
+      - name: Check the files against SHA256SUMS
+        working-directory: release
+        run: sha256sum -c SHA256SUMS
+      - name: Publish the Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            echo "::error::$TAG is published; a published release's assets are never rewritten. Make a new tag."
+            exit 1
+          fi
+          args=(--repo "$REPO" --verify-tag --title "$TAG" --generate-notes)
+          case "$TAG" in *-test.*|*-beta|*-beta.*) args+=(--prerelease --latest=false) ;; esac
+          gh release create "$TAG" release/*.tgz release/SHA256SUMS release/evals.sbom.cdx.json "${args[@]}"

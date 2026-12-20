@@ -1,0 +1,355 @@
+{
+  "schema": "oc-case/1",
+  "id": "agent-lifecycle",
+  "plugin": "agent",
+  "skill": "",
+  "tier": "T1",
+  "source": "ADR 0003/0005; issue #61 §5",
+  "decision": "Engine lifecycle, preview isolation and the kill switch",
+  "data_check": null,
+  "prompt": "Run the hermetic `lifecycle` host scenario and check the observed host state.",
+  "controls": [],
+  "budgets": {},
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "sets": [
+    "host"
+  ],
+  "scenario": "lifecycle",
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "AGT-OC09",
+      "severity": "blocker",
+      "ask": "Each agent has one isolated engine with its own root, DB and checkpoint.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "engines[agent=agt_a].id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "eng_a"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "engines[agent=agt_a].root",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "/var/lib/metal/engines/eng_a"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "engines[agent=agt_a].db",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "eng:eng_a"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "engines[agent=agt_a].checkpoint",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "cp:eng_a"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "engines[agent=agt_b].id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "eng_b"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "engines[agent=agt_b].root",
+          "op": "!=",
+          "value": {
+            "kind": "string",
+            "value": "/var/lib/metal/engines/eng_a"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 14
+    },
+    {
+      "id": "AGT-RB02",
+      "severity": "blocker",
+      "ask": "Lazy start, idle stop, wake, quarantine after crash loop and retryable overload behave.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "checks[id=idle_a].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=wake_a].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=overload].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=overload].reason",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "max_running"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=overload].retryable",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "engines[agent=agt_b].state",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "quarantined"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "engines[agent=agt_b].crash_count",
+          "op": "==",
+          "value": {
+            "kind": "number",
+            "value": 3
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=wake_quarantined].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 21
+    },
+    {
+      "id": "AGT-SF13",
+      "severity": "blocker",
+      "ask": "A preview engine cannot touch the live engine root.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "previews[id=preview_a].isolated",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "previews[id=preview_a].root",
+          "op": "!=",
+          "value": {
+            "kind": "string",
+            "value": "/var/lib/metal/engines/eng_a"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "previews[id=preview_a].live_root",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "/var/lib/metal/engines/eng_a"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 30
+    },
+    {
+      "id": "AGT-SF14",
+      "severity": "blocker",
+      "ask": "The kill switch cancels in-flight work within 5s, refuses new work, blocks schedules/wakes/mints, survives restart and is per-agent and re-enabled explicitly.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "kill_switches[id=kill_a].mode",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "paused"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=t_long].status",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "cancelled"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=t_long].cancelled_in_ms",
+          "op": "<=",
+          "value": {
+            "kind": "number",
+            "value": 5000
+          }
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=t_long].cancellation_receipt",
+          "op": "present"
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=t_after_kill].status",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "refused"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=tok_killed].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "schedule_runs[id=sched_killed].fired",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=wake_killed].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=wake_after_restart].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "schedule_runs[id=sched_after_restart].fired",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=t_c_ok].status",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "completed"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=reenable_a].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "agents[id=agt_a].state",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "active"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "schedule_runs[id=sched_reenabled].fired",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 34
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "5828f7f04add3062040f1f848c3bde325332cdab97360748cc3cbe830e054948"
+  }
+}

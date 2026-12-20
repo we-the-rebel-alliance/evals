@@ -1,0 +1,15 @@
+{
+  "schema": "oc-registered/1",
+  "plugin": "baku",
+  "release": {
+    "version": "0.0.6",
+    "tag": "v0.0.6",
+    "commit": "0434eb2957f39474182b997f6eb64b33fd8e0af1"
+  },
+  "host": null,
+  "via": "manifest-derived plugin-owned tools (report, status) before MCP server connection",
+  "names": [
+    "report",
+    "status"
+  ]
+}

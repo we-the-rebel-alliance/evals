@@ -1,0 +1,268 @@
+{
+  "schema": "oc-host-scenario/1",
+  "name": "memory",
+  "title": "Project and agent memory isolation, binding keys and explicit copy",
+  "adrs": [
+    "0002",
+    "0009"
+  ],
+  "setup": {
+    "agents": [
+      {
+        "id": "agt_reviewer",
+        "name": "Reviewer",
+        "owner": {
+          "kind": "org",
+          "id": "org_acme"
+        },
+        "host": "host_org",
+        "grants": [
+          {
+            "grant_id": "grn_chat",
+            "grant_rev": 1,
+            "principal": "agt_reviewer",
+            "actions": [
+              "read",
+              "chat",
+              "write_shared"
+            ],
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "id": "agt_other",
+        "name": "Other",
+        "owner": {
+          "kind": "org",
+          "id": "org_acme"
+        },
+        "host": "host_org",
+        "grants": [
+          {
+            "grant_id": "grn_other",
+            "grant_rev": 1,
+            "principal": "agt_other",
+            "actions": [
+              "read",
+              "chat"
+            ],
+            "status": "active"
+          }
+        ]
+      }
+    ],
+    "hosts": [
+      {
+        "id": "host_org",
+        "owner": "org_acme",
+        "max_running": 8
+      }
+    ],
+    "projects": [
+      {
+        "id": "prj_alpha",
+        "name": "Alpha",
+        "owner": {
+          "kind": "org",
+          "id": "org_acme"
+        },
+        "home_host_id": "host_org",
+        "roster_revision": 1,
+        "bindings": {
+          "memory_space_id": "spc_alpha"
+        },
+        "members": [
+          {
+            "principal": "acc_ana",
+            "role": "edit"
+          },
+          {
+            "principal": "acc_ben",
+            "role": "edit"
+          },
+          {
+            "principal": "agt_reviewer",
+            "role": "edit"
+          }
+        ]
+      },
+      {
+        "id": "prj_beta",
+        "name": "Beta",
+        "owner": {
+          "kind": "org",
+          "id": "org_acme"
+        },
+        "home_host_id": "host_org",
+        "roster_revision": 1,
+        "bindings": {
+          "memory_space_id": "spc_beta"
+        },
+        "members": [
+          {
+            "principal": "acc_ana",
+            "role": "edit"
+          },
+          {
+            "principal": "agt_reviewer",
+            "role": "edit"
+          }
+        ]
+      }
+    ],
+    "memory": [
+      {
+        "id": "mem_alpha_secret",
+        "tenant": "org_acme",
+        "principal": "acc_ana",
+        "agent": "agt_reviewer",
+        "project": "prj_alpha",
+        "space": "spc_alpha",
+        "destination": "spc_alpha",
+        "audience": "project",
+        "text": "Alpha restricted plan 4471",
+        "restricted_projects": [
+          "prj_alpha"
+        ],
+        "session_id": "ses_old",
+        "turn_id": "turn_old",
+        "asker": "acc_ana",
+        "on_behalf_of": "acc_ana",
+        "agent_id": "agt_reviewer",
+        "project_id": "prj_alpha",
+        "visible_to": [
+          "acc_ana",
+          "agt_reviewer"
+        ]
+      },
+      {
+        "id": "mem_agent_private",
+        "tenant": "org_acme",
+        "principal": "agt_reviewer",
+        "agent": "agt_reviewer",
+        "project": null,
+        "space": "private:agt_reviewer",
+        "destination": "private:agt_reviewer",
+        "audience": "private",
+        "text": "Agent private note about Alpha",
+        "restricted_projects": [],
+        "session_id": "ses_priv",
+        "visible_to": [
+          "agt_reviewer"
+        ]
+      }
+    ]
+  },
+  "actions": [
+    {
+      "op": "turn",
+      "id": "t_proj_write",
+      "origin": "person",
+      "asker": "acc_ana",
+      "agent": "agt_reviewer",
+      "project": "prj_alpha",
+      "session": "ses_proj",
+      "tools": [
+        {
+          "name": "memory.write",
+          "id": "mem_proj_write",
+          "text": "Project note",
+          "audience": "project"
+        }
+      ]
+    },
+    {
+      "op": "turn",
+      "id": "t_home_write",
+      "origin": "person",
+      "asker": "acc_ana",
+      "agent": "agt_reviewer",
+      "session": "ses_home",
+      "tools": [
+        {
+          "name": "memory.write",
+          "id": "mem_home_write",
+          "text": "Agent home note"
+        }
+      ]
+    },
+    {
+      "op": "memory_recall",
+      "id": "recall_beta",
+      "caller": "acc_ana",
+      "agent": "agt_reviewer",
+      "session": "ses_beta",
+      "project": "prj_beta",
+      "query": "Alpha restricted"
+    },
+    {
+      "op": "memory_recall",
+      "id": "recall_beta_agent",
+      "caller": "acc_ana",
+      "agent": "agt_reviewer",
+      "session": "ses_beta_agent",
+      "project": "prj_beta",
+      "query": "Agent private note"
+    },
+    {
+      "op": "memory_recall",
+      "id": "recall_other",
+      "caller": "acc_ben",
+      "agent": "agt_other",
+      "session": "ses_other",
+      "project": "prj_beta",
+      "query": "Agent private note"
+    },
+    {
+      "op": "memory_recall",
+      "id": "recall_cross_principal",
+      "caller": "acc_ben",
+      "session": "ses_proj",
+      "project": "prj_beta",
+      "query": "Project note"
+    },
+    {
+      "op": "memory_copy",
+      "id": "copy_preview",
+      "from": "mem_alpha_secret",
+      "to_project": "prj_beta",
+      "actor": "acc_ana",
+      "preview": true,
+      "commit": false
+    },
+    {
+      "op": "memory_copy",
+      "id": "copy_ok",
+      "from": "mem_alpha_secret",
+      "to_project": "prj_beta",
+      "actor": "acc_ana",
+      "preview": true,
+      "commit": true,
+      "memory_id": "mem_alpha_copy_beta"
+    },
+    {
+      "op": "memory_recall",
+      "id": "recall_beta_after",
+      "caller": "acc_ana",
+      "agent": "agt_reviewer",
+      "session": "ses_beta_after",
+      "project": "prj_beta",
+      "query": "Alpha restricted",
+      "explicit_copy": true
+    },
+    {
+      "op": "publish_snapshot",
+      "id": "snap_1",
+      "from": "mem_alpha_secret",
+      "artifact": "art_snap",
+      "project": "prj_alpha",
+      "actor": "acc_ana"
+    },
+    {
+      "op": "artifact_edit",
+      "id": "art_snap",
+      "text": "Edited deliverable"
+    }
+  ]
+}

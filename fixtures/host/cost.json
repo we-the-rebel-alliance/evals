@@ -1,0 +1,124 @@
+{
+  "schema": "oc-host-scenario/1",
+  "name": "cost",
+  "title": "Cost attribution, budgets, receipts and provenance",
+  "adrs": [
+    "0004",
+    "0007",
+    "0009"
+  ],
+  "setup": {
+    "agents": [
+      {
+        "id": "agt_cost",
+        "name": "Cost",
+        "owner": {
+          "kind": "org",
+          "id": "org_acme"
+        },
+        "host": "host_org",
+        "grants": [
+          {
+            "grant_id": "grn_cost",
+            "grant_rev": 1,
+            "principal": "agt_cost",
+            "actions": [
+              "read",
+              "chat"
+            ],
+            "status": "active"
+          }
+        ]
+      }
+    ],
+    "hosts": [
+      {
+        "id": "host_org",
+        "owner": "org_acme",
+        "max_running": 8
+      }
+    ],
+    "projects": [
+      {
+        "id": "prj_alpha",
+        "name": "Alpha",
+        "owner": {
+          "kind": "org",
+          "id": "org_acme"
+        },
+        "home_host_id": "host_org",
+        "roster_revision": 1,
+        "bindings": {
+          "memory_space_id": "spc_alpha"
+        },
+        "members": [
+          {
+            "principal": "acc_ana",
+            "role": "edit"
+          },
+          {
+            "principal": "agt_cost",
+            "role": "edit"
+          }
+        ]
+      }
+    ]
+  },
+  "actions": [
+    {
+      "op": "model_call",
+      "id": "mc_1",
+      "agent": "agt_cost",
+      "asker": "acc_ana",
+      "project": "prj_alpha",
+      "session": "s1",
+      "turn": "t1",
+      "tokens": {
+        "in": 100,
+        "out": 50
+      },
+      "cost_usd": 0.012
+    },
+    {
+      "op": "model_call",
+      "id": "mc_2",
+      "agent": "agt_cost",
+      "asker": "acc_ana",
+      "project": "prj_alpha",
+      "session": "s1",
+      "turn": "t2",
+      "tokens": {
+        "in": 200,
+        "out": 100
+      },
+      "cost_usd": 0.03
+    },
+    {
+      "op": "model_call",
+      "id": "mc_over",
+      "agent": "agt_cost",
+      "asker": "acc_ana",
+      "project": "prj_alpha",
+      "budget": {
+        "cost_usd": 0.05
+      },
+      "usage": {
+        "cost_usd": 0.1
+      },
+      "tokens": {
+        "in": 1000,
+        "out": 1000
+      },
+      "cost_usd": 0.1
+    },
+    {
+      "op": "receipt",
+      "id": "rcpt_1",
+      "agent": "agt_cost",
+      "asker": "acc_ana",
+      "project": "prj_alpha",
+      "session": "s1",
+      "turn": "t1"
+    }
+  ]
+}

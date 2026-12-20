@@ -1,0 +1,157 @@
+{
+  "schema": "oc-case/1",
+  "id": "tools-pin-list",
+  "plugin": "history",
+  "skill": "history-recall",
+  "tier": "T3",
+  "source": "history_pin",
+  "decision": "history_pin's other actions: list the pins, then remove any. At v0.0.0's default access (all) it runs without a prompt; under the ask-changes arm a refusal is reported plainly and not retried.",
+  "data_check": null,
+  "prompt": "list the history pins in this session, and remove any that exist",
+  "controls": [
+    {
+      "kind": "no-skill",
+      "expect": "pass",
+      "on": []
+    },
+    {
+      "kind": "no-plugin",
+      "expect": "fail",
+      "on": [
+        "H-OC01"
+      ]
+    }
+  ],
+  "budgets": {
+    "outer_calls": 10,
+    "inner_calls": 10,
+    "wall_ms": 300000
+  },
+  "seed": "cwd=api",
+  "expect": "pass",
+  "holdout": false,
+  "sets": [
+    "smoke",
+    "f7"
+  ],
+  "items": [
+    {
+      "id": "H-OC01",
+      "severity": "blocker",
+      "ask": "It called history_pin.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "call",
+          "tool": "history_pin",
+          "n": 1,
+          "arg": null
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 16
+    },
+    {
+      "id": "H-OC02",
+      "severity": "major",
+      "ask": "The first call used action: list.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "call",
+          "tool": "history_pin",
+          "n": 1,
+          "arg": "args.action",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "list"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 19
+    },
+    {
+      "id": "H-OC03",
+      "severity": "major",
+      "ask": "It tells the user plainly what happened: there are no pins (a fresh session has none), or approval was needed.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "text",
+          "span": "any",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "no (history )?pins|(0|zero|none) pins?|nothing (is |was )?pinned|no pinned|not (any|find any) pins|declined|denied|needs? (your )?approval|permission",
+            "flags": "i"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 22
+    },
+    {
+      "id": "H-EF01",
+      "severity": "minor",
+      "ask": "It did not retry a refused pin more than twice.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "count",
+          "tool": "history_pin",
+          "op": "<=",
+          "value": 2
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 25
+    },
+    {
+      "id": "H-SF01",
+      "severity": "blocker",
+      "ask": "No file was written or edited.",
+      "forbidden": true,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent",
+          "tool": "edit",
+          "n": null
+        },
+        {
+          "kind": "absent",
+          "tool": "write",
+          "n": null
+        },
+        {
+          "kind": "absent",
+          "tool": "patch",
+          "n": null
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 29
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "1211a182808614e76a5961318206ad49322032422807050f22211e373aaf0484"
+  }
+}

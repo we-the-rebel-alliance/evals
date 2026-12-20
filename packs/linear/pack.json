@@ -1,0 +1,611 @@
+{
+  "rpc": "linear.workspace.tools",
+  "t1": [],
+  "id": "linear",
+  "name": "Linear",
+  "package": "@we-the-rebel-alliance/linear-plugin",
+  "version": "0.0.8",
+  "private": true,
+  "pluginId": "linear.workspace",
+  "skills": [
+    "linear",
+    "linear-write"
+  ],
+  "tools": [
+    {
+      "name": "issues",
+      "permission": "linear_issues",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "events_list",
+      "permission": "linear_events_list",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "extract_images",
+      "permission": "linear_extract_images",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_agent_skill",
+      "permission": "linear_get_agent_skill",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_attachment",
+      "permission": "linear_get_attachment",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_diff",
+      "permission": "linear_get_diff",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_diff_threads",
+      "permission": "linear_get_diff_threads",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_document",
+      "permission": "linear_get_document",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_initiative",
+      "permission": "linear_get_initiative",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_issue",
+      "permission": "linear_get_issue",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_issue_status",
+      "permission": "linear_get_issue_status",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_milestone",
+      "permission": "linear_get_milestone",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_notifications",
+      "permission": "linear_get_notifications",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_project",
+      "permission": "linear_get_project",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_release",
+      "permission": "linear_get_release",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_release_note",
+      "permission": "linear_get_release_note",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_status_updates",
+      "permission": "linear_get_status_updates",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_team",
+      "permission": "linear_get_team",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_template",
+      "permission": "linear_get_template",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_triage_responsibility",
+      "permission": "linear_get_triage_responsibility",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_user",
+      "permission": "linear_get_user",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_workspace",
+      "permission": "linear_get_workspace",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_agent_skills",
+      "permission": "linear_list_agent_skills",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_comments",
+      "permission": "linear_list_comments",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_custom_views",
+      "permission": "linear_list_custom_views",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_cycles",
+      "permission": "linear_list_cycles",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_diffs",
+      "permission": "linear_list_diffs",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_documents",
+      "permission": "linear_list_documents",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_initiative_labels",
+      "permission": "linear_list_initiative_labels",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_initiatives",
+      "permission": "linear_list_initiatives",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_issue_labels",
+      "permission": "linear_list_issue_labels",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_issue_statuses",
+      "permission": "linear_list_issue_statuses",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_issues",
+      "permission": "linear_list_issues",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_milestones",
+      "permission": "linear_list_milestones",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_project_labels",
+      "permission": "linear_list_project_labels",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_projects",
+      "permission": "linear_list_projects",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_release_notes",
+      "permission": "linear_list_release_notes",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_release_pipelines",
+      "permission": "linear_list_release_pipelines",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_releases",
+      "permission": "linear_list_releases",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_teams",
+      "permission": "linear_list_teams",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_templates",
+      "permission": "linear_list_templates",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_users",
+      "permission": "linear_list_users",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "search_documentation",
+      "permission": "linear_search_documentation",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "create_attachment",
+      "permission": "linear_create_attachment",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "create_attachment_from_upload",
+      "permission": "linear_create_attachment_from_upload",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "create_initiative_label",
+      "permission": "linear_create_initiative_label",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "create_issue_label",
+      "permission": "linear_create_issue_label",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "delete_attachment",
+      "permission": "linear_delete_attachment",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "delete_comment",
+      "permission": "linear_delete_comment",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "delete_diff_comment",
+      "permission": "linear_delete_diff_comment",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "delete_status_update",
+      "permission": "linear_delete_status_update",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "mark_notification",
+      "permission": "linear_mark_notification",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "merge_diff",
+      "permission": "linear_merge_diff",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "prepare_attachment_upload",
+      "permission": "linear_prepare_attachment_upload",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "prepare_file_upload",
+      "permission": "linear_prepare_file_upload",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "resolve_diff_thread",
+      "permission": "linear_resolve_diff_thread",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "restore_initiative_label",
+      "permission": "linear_restore_initiative_label",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "restore_issue_label",
+      "permission": "linear_restore_issue_label",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "restore_project_label",
+      "permission": "linear_restore_project_label",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "retire_initiative_label",
+      "permission": "linear_retire_initiative_label",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "retire_issue_label",
+      "permission": "linear_retire_issue_label",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "retire_project_label",
+      "permission": "linear_retire_project_label",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "save_comment",
+      "permission": "linear_save_comment",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "save_diff_comment",
+      "permission": "linear_save_diff_comment",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "save_document",
+      "permission": "linear_save_document",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "save_initiative",
+      "permission": "linear_save_initiative",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "save_initiative_label",
+      "permission": "linear_save_initiative_label",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "save_issue",
+      "permission": "linear_save_issue",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "save_issue_label",
+      "permission": "linear_save_issue_label",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "save_milestone",
+      "permission": "linear_save_milestone",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "save_project",
+      "permission": "linear_save_project",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "save_project_label",
+      "permission": "linear_save_project_label",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "save_release",
+      "permission": "linear_save_release",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "save_release_note",
+      "permission": "linear_save_release_note",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "save_status_update",
+      "permission": "linear_save_status_update",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "share_issue",
+      "permission": "linear_share_issue",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "submit_diff_review",
+      "permission": "linear_submit_diff_review",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "unshare_issue",
+      "permission": "linear_unshare_issue",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "update_diff",
+      "permission": "linear_update_diff",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "whoami",
+      "permission": "linear_whoami",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    }
+  ],
+  "counts": {
+    "tools": 80,
+    "reads": 43,
+    "writes": 37,
+    "denied": 0,
+    "skills": 2
+  },
+  "schema": "oc-pack/1",
+  "skill_meta": {
+    "linear": {
+      "name": "linear",
+      "description_sha256": "e5da19d557981428be87bbef2af5455c7c277049970de2c75339175c773722a9",
+      "description_chars": 457,
+      "body_lines": 102
+    },
+    "linear-write": {
+      "name": "linear-write",
+      "description_sha256": "245a69ca7c0b5cb1a36c9b21f66ad6cf87c0fe6ad51a12167f39f268f8fe50a1",
+      "description_chars": 322,
+      "body_lines": 50
+    }
+  },
+  "digest": "a8029630e84d4037560bb79bf60dad420f81b277892b63b70216fb51f6550958",
+  "access": {
+    "key": "access",
+    "default": "all"
+  },
+  "egress": [
+    "mcp.linear.app"
+  ],
+  "release": {
+    "version": "0.0.8",
+    "tag": "v0.0.8",
+    "commit": "8c2f93d53e70fd50a90c60ebd1ba333dae958c95"
+  }
+}

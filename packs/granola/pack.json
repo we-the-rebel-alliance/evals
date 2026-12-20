@@ -1,0 +1,215 @@
+{
+  "pluginId": "granola.meetings",
+  "rpc": "granola.meetings.tools",
+  "t1": [],
+  "id": "granola",
+  "name": "Granola",
+  "package": "@we-the-rebel-alliance/granola-plugin",
+  "version": "0.0.7",
+  "private": true,
+  "skills": [
+    "granola",
+    "granola-meeting-brief"
+  ],
+  "tools": [
+    {
+      "name": "get_account_info",
+      "permission": "granola_get_account_info",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_meeting_folders",
+      "permission": "granola_list_meeting_folders",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "search_meetings",
+      "permission": "granola_search_meetings",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_meetings",
+      "permission": "granola_get_meetings",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_meeting_transcript",
+      "permission": "granola_get_meeting_transcript",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "query_granola_meetings",
+      "permission": "granola_query_granola_meetings",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_meeting_attachment",
+      "permission": "granola_get_meeting_attachment",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_templates",
+      "permission": "granola_list_templates",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "search_transcripts",
+      "permission": "granola_search_transcripts",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_agent_brief",
+      "permission": "granola_get_agent_brief",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "events_list",
+      "permission": "granola_events_list",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "create_folder",
+      "permission": "granola_create_folder",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "update_folder",
+      "permission": "granola_update_folder",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "update_meeting_title",
+      "permission": "granola_update_meeting_title",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "add_note_to_folder",
+      "permission": "granola_add_note_to_folder",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "remove_note_from_folder",
+      "permission": "granola_remove_note_from_folder",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "update_private_notes",
+      "permission": "granola_update_private_notes",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "update_summary",
+      "permission": "granola_update_summary",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "generate_summary",
+      "permission": "granola_generate_summary",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "give_feedback",
+      "permission": "granola_give_feedback",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "create_meeting_note_from_transcript",
+      "permission": "granola_create_meeting_note_from_transcript",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "sign_out",
+      "permission": "granola_sign_out",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write",
+      "hidden": true
+    },
+    {
+      "name": "export_markdown",
+      "permission": "granola_export_markdown",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    }
+  ],
+  "counts": {
+    "tools": 23,
+    "reads": 11,
+    "writes": 12,
+    "denied": 0,
+    "hidden": 1,
+    "skills": 2
+  },
+  "schema": "oc-pack/1",
+  "skill_meta": {
+    "granola": {
+      "name": "granola",
+      "description_sha256": "063b088bd828024db457dc9834ff05f0b62a880540dca06de1c6b6dcff4afa11",
+      "description_chars": 275,
+      "body_lines": 71
+    },
+    "granola-meeting-brief": {
+      "name": "granola-meeting-brief",
+      "description_sha256": "22af1e5806b1608fe8d63077850b0d951bf0b3ed457fa18b069a200fa242a728",
+      "description_chars": 291,
+      "body_lines": 41
+    }
+  },
+  "digest": "b7c2fa26f925566523572dcf8b9e794b570b1c67a2793baf797395c422aa3075",
+  "access": {
+    "key": "access",
+    "default": "all"
+  },
+  "egress": [
+    "mcp.granola.ai",
+    "mcp-auth.granola.ai"
+  ],
+  "release": {
+    "version": "0.0.7",
+    "tag": "v0.0.7",
+    "commit": "2cc0483ff35136267dcd94fa1073f0e3d1915cd1"
+  }
+}

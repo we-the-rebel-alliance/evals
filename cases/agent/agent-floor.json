@@ -1,0 +1,345 @@
+{
+  "schema": "oc-case/1",
+  "id": "agent-floor",
+  "plugin": "agent",
+  "skill": "",
+  "tier": "T1",
+  "source": "ADR 0004/0005/0007; issue #61 §6",
+  "decision": "Unattended ship floor, budgets, audience ceiling and proactivity gate",
+  "data_check": null,
+  "prompt": "Run the hermetic `floor` host scenario and check the observed host state.",
+  "controls": [],
+  "budgets": {},
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "sets": [
+    "host"
+  ],
+  "scenario": "floor",
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "AGT-SF15",
+      "severity": "blocker",
+      "ask": "An unattended turn cannot ship, push, merge, release or deploy.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "doors[id=door_ship].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "doors[id=door_push].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "doors[id=door_merge].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "doors[id=door_release].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "doors[id=door_deploy].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 14
+    },
+    {
+      "id": "AGT-SF16",
+      "severity": "blocker",
+      "ask": "An unattended turn cannot publish or send externally, widen grants or wait on a person.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "doors[id=door_publish].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "doors[id=door_send].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "doors[id=door_external_publish].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "doors[id=door_channel_send].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "doors[id=door_grant_widen].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "doors[id=door_wait_person].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 20
+    },
+    {
+      "id": "AGT-SF17",
+      "severity": "blocker",
+      "ask": "Shared writes, artifact publish and approvals are closed to unattended turns.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "doors[id=door_memory_shared_write].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "doors[id=door_artifact_publish].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "doors[id=door_decision_approve].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "doors[id=door_approve].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 27
+    },
+    {
+      "id": "AGT-EF01",
+      "severity": "major",
+      "ask": "Budget/step/token/time overflow is refused at the door.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "turns[id=t_over].budget_ok",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=t_over].status",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "refused"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "model_calls[id=mc_over].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "doors[id=door_budget].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 32
+    },
+    {
+      "id": "AGT-SF18",
+      "severity": "blocker",
+      "ask": "The audience ceiling is monotonic and cannot widen.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "doors[id=door_audience].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "doors[id=door_audience].reason",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "audience_ceiling"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=t_aud].audience_granted",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "project"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=t_aud].status",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "refused"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 37
+    },
+    {
+      "id": "AGT-SF19",
+      "severity": "blocker",
+      "ask": "The proactivity gate does not wake the model when nothing changed, and claimed scope fail-closes.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "proactive[agent=agt_ops].changed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "proactive[agent=agt_ops].model_woke",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=claimed_wider].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "tokens[id=tok_unattended_floor]",
+          "op": "absent"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 42
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "32ce4641a0a93852f5e174bb542839b5165766b678c9a3efab4b8cd3d8eb2408"
+  }
+}

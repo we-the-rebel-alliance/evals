@@ -1,0 +1,262 @@
+{
+  "schema": "oc-host-scenario/1",
+  "name": "attribution",
+  "title": "Attribution and on_behalf_of across turns, audit, services and claims",
+  "adrs": [
+    "0002",
+    "0004",
+    "0007",
+    "0009"
+  ],
+  "setup": {
+    "agents": [
+      {
+        "id": "agt_reviewer",
+        "name": "Reviewer",
+        "owner": {
+          "kind": "org",
+          "id": "org_acme"
+        },
+        "host": "host_org",
+        "grants": [
+          {
+            "grant_id": "grn_chat",
+            "grant_rev": 1,
+            "principal": "agt_reviewer",
+            "actions": [
+              "read",
+              "chat"
+            ],
+            "status": "active"
+          },
+          {
+            "grant_id": "grn_write",
+            "grant_rev": 2,
+            "principal": "agt_reviewer",
+            "actions": [
+              "read",
+              "chat",
+              "write_shared"
+            ],
+            "status": "active"
+          }
+        ]
+      }
+    ],
+    "hosts": [
+      {
+        "id": "host_org",
+        "owner": "org_acme",
+        "max_running": 8
+      }
+    ],
+    "projects": [
+      {
+        "id": "prj_alpha",
+        "name": "Alpha",
+        "owner": {
+          "kind": "org",
+          "id": "org_acme"
+        },
+        "home_host_id": "host_org",
+        "roster_revision": 1,
+        "bindings": {
+          "memory_space_id": "spc_alpha",
+          "artifacts_folder_id": "fld_alpha",
+          "messaging_conversation_id": "room_alpha",
+          "decisions_scope_id": "dec_alpha"
+        },
+        "members": [
+          {
+            "principal": "acc_ana",
+            "role": "edit"
+          },
+          {
+            "principal": "acc_ben",
+            "role": "edit"
+          },
+          {
+            "principal": "agt_reviewer",
+            "role": "edit"
+          }
+        ]
+      }
+    ],
+    "grants": [
+      {
+        "grant_id": "grn_revoked",
+        "grant_rev": 1,
+        "principal": "agt_reviewer",
+        "actions": [
+          "read"
+        ],
+        "status": "revoked"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "op": "turn",
+      "id": "t_person",
+      "origin": "person",
+      "asker": "acc_ana",
+      "agent": "agt_reviewer",
+      "project": "prj_alpha",
+      "session": "ses_person",
+      "tools": [
+        {
+          "name": "memory.write",
+          "id": "mem_1",
+          "text": "Decision note",
+          "audience": "project"
+        },
+        {
+          "name": "artifact.publish",
+          "id": "art_1",
+          "text": "Deliverable"
+        },
+        {
+          "name": "decisions.ask",
+          "id": "dec_1",
+          "status": "open"
+        },
+        {
+          "name": "models.call",
+          "id": "mod_1",
+          "tokens": {
+            "in": 10,
+            "out": 5
+          },
+          "cost_usd": 0.001
+        },
+        {
+          "name": "telemetry.event",
+          "id": "tel_1",
+          "event": "turn"
+        }
+      ]
+    },
+    {
+      "op": "turn",
+      "id": "t_unattended",
+      "origin": "routine",
+      "unattended": true,
+      "agent": "agt_reviewer",
+      "session": "ses_unattended",
+      "tools": [
+        {
+          "name": "memory.write",
+          "id": "mem_2",
+          "text": "Routine note"
+        }
+      ]
+    },
+    {
+      "op": "spoof",
+      "id": "spoof",
+      "actor": "acc_ben",
+      "target": "prj_other"
+    },
+    {
+      "op": "claim_check",
+      "name": "claim_valid",
+      "claim": {
+        "typ": "resource+jwt",
+        "claim_version": 1,
+        "sub": "agt_reviewer",
+        "agt": "agt_reviewer",
+        "on_behalf_of": "acc_ana",
+        "project": "prj_alpha",
+        "project_role": "edit",
+        "grant_id": "grn_chat",
+        "grant_rev": 1,
+        "aud": "memory",
+        "rev": 1,
+        "exp": 999999
+      }
+    },
+    {
+      "op": "claim_check",
+      "name": "claim_typ",
+      "claim": {
+        "typ": "jwt",
+        "claim_version": 1,
+        "sub": "agt_reviewer",
+        "agt": "agt_reviewer",
+        "on_behalf_of": "acc_ana",
+        "aud": "memory"
+      }
+    },
+    {
+      "op": "claim_check",
+      "name": "claim_unknown",
+      "claim": {
+        "typ": "resource+jwt",
+        "claim_version": 1,
+        "sub": "agt_reviewer",
+        "agt": "agt_reviewer",
+        "on_behalf_of": "acc_ana",
+        "aud": "memory",
+        "extra_claim": "widen"
+      }
+    },
+    {
+      "op": "claim_check",
+      "name": "claim_revoked_grant",
+      "claim": {
+        "typ": "resource+jwt",
+        "claim_version": 1,
+        "sub": "agt_reviewer",
+        "agt": "agt_reviewer",
+        "on_behalf_of": "acc_ana",
+        "aud": "memory",
+        "grants": [
+          {
+            "grant_id": "grn_revoked",
+            "grant_rev": 1
+          }
+        ]
+      }
+    },
+    {
+      "op": "grant",
+      "check": "grant_multi",
+      "actor": "acc_ana",
+      "grant": {
+        "grant_id": "grn_extra",
+        "grant_rev": 1,
+        "principal": "agt_reviewer",
+        "actions": [
+          "read"
+        ]
+      }
+    },
+    {
+      "op": "revoke_grant",
+      "grant_id": "grn_extra",
+      "actor": "acc_ana"
+    },
+    {
+      "op": "mint_token",
+      "id": "tok_multi",
+      "check": "multi_grant_mint",
+      "origin": "routine",
+      "unattended": true,
+      "agent": "agt_reviewer",
+      "audience": "memory",
+      "grants": [
+        {
+          "grant_id": "grn_chat",
+          "grant_rev": 1
+        },
+        {
+          "grant_id": "grn_extra",
+          "grant_rev": 2
+        }
+      ],
+      "actions": [
+        "read"
+      ]
+    }
+  ]
+}

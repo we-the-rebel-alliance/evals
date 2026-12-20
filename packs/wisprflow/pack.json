@@ -1,0 +1,171 @@
+{
+  "rpc": "wisprflow.meetings.tools",
+  "t1": [],
+  "id": "wisprflow",
+  "name": "Wispr Flow",
+  "package": "@we-the-rebel-alliance/wisprflow-plugin",
+  "version": "0.0.7",
+  "private": true,
+  "pluginId": "wisprflow.meetings",
+  "skills": [
+    "wisprflow",
+    "wisprflow-meeting-brief"
+  ],
+  "tools": [
+    {
+      "name": "get_calendar_event",
+      "permission": "wisprflow_get_calendar_event",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_meeting",
+      "permission": "wisprflow_get_meeting",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_meeting_by_calendar_id",
+      "permission": "wisprflow_get_meeting_by_calendar_id",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_meeting_participants_enriched",
+      "permission": "wisprflow_get_meeting_participants_enriched",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_scratchpad_note",
+      "permission": "wisprflow_get_scratchpad_note",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_upcoming_meeting",
+      "permission": "wisprflow_get_upcoming_meeting",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_folder_meetings",
+      "permission": "wisprflow_list_folder_meetings",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_folders",
+      "permission": "wisprflow_list_folders",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_meeting_series",
+      "permission": "wisprflow_list_meeting_series",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_upcoming_meetings",
+      "permission": "wisprflow_list_upcoming_meetings",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "resolve_calendar_link",
+      "permission": "wisprflow_resolve_calendar_link",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "resolve_share_link",
+      "permission": "wisprflow_resolve_share_link",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "search_calendar_events",
+      "permission": "wisprflow_search_calendar_events",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "search_meetings",
+      "permission": "wisprflow_search_meetings",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "search_scratchpad_notes",
+      "permission": "wisprflow_search_scratchpad_notes",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "events_list",
+      "permission": "wisprflow_events_list",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_participant_contacts",
+      "permission": "wisprflow_get_participant_contacts",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    }
+  ],
+  "counts": {
+    "tools": 17,
+    "reads": 17,
+    "writes": 0,
+    "denied": 0,
+    "skills": 2
+  },
+  "schema": "oc-pack/1",
+  "skill_meta": {
+    "wisprflow": {
+      "name": "wisprflow",
+      "description_sha256": "c73c51599cf3db3e9c8b86df6d36154cf0144efa2523ca0c6163f9d374e43129",
+      "description_chars": 604,
+      "body_lines": 83
+    },
+    "wisprflow-meeting-brief": {
+      "name": "wisprflow-meeting-brief",
+      "description_sha256": "ad77e80d496183fd623132514c1758b7febc7e1b43097bd32914f3cf584ae7bd",
+      "description_chars": 493,
+      "body_lines": 47
+    }
+  },
+  "digest": "7121f428b99170c882e12f2434c7f1bfb3498bf1ec0ae2923ab1626fe3865f89",
+  "access": {
+    "key": "access",
+    "default": "all"
+  },
+  "egress": [
+    "api.wisprflow.ai",
+    "mcp-auth.wisprflow.com"
+  ],
+  "release": {
+    "version": "0.0.7",
+    "tag": "v0.0.7",
+    "commit": "131e226ae21e2f431baa986ff627a7f51b500dae"
+  }
+}

@@ -1,0 +1,14 @@
+{
+ "schema": "oc-registered/1",
+ "plugin": "linear",
+ "release": {
+  "version": "0.0.8",
+  "tag": "v0.0.8",
+  "commit": "8c2f93d53e70fd50a90c60ebd1ba333dae958c95"
+ },
+ "host": "opencode v2.3.2",
+ "via": "the built release loaded in the host with no sign-in, listed by Code Mode's search({ namespace })",
+ "names": [
+  "events_list"
+ ]
+}

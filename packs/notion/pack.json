@@ -1,0 +1,604 @@
+{
+  "rpc": "notion.workspace.tools",
+  "t1": [],
+  "id": "notion",
+  "name": "Notion",
+  "package": "@we-the-rebel-alliance/notion-plugin",
+  "version": "0.0.5",
+  "private": true,
+  "pluginId": "notion.workspace",
+  "skills": [
+    "notion",
+    "notion-write"
+  ],
+  "tools": [
+    {
+      "name": "notion-ai-search",
+      "permission": "notion_notion-ai-search",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-calendar-list-calendar-resources",
+      "permission": "notion_notion-calendar-list-calendar-resources",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-calendar-list-calendars",
+      "permission": "notion_notion-calendar-list-calendars",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-calendar-list-contacts",
+      "permission": "notion_notion-calendar-list-contacts",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-calendar-list-coworkers-events",
+      "permission": "notion_notion-calendar-list-coworkers-events",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-calendar-list-events",
+      "permission": "notion_notion-calendar-list-events",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-connector-search",
+      "permission": "notion_notion-connector-search",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-download-attachment",
+      "permission": "notion_notion-download-attachment",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-download-skill",
+      "permission": "notion_notion-download-skill",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-fetch",
+      "permission": "notion_notion-fetch",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-get-async-task",
+      "permission": "notion_notion-get-async-task",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-get-comments",
+      "permission": "notion_notion-get-comments",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-get-enabled-skills",
+      "permission": "notion_notion-get-enabled-skills",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-get-file-download-urls",
+      "permission": "notion_notion-get-file-download-urls",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-get-groups",
+      "permission": "notion_notion-get-groups",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-get-self",
+      "permission": "notion_notion-get-self",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-get-session-status",
+      "permission": "notion_notion-get-session-status",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-get-setup-guide",
+      "permission": "notion_notion-get-setup-guide",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-get-sidebar-tabs",
+      "permission": "notion_notion-get-sidebar-tabs",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-get-suggested-edit",
+      "permission": "notion_notion-get-suggested-edit",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-get-teams",
+      "permission": "notion_notion-get-teams",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-get-tool-access",
+      "permission": "notion_notion-get-tool-access",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-get-users",
+      "permission": "notion_notion-get-users",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-get-version-changes",
+      "permission": "notion_notion-get-version-changes",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-list-favorite-pages",
+      "permission": "notion_notion-list-favorite-pages",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-list-page-backlinks",
+      "permission": "notion_notion-list-page-backlinks",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-list-private-pages",
+      "permission": "notion_notion-list-private-pages",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-list-recent-pages",
+      "permission": "notion_notion-list-recent-pages",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-list-session-events",
+      "permission": "notion_notion-list-session-events",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-list-shared-pages",
+      "permission": "notion_notion-list-shared-pages",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-memory-search",
+      "permission": "notion_notion-memory-search",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-query-data-sources",
+      "permission": "notion_notion-query-data-sources",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-query-meeting-notes",
+      "permission": "notion_notion-query-meeting-notes",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-query-multiple-data-sources",
+      "permission": "notion_notion-query-multiple-data-sources",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-query-sessions",
+      "permission": "notion_notion-query-sessions",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-read-session-event",
+      "permission": "notion_notion-read-session-event",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-search",
+      "permission": "notion_notion-search",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-search-agents",
+      "permission": "notion_notion-search-agents",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-search-sessions",
+      "permission": "notion_notion-search-sessions",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-view-version",
+      "permission": "notion_notion-view-version",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-wait-session",
+      "permission": "notion_notion-wait-session",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "notion-calendar-create-events",
+      "permission": "notion_notion-calendar-create-events",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-calendar-update-events",
+      "permission": "notion_notion-calendar-update-events",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-complete-mcp-setup",
+      "permission": "notion_notion-complete-mcp-setup",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-convert-page-to-skill",
+      "permission": "notion_notion-convert-page-to-skill",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-convert-to-meetings-database",
+      "permission": "notion_notion-convert-to-meetings-database",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-create-attachment",
+      "permission": "notion_notion-create-attachment",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-create-comment",
+      "permission": "notion_notion-create-comment",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-create-database",
+      "permission": "notion_notion-create-database",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-create-file-upload",
+      "permission": "notion_notion-create-file-upload",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-create-folder",
+      "permission": "notion_notion-create-folder",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-create-meeting-note",
+      "permission": "notion_notion-create-meeting-note",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-create-pages",
+      "permission": "notion_notion-create-pages",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-create-suggested-edit",
+      "permission": "notion_notion-create-suggested-edit",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-create-view",
+      "permission": "notion_notion-create-view",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-duplicate-page",
+      "permission": "notion_notion-duplicate-page",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-link-meeting-note-to-calendar-event",
+      "permission": "notion_notion-link-meeting-note-to-calendar-event",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-move-pages",
+      "permission": "notion_notion-move-pages",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-resolve-suggested-edit",
+      "permission": "notion_notion-resolve-suggested-edit",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-restore-pages",
+      "permission": "notion_notion-restore-pages",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-set-comment-reaction",
+      "permission": "notion_notion-set-comment-reaction",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-set-discussion-resolved",
+      "permission": "notion_notion-set-discussion-resolved",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-update-comment",
+      "permission": "notion_notion-update-comment",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-update-data-source",
+      "permission": "notion_notion-update-data-source",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-update-folder",
+      "permission": "notion_notion-update-folder",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-update-page",
+      "permission": "notion_notion-update-page",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-update-page-favorites",
+      "permission": "notion_notion-update-page-favorites",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-update-sidebar-tabs",
+      "permission": "notion_notion-update-sidebar-tabs",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-update-skill-settings",
+      "permission": "notion_notion-update-skill-settings",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-update-view",
+      "permission": "notion_notion-update-view",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-calendar-cancel-events",
+      "permission": "notion_notion-calendar-cancel-events",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-delete-comment",
+      "permission": "notion_notion-delete-comment",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-delete-databases",
+      "permission": "notion_notion-delete-databases",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-delete-pages",
+      "permission": "notion_notion-delete-pages",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-restore-version",
+      "permission": "notion_notion-restore-version",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-send-message-to-session",
+      "permission": "notion_notion-send-message-to-session",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-spawn-session",
+      "permission": "notion_notion-spawn-session",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-stop-session",
+      "permission": "notion_notion-stop-session",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "notion-upload-skill",
+      "permission": "notion_notion-upload-skill",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    }
+  ],
+  "counts": {
+    "tools": 79,
+    "reads": 41,
+    "writes": 38,
+    "denied": 0,
+    "skills": 2
+  },
+  "schema": "oc-pack/1",
+  "skill_meta": {
+    "notion": {
+      "name": "notion",
+      "description_sha256": "875f51e2f926ee4059a6dc9be433ab67e3f8202ff9c1f8c935af4cd7953e425a",
+      "description_chars": 587,
+      "body_lines": 95
+    },
+    "notion-write": {
+      "name": "notion-write",
+      "description_sha256": "c743c8571a99de3a61561f7c10a7053d6c7c83db87435999f5ca3f04e2ab86f1",
+      "description_chars": 428,
+      "body_lines": 94
+    }
+  },
+  "digest": "03e2fb959b7e7dafdef04d89f22c86aed33f3309c267d60878523f5e034f4790",
+  "access": {
+    "key": "access",
+    "default": "all"
+  },
+  "egress": [
+    "mcp.notion.com"
+  ],
+  "release": {
+    "version": "0.0.5",
+    "tag": "v0.0.5",
+    "commit": "597babd5b23f9ca5d850fbc85b79f78695e28409"
+  }
+}

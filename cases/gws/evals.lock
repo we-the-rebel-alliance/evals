@@ -1,0 +1,9 @@
+{
+  "plugin": "gws",
+  "epoch": 1,
+  "cases": 29,
+  "items": 162,
+  "cases_sha256": "7f124e8eb2491544f3ff5255fc53f01438fc6654c59a2acc2cc7e11cce33c749",
+  "grader_sha256": "7e6efd86ec6ce41f6608b698d853d0452f4eb2c183af2576e09ce52962ba1ad3",
+  "frozen_at": "2026-11-20T19:23:58.556Z"
+}

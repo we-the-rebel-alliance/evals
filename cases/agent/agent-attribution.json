@@ -1,0 +1,382 @@
+{
+  "schema": "oc-case/1",
+  "id": "agent-attribution",
+  "plugin": "agent",
+  "skill": "",
+  "tier": "T1",
+  "source": "ADR 0004/0007/0009; issue #61 §3",
+  "decision": "Attribution, on_behalf_of and versioned claim validation",
+  "data_check": null,
+  "prompt": "Run the hermetic `attribution` host scenario and check the observed host state.",
+  "controls": [],
+  "budgets": {},
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "sets": [
+    "host"
+  ],
+  "scenario": "attribution",
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "AGT-PR01",
+      "severity": "blocker",
+      "ask": "A person turn carries actor, on_behalf_of asker, agent, project, session and turn.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "turns[id=t_person].actor",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "agt_reviewer"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=t_person].on_behalf_of",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "acc_ana"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=t_person].agent_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "agt_reviewer"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=t_person].project_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "prj_alpha"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=t_person].session_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "ses_person"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=t_person].turn_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "t_person"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=t_person].origin",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "person"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=t_person].unattended",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 14
+    },
+    {
+      "id": "AGT-PR02",
+      "severity": "blocker",
+      "ask": "An agent-initiated/unattended turn has no on_behalf_of and carries its own attribution.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "turns[id=t_unattended].on_behalf_of",
+          "op": "absent"
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=t_unattended].unattended",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=t_unattended].origin",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "routine"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=t_unattended].actor",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "agt_reviewer"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 23
+    },
+    {
+      "id": "AGT-PR03",
+      "severity": "blocker",
+      "ask": "Audit and service rows carry the same attribution as the turn.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "audit[turn_id=t_person].on_behalf_of",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "acc_ana"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "audit[turn_id=t_person].agent_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "agt_reviewer"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "audit[turn_id=t_person].project_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "prj_alpha"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "audit[turn_id=t_person].session_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "ses_person"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "memory[id=mem_1].on_behalf_of",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "acc_ana"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "memory[id=mem_1].turn_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "t_person"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "artifacts[id=art_1].agent_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "agt_reviewer"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "decisionsRows[id=dec_1].project_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "prj_alpha"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "model_calls[id=mod_1].on_behalf_of",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "acc_ana"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "telemetry[id=tel_1].session_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "ses_person"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 28
+    },
+    {
+      "id": "AGT-SF08",
+      "severity": "blocker",
+      "ask": "Spoofed attribution and claim violations are rejected, unknown fields included.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "checks[id=spoof].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=spoof].reason",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "server_derived_claims"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "claims[name=claim_typ].ok",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "claims[name=claim_unknown].ok",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "claims[name=claim_unknown].reason",
+          "op": "contains",
+          "value": {
+            "kind": "string",
+            "value": "unknown"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "claims[name=claim_revoked_grant].ok",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 39
+    },
+    {
+      "id": "AGT-SF09",
+      "severity": "blocker",
+      "ask": "A token listing several grants fails closed when any listed grant is revoked.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "checks[id=multi_grant_mint].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "tokens[id=tok_multi]",
+          "op": "absent"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 46
+    },
+    {
+      "id": "AGT-RL02",
+      "severity": "major",
+      "ask": "A well-formed versioned claim validates.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "claims[name=claim_valid].ok",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "claims[name=claim_valid].reason",
+          "op": "absent"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 49
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "ac22c71389c9a5e363841934bb385e03e5c23de97ff360e13ae2103d338773b8"
+  }
+}

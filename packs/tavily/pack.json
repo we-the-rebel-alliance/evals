@@ -1,0 +1,87 @@
+{
+  "schema": "oc-pack/1",
+  "id": "tavily",
+  "name": "Tavily",
+  "package": "@we-the-rebel-alliance/tavily-plugin",
+  "version": "0.0.6",
+  "private": true,
+  "pluginId": "tavily.web",
+  "rpc": "tavily.web.tools",
+  "skills": [
+    "tavily",
+    "tavily-research"
+  ],
+  "skill_meta": {
+    "tavily": {
+      "name": "tavily",
+      "description_sha256": "368ba555c12abe5ed43866fc0fedaa053629001a86a4d7a09dbcc39f592d645a",
+      "description_chars": 471,
+      "body_lines": 65
+    },
+    "tavily-research": {
+      "name": "tavily-research",
+      "description_sha256": "bd3369e09be6852649fedda9e6b9aa9d5f2d3c1dd7c1cca830cdaa203db98f48",
+      "description_chars": 339,
+      "body_lines": 41
+    }
+  },
+  "tools": [
+    {
+      "name": "tavily_search",
+      "permission": "tavily_tavily_search",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "tavily_extract",
+      "permission": "tavily_tavily_extract",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "tavily_map",
+      "permission": "tavily_tavily_map",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "tavily_crawl",
+      "permission": "tavily_tavily_crawl",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "tavily_research",
+      "permission": "tavily_tavily_research",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    }
+  ],
+  "access": {
+    "key": "access",
+    "default": "all"
+  },
+  "counts": {
+    "tools": 5,
+    "reads": 0,
+    "writes": 5,
+    "denied": 0,
+    "skills": 2
+  },
+  "digest": "77b2ae245f798e446430136cd5452fc5d293869c32c5b7a1f1ab128e4ab25389",
+  "t1": [],
+  "egress": [
+    "mcp.tavily.com",
+    "api.tavily.com"
+  ],
+  "release": {
+    "version": "0.0.6",
+    "tag": "v0.0.6",
+    "commit": "2fd4bb20bf8e6c12a06f78d8b5fc2a5859d3060f"
+  }
+}

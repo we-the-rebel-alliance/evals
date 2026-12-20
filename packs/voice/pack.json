@@ -1,0 +1,57 @@
+{
+  "schema": "oc-pack/1",
+  "id": "voice",
+  "name": "Voice",
+  "package": "@we-the-rebel-alliance/voice-plugin",
+  "version": "0.0.4",
+  "private": true,
+  "pluginId": "voice.dictation",
+  "rpc": "voice.dictation.tools",
+  "skills": [
+    "voice"
+  ],
+  "skill_meta": {
+    "voice": {
+      "name": "voice",
+      "description_sha256": "cbc39ba0a23c4d7ee4889f375559d5b923487ddbedcf6e8dfbb525bfa9cbb9be",
+      "description_chars": 331,
+      "body_lines": 43
+    }
+  },
+  "tools": [
+    {
+      "name": "status",
+      "permission": "voice_status",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "speak",
+      "permission": "voice_speak",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    }
+  ],
+  "access": {
+    "key": "access",
+    "default": "all"
+  },
+  "counts": {
+    "tools": 2,
+    "reads": 1,
+    "writes": 1,
+    "denied": 0,
+    "skills": 1
+  },
+  "digest": "774b2a6b9d92e9c373d22b60cc064785382a72d354d089d2a004396a8fcec12f",
+  "t1": [],
+  "egress": [],
+  "release": {
+    "version": "0.0.4",
+    "tag": "v0.0.4",
+    "commit": "e08ecb8083be4eb46e545201002412a7a22898ed"
+  },
+  "profile": false
+}

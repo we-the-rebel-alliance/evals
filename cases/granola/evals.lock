@@ -1,0 +1,9 @@
+{
+  "plugin": "granola",
+  "epoch": 1,
+  "cases": 39,
+  "items": 205,
+  "cases_sha256": "f8a4ea1aa93a8c490c1b3e21784cd375d01dbb4416ec01d9d9f33e4e5262bda3",
+  "grader_sha256": "7e6efd86ec6ce41f6608b698d853d0452f4eb2c183af2576e09ce52962ba1ad3",
+  "frozen_at": "2026-11-20T19:23:58.433Z"
+}

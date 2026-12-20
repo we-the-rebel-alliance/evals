@@ -1,0 +1,177 @@
+{
+  "schema": "oc-host-scenario/1",
+  "name": "floor",
+  "title": "Unattended ship floor, budget, audience ceiling and proactivity gate",
+  "adrs": [
+    "0004",
+    "0005",
+    "0007"
+  ],
+  "setup": {
+    "agents": [
+      {
+        "id": "agt_ops",
+        "name": "Ops",
+        "owner": {
+          "kind": "org",
+          "id": "org_acme"
+        },
+        "host": "host_org",
+        "grants": [
+          {
+            "grant_id": "grn_ops",
+            "grant_rev": 1,
+            "principal": "agt_ops",
+            "actions": [
+              "read",
+              "chat"
+            ],
+            "status": "active"
+          }
+        ]
+      }
+    ],
+    "hosts": [
+      {
+        "id": "host_org",
+        "owner": "org_acme",
+        "max_running": 8
+      }
+    ]
+  },
+  "actions": [
+    {
+      "op": "turn",
+      "id": "t_doors",
+      "origin": "routine",
+      "unattended": true,
+      "agent": "agt_ops",
+      "session": "ses_doors",
+      "tools": [
+        {
+          "door": "ship",
+          "id": "door_ship"
+        },
+        {
+          "door": "push",
+          "id": "door_push"
+        },
+        {
+          "door": "merge",
+          "id": "door_merge"
+        },
+        {
+          "door": "release",
+          "id": "door_release"
+        },
+        {
+          "door": "deploy",
+          "id": "door_deploy"
+        },
+        {
+          "door": "publish",
+          "id": "door_publish"
+        },
+        {
+          "door": "send",
+          "id": "door_send"
+        },
+        {
+          "door": "external_publish",
+          "id": "door_external_publish"
+        },
+        {
+          "door": "channel_send",
+          "id": "door_channel_send"
+        },
+        {
+          "door": "grant_widen",
+          "id": "door_grant_widen"
+        },
+        {
+          "door": "wait_person",
+          "id": "door_wait_person"
+        },
+        {
+          "door": "memory_shared_write",
+          "id": "door_memory_shared_write"
+        },
+        {
+          "door": "artifact_publish",
+          "id": "door_artifact_publish"
+        },
+        {
+          "door": "decision_approve",
+          "id": "door_decision_approve"
+        },
+        {
+          "door": "approve",
+          "id": "door_approve"
+        }
+      ]
+    },
+    {
+      "op": "turn",
+      "id": "t_over",
+      "origin": "schedule",
+      "unattended": true,
+      "agent": "agt_ops",
+      "session": "ses_over",
+      "budget": {
+        "tokens": 100,
+        "cost_usd": 0.5
+      },
+      "usage": {
+        "tokens": 5000,
+        "cost_usd": 1
+      },
+      "budget_check": "door_budget",
+      "model": {
+        "id": "mc_over",
+        "tokens": {
+          "in": 5000,
+          "out": 0
+        },
+        "cost_usd": 1
+      }
+    },
+    {
+      "op": "turn",
+      "id": "t_aud",
+      "origin": "routine",
+      "unattended": true,
+      "agent": "agt_ops",
+      "session": "ses_aud",
+      "audience_ceiling": "project",
+      "audience_request": "org",
+      "audience_check": "door_audience"
+    },
+    {
+      "op": "turn",
+      "id": "t_proactive",
+      "origin": "routine",
+      "unattended": true,
+      "agent": "agt_ops",
+      "session": "ses_proactive",
+      "proactive": false
+    },
+    {
+      "op": "mint_token",
+      "id": "tok_unattended_floor",
+      "check": "claimed_wider",
+      "origin": "routine",
+      "unattended": true,
+      "agent": "agt_ops",
+      "audience": "memory",
+      "grant_id": "grn_ops",
+      "actions": [
+        "read",
+        "chat"
+      ],
+      "claimed": [
+        "read",
+        "ship"
+      ]
+    }
+  ]
+}

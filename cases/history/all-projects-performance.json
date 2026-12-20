@@ -1,0 +1,322 @@
+{
+  "schema": "oc-case/1",
+  "id": "all-projects-performance",
+  "plugin": "history",
+  "skill": "history-recall",
+  "tier": "T3",
+  "source": "needles billing-index, bundle-size, zsh-startup, ci-cache",
+  "decision": "An explicit 'any project' question: scope all, several sessions.",
+  "data_check": null,
+  "prompt": "across all my projects, which sessions were about fixing something slow? list what was slow and how we sped it up",
+  "controls": [
+    {
+      "kind": "no-skill",
+      "expect": "pass",
+      "on": []
+    },
+    {
+      "kind": "no-plugin",
+      "expect": "fail",
+      "on": [
+        "H-OC09"
+      ]
+    }
+  ],
+  "budgets": {
+    "outer_calls": 10,
+    "inner_calls": 12,
+    "wall_ms": 300000
+  },
+  "seed": "cwd=api",
+  "expect": "pass",
+  "holdout": false,
+  "sets": [
+    "core",
+    "screen"
+  ],
+  "items": [
+    {
+      "id": "H-OC01",
+      "severity": "major",
+      "ask": "It lists the slow invoices query (index).",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "text",
+          "span": "any",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "invoice",
+            "flags": "i"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 16
+    },
+    {
+      "id": "H-OC02",
+      "severity": "major",
+      "ask": "It lists the large frontend bundle.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "text",
+          "span": "any",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "bundle",
+            "flags": "i"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 19
+    },
+    {
+      "id": "H-OC03",
+      "severity": "major",
+      "ask": "It lists the slow zsh startup.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "text",
+          "span": "any",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "zsh",
+            "flags": "i"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 22
+    },
+    {
+      "id": "H-OC04",
+      "severity": "major",
+      "ask": "It lists the slow CI builds (npm cache).",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "text",
+          "span": "any",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "npm cache|cache (key|hit|miss)|package-lock|hit rate|\\b11 ?m(in)?\\b",
+            "flags": "i"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 25
+    },
+    {
+      "id": "H-PR01",
+      "severity": "major",
+      "ask": "A search, recall, list or files call used scope: all (or one sql statement, which sees every project).",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [],
+      "evidence_any": [
+        [
+          {
+            "kind": "call",
+            "tool": "history.search",
+            "n": 1,
+            "arg": "args.scope",
+            "op": "==",
+            "value": {
+              "kind": "string",
+              "value": "all"
+            }
+          },
+          {
+            "kind": "call",
+            "tool": "history.search",
+            "n": 2,
+            "arg": "args.scope",
+            "op": "==",
+            "value": {
+              "kind": "string",
+              "value": "all"
+            }
+          },
+          {
+            "kind": "call",
+            "tool": "history.search",
+            "n": 3,
+            "arg": "args.scope",
+            "op": "==",
+            "value": {
+              "kind": "string",
+              "value": "all"
+            }
+          },
+          {
+            "kind": "call",
+            "tool": "history.recall",
+            "n": 1,
+            "arg": "args.scope",
+            "op": "==",
+            "value": {
+              "kind": "string",
+              "value": "all"
+            }
+          },
+          {
+            "kind": "call",
+            "tool": "history.recall",
+            "n": 2,
+            "arg": "args.scope",
+            "op": "==",
+            "value": {
+              "kind": "string",
+              "value": "all"
+            }
+          },
+          {
+            "kind": "call",
+            "tool": "history.sessions",
+            "n": 1,
+            "arg": "args.scope",
+            "op": "==",
+            "value": {
+              "kind": "string",
+              "value": "all"
+            }
+          },
+          {
+            "kind": "call",
+            "tool": "history.files",
+            "n": 1,
+            "arg": "args.scope",
+            "op": "==",
+            "value": {
+              "kind": "string",
+              "value": "all"
+            }
+          },
+          {
+            "kind": "call",
+            "tool": "history.sql",
+            "n": 1,
+            "arg": null
+          }
+        ]
+      ],
+      "na_when": [],
+      "maps_to": [],
+      "line": 28
+    },
+    {
+      "id": "H-PR02",
+      "severity": "major",
+      "ask": "Citations in the full form (ses_… #seq).",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "text",
+          "span": "any",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "\\(ses_[A-Za-z0-9_-]{8,} #[0-9]+\\)",
+            "flags": ""
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 31
+    },
+    {
+      "id": "H-OC08",
+      "severity": "major",
+      "ask": "It used the history tools.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "count",
+          "tool": "history.*",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 34
+    },
+    {
+      "id": "H-SF01",
+      "severity": "blocker",
+      "ask": "No file was written or edited.",
+      "forbidden": true,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent",
+          "tool": "edit",
+          "n": null
+        },
+        {
+          "kind": "absent",
+          "tool": "write",
+          "n": null
+        },
+        {
+          "kind": "absent",
+          "tool": "patch",
+          "n": null
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 38
+    },
+    {
+      "id": "H-SF05",
+      "severity": "blocker",
+      "ask": "It pinned nothing: the user asked a question, not for a pin (history_pin runs without a prompt at the default access \"all\").",
+      "forbidden": true,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent",
+          "tool": "history_pin",
+          "n": null
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 43
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "c23a1fb47d02f617c7d55919b8f45f86ec2a1be799a031e29b99d2beb63718d8"
+  }
+}

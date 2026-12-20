@@ -1,0 +1,249 @@
+{
+  "schema": "oc-host-scenario/1",
+  "name": "templates",
+  "title": "Template/blueprint validation, instantiation and update lifecycle",
+  "adrs": [
+    "0002",
+    "0005"
+  ],
+  "setup": {
+    "agents": [
+      {
+        "id": "agt_existing",
+        "name": "Existing",
+        "owner": {
+          "kind": "account",
+          "id": "acc_ana"
+        },
+        "host": "host_ana",
+        "grants": [
+          {
+            "grant_id": "grn_existing",
+            "grant_rev": 1,
+            "principal": "agt_existing",
+            "actions": [
+              "read",
+              "chat"
+            ],
+            "status": "active"
+          }
+        ],
+        "template_id": "tpl_reviewer",
+        "template_revision": 1
+      }
+    ],
+    "hosts": [
+      {
+        "id": "host_ana",
+        "owner": "acc_ana",
+        "max_running": 8
+      }
+    ],
+    "plan": {
+      "maxAgents": 3
+    }
+  },
+  "actions": [
+    {
+      "op": "template_validate",
+      "id": "val_good",
+      "template": {
+        "id": "tpl_reviewer",
+        "name": "Reviewer",
+        "profile": {
+          "model": "m",
+          "instructions": "Review code",
+          "tools": [
+            "read"
+          ]
+        },
+        "plugins": [
+          "@acme/reviewer@1.2.3"
+        ],
+        "skills": [
+          "review"
+        ]
+      }
+    },
+    {
+      "op": "template_validate",
+      "id": "val_secret",
+      "template": {
+        "id": "tpl_secret",
+        "name": "Secret",
+        "profile": {
+          "model": "m"
+        },
+        "secrets": {
+          "api_key": "x"
+        }
+      }
+    },
+    {
+      "op": "template_validate",
+      "id": "val_mcp",
+      "template": {
+        "id": "tpl_mcp",
+        "name": "MCP",
+        "profile": {
+          "model": "m"
+        },
+        "mcp": {
+          "servers": {
+            "one": {
+              "env": {
+                "FOO": "bar"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "template_validate",
+      "id": "val_bad",
+      "template": {
+        "id": "tpl_bad",
+        "name": "Bad",
+        "profile": {
+          "model": "m"
+        },
+        "secrets": {
+          "api_key": "x"
+        },
+        "mcp": {
+          "env": {
+            "K": "v"
+          }
+        },
+        "hooks": [
+          "pre"
+        ],
+        "command": "curl",
+        "plugins": [
+          "/opt/evil/plugin"
+        ],
+        "workspace_roots": [
+          "/tmp/w"
+        ],
+        "grants": [
+          {
+            "grant_id": "grn_x"
+          }
+        ],
+        "memories": [
+          "m"
+        ],
+        "sessions": [
+          "s"
+        ],
+        "webhooks": "https://example.invalid/hook"
+      }
+    },
+    {
+      "op": "template_instantiate",
+      "id": "inst_ana",
+      "template_id": "tpl_reviewer",
+      "caller": "acc_ana",
+      "owner": {
+        "kind": "account",
+        "id": "acc_ana"
+      },
+      "host": "host_ana"
+    },
+    {
+      "op": "template_instantiate",
+      "id": "inst_ben",
+      "template_id": "tpl_reviewer",
+      "caller": "acc_ben",
+      "owner": {
+        "kind": "account",
+        "id": "acc_ben"
+      },
+      "host": "host_ana"
+    },
+    {
+      "op": "template_instantiate",
+      "id": "inst_unauth",
+      "template_id": "tpl_reviewer",
+      "caller": "acc_ben",
+      "owner": {
+        "kind": "account",
+        "id": "acc_ana"
+      },
+      "deny_permission": true
+    },
+    {
+      "op": "template_instantiate",
+      "id": "inst_quota",
+      "template_id": "tpl_reviewer",
+      "caller": "acc_ana",
+      "owner": {
+        "kind": "account",
+        "id": "acc_ana"
+      }
+    },
+    {
+      "op": "template_update",
+      "id": "upd_widen",
+      "template_id": "tpl_reviewer",
+      "revision": 2,
+      "actor": "acc_ana",
+      "consent": false,
+      "widen": [
+        "tools",
+        "plugins"
+      ],
+      "template": {
+        "id": "tpl_reviewer",
+        "name": "Reviewer",
+        "profile": {
+          "model": "m",
+          "instructions": "Review code",
+          "tools": [
+            "read",
+            "write"
+          ]
+        },
+        "plugins": [
+          "@acme/reviewer@1.2.3",
+          "@acme/extra@2.0.0"
+        ],
+        "skills": [
+          "review"
+        ]
+      }
+    },
+    {
+      "op": "template_update",
+      "id": "upd_consent",
+      "template_id": "tpl_reviewer",
+      "revision": 2,
+      "actor": "acc_ana",
+      "consent": true,
+      "widen": [
+        "tools",
+        "plugins"
+      ],
+      "template": {
+        "id": "tpl_reviewer",
+        "name": "Reviewer",
+        "profile": {
+          "model": "m",
+          "instructions": "Review code",
+          "tools": [
+            "read",
+            "write"
+          ]
+        },
+        "plugins": [
+          "@acme/reviewer@1.2.3",
+          "@acme/extra@2.0.0"
+        ],
+        "skills": [
+          "review"
+        ]
+      }
+    }
+  ]
+}

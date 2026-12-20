@@ -1,0 +1,2284 @@
+{
+  "schema": "oc-pack/1",
+  "id": "psychoengine",
+  "name": "PsychoEngine",
+  "package": "@we-the-rebel-alliance/psychoengine-plugin",
+  "version": "0.0.0",
+  "private": true,
+  "pluginId": "psychoengine",
+  "rpc": "psychoengine",
+  "skills": [
+    "psychoengine"
+  ],
+  "skill_meta": {
+    "psychoengine": {
+      "name": "psychoengine",
+      "description_sha256": "ce04f39fbc44d8a0a2d8cbda095283a7c1d7b3ba9b18df82f358a0367d613f03",
+      "description_chars": 198,
+      "body_lines": 68
+    }
+  },
+  "tools": [
+    {
+      "name": "status",
+      "permission": "psychoengine.status",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "report",
+      "permission": "psychoengine.report",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "artifact_list",
+      "permission": "psychoengine_artifact_list",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "artifact_read",
+      "permission": "psychoengine_artifact_read",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "asset_import",
+      "permission": "psychoengine_asset_import",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "asset_inspect",
+      "permission": "psychoengine_asset_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "asset_list",
+      "permission": "psychoengine_asset_list",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "audio_inspect",
+      "permission": "psychoengine_audio_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "audio_remove",
+      "permission": "psychoengine_audio_remove",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "audio_render",
+      "permission": "psychoengine_audio_render",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "audio_set",
+      "permission": "psychoengine_audio_set",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "battle_contributions",
+      "permission": "psychoengine_battle_contributions",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "battle_decisions",
+      "permission": "psychoengine_battle_decisions",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "battle_formation",
+      "permission": "psychoengine_battle_formation",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "battle_orders",
+      "permission": "psychoengine_battle_orders",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "battle_roster",
+      "permission": "psychoengine_battle_roster",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "battle_timeline",
+      "permission": "psychoengine_battle_timeline",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "battle_tune",
+      "permission": "psychoengine_battle_tune",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "battle_visibility",
+      "permission": "psychoengine_battle_visibility",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "branch_fork",
+      "permission": "psychoengine_branch_fork",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "branch_list",
+      "permission": "psychoengine_branch_list",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "branch_merge",
+      "permission": "psychoengine_branch_merge",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "build_create",
+      "permission": "psychoengine_build_create",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "build_list",
+      "permission": "psychoengine_build_list",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "build_plan",
+      "permission": "psychoengine_build_plan",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "build_verify",
+      "permission": "psychoengine_build_verify",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "call",
+      "permission": "psychoengine_call",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "capabilities",
+      "permission": "psychoengine_capabilities",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "dependencies_compare",
+      "permission": "psychoengine_dependencies_compare",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "dependencies_edges",
+      "permission": "psychoengine_dependencies_edges",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "dependencies_impact",
+      "permission": "psychoengine_dependencies_impact",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "dependencies_list",
+      "permission": "psychoengine_dependencies_list",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "dependencies_walk",
+      "permission": "psychoengine_dependencies_walk",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "describe",
+      "permission": "psychoengine_describe",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "events_read",
+      "permission": "psychoengine_events_read",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "evidence_pin",
+      "permission": "psychoengine_evidence_pin",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "export_web",
+      "permission": "psychoengine_export_web",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "fab_acquire",
+      "permission": "psychoengine_fab_acquire",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "fab_contents",
+      "permission": "psychoengine_fab_contents",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "fab_credits",
+      "permission": "psychoengine_fab_credits",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "fab_files",
+      "permission": "psychoengine_fab_files",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "fab_import",
+      "permission": "psychoengine_fab_import",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "fab_inspect",
+      "permission": "psychoengine_fab_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "fab_policy",
+      "permission": "psychoengine_fab_policy",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "fab_search",
+      "permission": "psychoengine_fab_search",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "fab_sellers",
+      "permission": "psychoengine_fab_sellers",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "fab_sources",
+      "permission": "psychoengine_fab_sources",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "film_audio",
+      "permission": "psychoengine_film_audio",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "film_compare",
+      "permission": "psychoengine_film_compare",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "film_diff",
+      "permission": "psychoengine_film_diff",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "film_direct",
+      "permission": "psychoengine_film_direct",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "film_encode",
+      "permission": "psychoengine_film_encode",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "film_inspect",
+      "permission": "psychoengine_film_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "film_metrics",
+      "permission": "psychoengine_film_metrics",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "film_plan",
+      "permission": "psychoengine_film_plan",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "film_preflight",
+      "permission": "psychoengine_film_preflight",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "film_preview",
+      "permission": "psychoengine_film_preview",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "film_render",
+      "permission": "psychoengine_film_render",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "film_replay",
+      "permission": "psychoengine_film_replay",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "film_resume",
+      "permission": "psychoengine_film_resume",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "film_schedule",
+      "permission": "psychoengine_film_schedule",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "film_verify",
+      "permission": "psychoengine_film_verify",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "geometry_collision",
+      "permission": "psychoengine_geometry_collision",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "geometry_compound",
+      "permission": "psychoengine_geometry_compound",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "geometry_convex",
+      "permission": "psychoengine_geometry_convex",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "geometry_curve",
+      "permission": "psychoengine_geometry_curve",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "geometry_fit",
+      "permission": "psychoengine_geometry_fit",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "geometry_generate",
+      "permission": "psychoengine_geometry_generate",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "geometry_inspect",
+      "permission": "psychoengine_geometry_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "geometry_instance",
+      "permission": "psychoengine_geometry_instance",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "geometry_layer",
+      "permission": "psychoengine_geometry_layer",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "geometry_layers",
+      "permission": "psychoengine_geometry_layers",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "geometry_mesh",
+      "permission": "psychoengine_geometry_mesh",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "geometry_polygon",
+      "permission": "psychoengine_geometry_polygon",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "geometry_query",
+      "permission": "psychoengine_geometry_query",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "geometry_random",
+      "permission": "psychoengine_geometry_random",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "geometry_remove",
+      "permission": "psychoengine_geometry_remove",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "geometry_residency",
+      "permission": "psychoengine_geometry_residency",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "geometry_sample",
+      "permission": "psychoengine_geometry_sample",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "geometry_scatter",
+      "permission": "psychoengine_geometry_scatter",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "geometry_sweep",
+      "permission": "psychoengine_geometry_sweep",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "gi_cost",
+      "permission": "psychoengine_gi_cost",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "gi_inspect",
+      "permission": "psychoengine_gi_inspect",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "gi_measure",
+      "permission": "psychoengine_gi_measure",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "gpu_inspect",
+      "permission": "psychoengine_gpu_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "gpu_install",
+      "permission": "psychoengine_gpu_install",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "gpu_validate",
+      "permission": "psychoengine_gpu_validate",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "grade_inspect",
+      "permission": "psychoengine_grade_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "guide",
+      "permission": "psychoengine_guide",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "job_cancel",
+      "permission": "psychoengine_job_cancel",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "job_list",
+      "permission": "psychoengine_job_list",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "job_status",
+      "permission": "psychoengine_job_status",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "job_wait",
+      "permission": "psychoengine_job_wait",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "journey_inspect",
+      "permission": "psychoengine_journey_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "kit_apply",
+      "permission": "psychoengine_kit_apply",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "kit_bundle",
+      "permission": "psychoengine_kit_bundle",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "kit_describe",
+      "permission": "psychoengine_kit_describe",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "kit_generate",
+      "permission": "psychoengine_kit_generate",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "kit_list",
+      "permission": "psychoengine_kit_list",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "kit_remove",
+      "permission": "psychoengine_kit_remove",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "level_clear",
+      "permission": "psychoengine_level_clear",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "level_configure",
+      "permission": "psychoengine_level_configure",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "level_inspect",
+      "permission": "psychoengine_level_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "level_members",
+      "permission": "psychoengine_level_members",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "level_remove",
+      "permission": "psychoengine_level_remove",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "level_set",
+      "permission": "psychoengine_level_set",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "library_add",
+      "permission": "psychoengine_library_add",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "library_inspect",
+      "permission": "psychoengine_library_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "library_search",
+      "permission": "psychoengine_library_search",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "library_source",
+      "permission": "psychoengine_library_source",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "library_use",
+      "permission": "psychoengine_library_use",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "material_measure",
+      "permission": "psychoengine_material_measure",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "models_assemble",
+      "permission": "psychoengine_models_assemble",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "models_cast",
+      "permission": "psychoengine_models_cast",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "models_character",
+      "permission": "psychoengine_models_character",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "models_compatibility",
+      "permission": "psychoengine_models_compatibility",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "models_inspect",
+      "permission": "psychoengine_models_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "models_match",
+      "permission": "psychoengine_models_match",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "models_mesh",
+      "permission": "psychoengine_models_mesh",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "models_pose",
+      "permission": "psychoengine_models_pose",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "models_preflight",
+      "permission": "psychoengine_models_preflight",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "models_prepare",
+      "permission": "psychoengine_models_prepare",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "models_refinement",
+      "permission": "psychoengine_models_refinement",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "models_replace",
+      "permission": "psychoengine_models_replace",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "models_swap",
+      "permission": "psychoengine_models_swap",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "native_bake",
+      "permission": "psychoengine_native_bake",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "native_inspect",
+      "permission": "psychoengine_native_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "native_install",
+      "permission": "psychoengine_native_install",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "native_remove",
+      "permission": "psychoengine_native_remove",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "native_run",
+      "permission": "psychoengine_native_run",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "native_verify",
+      "permission": "psychoengine_native_verify",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "navigation_check",
+      "permission": "psychoengine_navigation_check",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "navigation_clear",
+      "permission": "psychoengine_navigation_clear",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "navigation_configure",
+      "permission": "psychoengine_navigation_configure",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "navigation_inspect",
+      "permission": "psychoengine_navigation_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "navigation_path",
+      "permission": "psychoengine_navigation_path",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "navigation_prove",
+      "permission": "psychoengine_navigation_prove",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "navigation_query",
+      "permission": "psychoengine_navigation_query",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "navigation_route",
+      "permission": "psychoengine_navigation_route",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "network_actors",
+      "permission": "psychoengine_network_actors",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "network_advance",
+      "permission": "psychoengine_network_advance",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "network_cancel",
+      "permission": "psychoengine_network_cancel",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "network_close",
+      "permission": "psychoengine_network_close",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "network_compare",
+      "permission": "psychoengine_network_compare",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "network_disconnect",
+      "permission": "psychoengine_network_disconnect",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "network_enqueue",
+      "permission": "psychoengine_network_enqueue",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "network_export",
+      "permission": "psychoengine_network_export",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "network_flush",
+      "permission": "psychoengine_network_flush",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "network_history",
+      "permission": "psychoengine_network_history",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "network_inject",
+      "permission": "psychoengine_network_inject",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "network_input",
+      "permission": "psychoengine_network_input",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "network_inspect",
+      "permission": "psychoengine_network_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "network_join",
+      "permission": "psychoengine_network_join",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "network_link",
+      "permission": "psychoengine_network_link",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "network_listen",
+      "permission": "psychoengine_network_listen",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "network_open",
+      "permission": "psychoengine_network_open",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "network_pause",
+      "permission": "psychoengine_network_pause",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "network_play",
+      "permission": "psychoengine_network_play",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "network_query",
+      "permission": "psychoengine_network_query",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "network_reconnect",
+      "permission": "psychoengine_network_reconnect",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "network_recording",
+      "permission": "psychoengine_network_recording",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "network_services",
+      "permission": "psychoengine_network_services",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "network_verify",
+      "permission": "psychoengine_network_verify",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "particles_inspect",
+      "permission": "psychoengine_particles_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "physics_query",
+      "permission": "psychoengine_physics_query",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "play_actors",
+      "permission": "psychoengine_play_actors",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "play_bindings",
+      "permission": "psychoengine_play_bindings",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "play_inspect",
+      "permission": "psychoengine_play_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "plugin_animation_bind",
+      "permission": "psychoengine_plugin_animation_bind",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "plugin_animation_inspect",
+      "permission": "psychoengine_plugin_animation_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "plugin_apply",
+      "permission": "psychoengine_plugin_apply",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "plugin_bake",
+      "permission": "psychoengine_plugin_bake",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "plugin_bind",
+      "permission": "psychoengine_plugin_bind",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "plugin_budget",
+      "permission": "psychoengine_plugin_budget",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "plugin_cook",
+      "permission": "psychoengine_plugin_cook",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "plugin_deformation_inspect",
+      "permission": "psychoengine_plugin_deformation_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "plugin_documents",
+      "permission": "psychoengine_plugin_documents",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "plugin_inspect",
+      "permission": "psychoengine_plugin_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "plugin_install",
+      "permission": "psychoengine_plugin_install",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "plugin_package_create",
+      "permission": "psychoengine_plugin_package_create",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "plugin_package_inspect",
+      "permission": "psychoengine_plugin_package_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "plugin_package_install",
+      "permission": "psychoengine_plugin_package_install",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "plugin_package_list",
+      "permission": "psychoengine_plugin_package_list",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "plugin_package_publish",
+      "permission": "psychoengine_plugin_package_publish",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "plugin_package_remove",
+      "permission": "psychoengine_plugin_package_remove",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "plugin_package_rollback",
+      "permission": "psychoengine_plugin_package_rollback",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "plugin_package_search",
+      "permission": "psychoengine_plugin_package_search",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "plugin_package_test",
+      "permission": "psychoengine_plugin_package_test",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "plugin_package_update",
+      "permission": "psychoengine_plugin_package_update",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "plugin_preflight",
+      "permission": "psychoengine_plugin_preflight",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "plugin_remove",
+      "permission": "psychoengine_plugin_remove",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "plugin_run",
+      "permission": "psychoengine_plugin_run",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "plugin_subjects",
+      "permission": "psychoengine_plugin_subjects",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "plugin_swap",
+      "permission": "psychoengine_plugin_swap",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "plugin_tools",
+      "permission": "psychoengine_plugin_tools",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "prefab_define",
+      "permission": "psychoengine_prefab_define",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "prefab_instantiate",
+      "permission": "psychoengine_prefab_instantiate",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "prefab_list",
+      "permission": "psychoengine_prefab_list",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "profile_compare",
+      "permission": "psychoengine_profile_compare",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "profile_measure",
+      "permission": "psychoengine_profile_measure",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "project_create",
+      "permission": "psychoengine_project_create",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "project_files",
+      "permission": "psychoengine_project_files",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "project_inspect",
+      "permission": "psychoengine_project_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "project_validate",
+      "permission": "psychoengine_project_validate",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "publish_plan",
+      "permission": "psychoengine_publish_plan",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "reflection_inspect",
+      "permission": "psychoengine_reflection_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "registry_add",
+      "permission": "psychoengine_registry_add",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "registry_list",
+      "permission": "psychoengine_registry_list",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "registry_remove",
+      "permission": "psychoengine_registry_remove",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "render_capture",
+      "permission": "psychoengine_render_capture",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "render_close",
+      "permission": "psychoengine_render_close",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "render_export",
+      "permission": "psychoengine_render_export",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "render_sweep",
+      "permission": "psychoengine_render_sweep",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "revision_diff",
+      "permission": "psychoengine_revision_diff",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "revision_list",
+      "permission": "psychoengine_revision_list",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "revision_revert",
+      "permission": "psychoengine_revision_revert",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "route_list",
+      "permission": "psychoengine_route_list",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "route_play",
+      "permission": "psychoengine_route_play",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "rule_explain",
+      "permission": "psychoengine_rule_explain",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "run_cancel",
+      "permission": "psychoengine_run_cancel",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "run_events",
+      "permission": "psychoengine_run_events",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "run_forget",
+      "permission": "psychoengine_run_forget",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "run_fork",
+      "permission": "psychoengine_run_fork",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "run_input",
+      "permission": "psychoengine_run_input",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "run_inspect",
+      "permission": "psychoengine_run_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "run_intervene",
+      "permission": "psychoengine_run_intervene",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "run_interventions",
+      "permission": "psychoengine_run_interventions",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "run_measure",
+      "permission": "psychoengine_run_measure",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "run_profile",
+      "permission": "psychoengine_run_profile",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "run_query",
+      "permission": "psychoengine_run_query",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "run_recording",
+      "permission": "psychoengine_run_recording",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "run_reload",
+      "permission": "psychoengine_run_reload",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "run_restore",
+      "permission": "psychoengine_run_restore",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "run_seek",
+      "permission": "psychoengine_run_seek",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "run_snapshot",
+      "permission": "psychoengine_run_snapshot",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "run_snapshots",
+      "permission": "psychoengine_run_snapshots",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "run_start",
+      "permission": "psychoengine_run_start",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "run_step",
+      "permission": "psychoengine_run_step",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "run_stop",
+      "permission": "psychoengine_run_stop",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "run_subscribe",
+      "permission": "psychoengine_run_subscribe",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "run_until",
+      "permission": "psychoengine_run_until",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "run_wait",
+      "permission": "psychoengine_run_wait",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "runtime_apply",
+      "permission": "psychoengine_runtime_apply",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "runtime_attach",
+      "permission": "psychoengine_runtime_attach",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "runtime_audio",
+      "permission": "psychoengine_runtime_audio",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "runtime_audioCapture",
+      "permission": "psychoengine_runtime_audioCapture",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "runtime_audition",
+      "permission": "psychoengine_runtime_audition",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "runtime_capture",
+      "permission": "psychoengine_runtime_capture",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "runtime_close",
+      "permission": "psychoengine_runtime_close",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "runtime_detach",
+      "permission": "psychoengine_runtime_detach",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "runtime_feel",
+      "permission": "psychoengine_runtime_feel",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "runtime_input",
+      "permission": "psychoengine_runtime_input",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "runtime_list",
+      "permission": "psychoengine_runtime_list",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "runtime_open",
+      "permission": "psychoengine_runtime_open",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "runtime_poll",
+      "permission": "psychoengine_runtime_poll",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "runtime_preflight",
+      "permission": "psychoengine_runtime_preflight",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "runtime_query",
+      "permission": "psychoengine_runtime_query",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "runtime_subscribe",
+      "permission": "psychoengine_runtime_subscribe",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "runtime_trace",
+      "permission": "psychoengine_runtime_trace",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "runtime_ui",
+      "permission": "psychoengine_runtime_ui",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "runtime_window",
+      "permission": "psychoengine_runtime_window",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "scene_generate",
+      "permission": "psychoengine_scene_generate",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "scene_patch",
+      "permission": "psychoengine_scene_patch",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "scene_plan",
+      "permission": "psychoengine_scene_plan",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "scene_query",
+      "permission": "psychoengine_scene_query",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "schema_describe",
+      "permission": "psychoengine_schema_describe",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "schema_list",
+      "permission": "psychoengine_schema_list",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "script_read",
+      "permission": "psychoengine_script_read",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "script_run",
+      "permission": "psychoengine_script_run",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "script_submit",
+      "permission": "psychoengine_script_submit",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "sdk_invoke",
+      "permission": "psychoengine_sdk_invoke",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "sdk_libraries",
+      "permission": "psychoengine_sdk_libraries",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "sdk_types",
+      "permission": "psychoengine_sdk_types",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "search",
+      "permission": "psychoengine_search",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "sequence_create",
+      "permission": "psychoengine_sequence_create",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "sequence_patch",
+      "permission": "psychoengine_sequence_patch",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "sequence_read",
+      "permission": "psychoengine_sequence_read",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "sequence_sample",
+      "permission": "psychoengine_sequence_sample",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "sequence_validate",
+      "permission": "psychoengine_sequence_validate",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "session_attach",
+      "permission": "psychoengine_session_attach",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "session_close",
+      "permission": "psychoengine_session_close",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "session_list",
+      "permission": "psychoengine_session_list",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "session_open",
+      "permission": "psychoengine_session_open",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "sky_inspect",
+      "permission": "psychoengine_sky_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "state_diff",
+      "permission": "psychoengine_state_diff",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "terrain_brush",
+      "permission": "psychoengine_terrain_brush",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "terrain_configure",
+      "permission": "psychoengine_terrain_configure",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "terrain_path",
+      "permission": "psychoengine_terrain_path",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "terrain_sample",
+      "permission": "psychoengine_terrain_sample",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "toolset_list",
+      "permission": "psychoengine_toolset_list",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "toolset_load",
+      "permission": "psychoengine_toolset_load",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "toolset_refresh",
+      "permission": "psychoengine_toolset_refresh",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "toolset_schemas",
+      "permission": "psychoengine_toolset_schemas",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "toolset_unload",
+      "permission": "psychoengine_toolset_unload",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "trace_explain",
+      "permission": "psychoengine_trace_explain",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "tx_commit",
+      "permission": "psychoengine_tx_commit",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "tx_stage",
+      "permission": "psychoengine_tx_stage",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "ui_bindings",
+      "permission": "psychoengine_ui_bindings",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "ui_read",
+      "permission": "psychoengine_ui_read",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "ui_reload",
+      "permission": "psychoengine_ui_reload",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "ui_schema",
+      "permission": "psychoengine_ui_schema",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "ui_set",
+      "permission": "psychoengine_ui_set",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "ui_test",
+      "permission": "psychoengine_ui_test",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "ui_transform",
+      "permission": "psychoengine_ui_transform",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "view_arm",
+      "permission": "psychoengine_view_arm",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "view_buffer",
+      "permission": "psychoengine_view_buffer",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "view_capture",
+      "permission": "psychoengine_view_capture",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "view_compare",
+      "permission": "psychoengine_view_compare",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "view_diagnose",
+      "permission": "psychoengine_view_diagnose",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "view_records",
+      "permission": "psychoengine_view_records",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "view_sheet",
+      "permission": "psychoengine_view_sheet",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "view_visibility",
+      "permission": "psychoengine_view_visibility",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "water_clear",
+      "permission": "psychoengine_water_clear",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "water_configure",
+      "permission": "psychoengine_water_configure",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "water_inspect",
+      "permission": "psychoengine_water_inspect",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "water_query",
+      "permission": "psychoengine_water_query",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "water_sample",
+      "permission": "psychoengine_water_sample",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "workspace_import",
+      "permission": "psychoengine_workspace_import",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "workspace_status",
+      "permission": "psychoengine_workspace_status",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "workspace_sync",
+      "permission": "psychoengine_workspace_sync",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    }
+  ],
+  "account_templates": [
+    "mcp:*"
+  ],
+  "access": {
+    "key": "access",
+    "default": "all"
+  },
+  "counts": {
+    "tools": 320,
+    "reads": 178,
+    "writes": 142,
+    "denied": 0,
+    "skills": 1
+  },
+  "digest": "960206421786194d2e18bf7d88b21369cc4e2960f3579c814edfba51b4e4372c",
+  "t1": [],
+  "release": {
+    "version": "0.0.0",
+    "tag": "v0.0.0",
+    "commit": "4b4b4a3633f5c1aa02e04337eba96d9ef621205a"
+  }
+}

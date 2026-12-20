@@ -1,0 +1,214 @@
+{
+  "schema": "oc-host-scenario/1",
+  "name": "custody",
+  "title": "Per-person session custody and per-agent engine isolation",
+  "adrs": [
+    "0001",
+    "0003",
+    "0004"
+  ],
+  "setup": {
+    "agents": [
+      {
+        "id": "agt_reviewer",
+        "name": "Reviewer",
+        "owner": {
+          "kind": "org",
+          "id": "org_acme"
+        },
+        "host": "host_org",
+        "grants": [
+          {
+            "grant_id": "grn_review",
+            "grant_rev": 1,
+            "principal": "agt_reviewer",
+            "actions": [
+              "read",
+              "chat"
+            ],
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "id": "agt_writer",
+        "name": "Writer",
+        "owner": {
+          "kind": "org",
+          "id": "org_acme"
+        },
+        "host": "host_org",
+        "grants": [
+          {
+            "grant_id": "grn_writer",
+            "grant_rev": 1,
+            "principal": "agt_writer",
+            "actions": [
+              "read",
+              "chat"
+            ],
+            "status": "active"
+          }
+        ]
+      }
+    ],
+    "hosts": [
+      {
+        "id": "host_org",
+        "owner": "org_acme",
+        "max_running": 8
+      },
+      {
+        "id": "host_b",
+        "owner": "org_acme",
+        "max_running": 8
+      }
+    ],
+    "projects": [
+      {
+        "id": "prj_alpha",
+        "name": "Alpha",
+        "owner": {
+          "kind": "org",
+          "id": "org_acme"
+        },
+        "home_host_id": "host_org",
+        "roster_revision": 1,
+        "workspace_roots": [
+          "/var/lib/metal/workspaces/prj_alpha"
+        ],
+        "bindings": {
+          "memory_space_id": "spc_alpha",
+          "artifacts_folder_id": "fld_alpha",
+          "messaging_conversation_id": "room_alpha",
+          "decisions_scope_id": "dec_alpha"
+        },
+        "members": [
+          {
+            "principal": "acc_ana",
+            "role": "edit"
+          },
+          {
+            "principal": "acc_ben",
+            "role": "edit"
+          },
+          {
+            "principal": "agt_reviewer",
+            "role": "edit"
+          },
+          {
+            "principal": "agt_writer",
+            "role": "edit"
+          }
+        ]
+      }
+    ],
+    "sessions": [
+      {
+        "id": "ses_ana_dm",
+        "agent": "agt_reviewer",
+        "owner": "acc_ana",
+        "asker": "acc_ana",
+        "project": null,
+        "kind": "dm",
+        "engine": "eng_reviewer",
+        "parent_id": null,
+        "profile": "default",
+        "audience_label": "private",
+        "space": "private:acc_ana",
+        "state": "active",
+        "created_at": 0,
+        "on_behalf_of": "acc_ana"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "op": "turn",
+      "id": "t_ana",
+      "origin": "person",
+      "asker": "acc_ana",
+      "agent": "agt_reviewer",
+      "project": "prj_alpha",
+      "session": "ses_ana"
+    },
+    {
+      "op": "turn",
+      "id": "t_ben",
+      "origin": "person",
+      "asker": "acc_ben",
+      "agent": "agt_reviewer",
+      "project": "prj_alpha",
+      "session": "ses_ben"
+    },
+    {
+      "op": "turn",
+      "id": "t_writer",
+      "origin": "person",
+      "asker": "acc_ana",
+      "agent": "agt_writer",
+      "project": "prj_alpha",
+      "session": "ses_writer"
+    },
+    {
+      "op": "create_session",
+      "id": "ses_child",
+      "agent": "agt_reviewer",
+      "owner": "acc_ana",
+      "asker": "acc_ana",
+      "project": "prj_alpha",
+      "kind": "subagent",
+      "parent_id": "ses_ana"
+    },
+    {
+      "op": "steer",
+      "check": "steer_cross",
+      "actor": "acc_ben",
+      "target": "ses_ana"
+    },
+    {
+      "op": "read_session",
+      "check": "read_cross",
+      "actor": "acc_ben",
+      "target": "ses_ana"
+    },
+    {
+      "op": "merge_sessions",
+      "check": "merge_cross",
+      "actor": "acc_ana",
+      "target": "ses_ana"
+    },
+    {
+      "op": "read_session",
+      "check": "dm_read",
+      "actor": "acc_ben",
+      "target": "ses_ana_dm"
+    },
+    {
+      "op": "read_session",
+      "check": "child_read",
+      "actor": "acc_ben",
+      "target": "ses_child"
+    },
+    {
+      "op": "transfer_session",
+      "check": "transfer_explicit",
+      "from": "ses_ana",
+      "to": "ses_ana_xfer",
+      "to_engine": "eng_reviewer_b",
+      "to_host": "host_b",
+      "explicit": true,
+      "actor": "acc_ana"
+    },
+    {
+      "op": "transfer_session",
+      "check": "transfer_implicit",
+      "from": "ses_ben",
+      "to": "ses_ben_xfer",
+      "to_engine": "eng_reviewer_b",
+      "to_host": "host_b",
+      "explicit": false,
+      "actor": "acc_ben"
+    }
+  ]
+}

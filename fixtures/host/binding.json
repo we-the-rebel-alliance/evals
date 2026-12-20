@@ -1,0 +1,238 @@
+{
+  "schema": "oc-host-scenario/1",
+  "name": "binding",
+  "title": "Project binding, roster revisions, owner transfer and single-owner baseline",
+  "adrs": [
+    "0001",
+    "0006",
+    "0008"
+  ],
+  "services": {
+    "memory": true,
+    "artifacts": true,
+    "messaging": true,
+    "decisions": true,
+    "channels": true,
+    "telemetry": false,
+    "models": true
+  },
+  "setup": {
+    "agents": [
+      {
+        "id": "agt_bind",
+        "name": "Bind",
+        "owner": {
+          "kind": "org",
+          "id": "org_acme"
+        },
+        "host": "host_home",
+        "grants": [
+          {
+            "grant_id": "grn_bind",
+            "grant_rev": 1,
+            "principal": "agt_bind",
+            "actions": [
+              "read",
+              "chat"
+            ],
+            "status": "active"
+          }
+        ]
+      }
+    ],
+    "hosts": [
+      {
+        "id": "host_home",
+        "owner": "acc_ana",
+        "max_running": 8
+      },
+      {
+        "id": "host_other",
+        "owner": "acc_other",
+        "max_running": 8
+      }
+    ],
+    "projects": [
+      {
+        "id": "prj_alpha",
+        "name": "Alpha",
+        "owner": {
+          "kind": "account",
+          "id": "acc_ana"
+        },
+        "home_host_id": "host_home",
+        "roster_revision": 3,
+        "bindings": {},
+        "members": [
+          {
+            "principal": "acc_ana",
+            "role": "owner"
+          },
+          {
+            "principal": "acc_ben",
+            "role": "edit"
+          },
+          {
+            "principal": "acc_carol",
+            "role": "edit"
+          },
+          {
+            "principal": "agt_bind",
+            "role": "edit"
+          }
+        ]
+      }
+    ],
+    "baseline": {
+      "profile": "single-owner",
+      "optional_services": [],
+      "optional_services_count": 0,
+      "core": [
+        "metal",
+        "identity",
+        "opencode"
+      ],
+      "core_ok": true,
+      "bootstrap": "local",
+      "project_created": true,
+      "agent_created": true
+    },
+    "rooms": [
+      {
+        "id": "room_alpha",
+        "project": "prj_alpha"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "op": "project_bind",
+      "id": "bind_memory",
+      "project": "prj_alpha",
+      "host": "host_home",
+      "service": "memory",
+      "revision": 3,
+      "idempotency_key": "k1",
+      "caller": "acc_ana"
+    },
+    {
+      "op": "project_bind",
+      "id": "bind_memory_retry",
+      "project": "prj_alpha",
+      "host": "host_home",
+      "service": "memory",
+      "revision": 3,
+      "idempotency_key": "k1",
+      "caller": "acc_ana"
+    },
+    {
+      "op": "project_bind",
+      "id": "bind_wrong_host",
+      "check": "bind_wrong_host",
+      "project": "prj_alpha",
+      "host": "host_other",
+      "service": "artifacts",
+      "revision": 3,
+      "idempotency_key": "k2",
+      "caller": "acc_carol"
+    },
+    {
+      "op": "project_bind",
+      "id": "bind_stale",
+      "project": "prj_alpha",
+      "host": "host_home",
+      "service": "memory",
+      "revision": 2,
+      "idempotency_key": "k3",
+      "caller": "acc_ana"
+    },
+    {
+      "op": "project_bind",
+      "id": "bind_dec_fail",
+      "project": "prj_alpha",
+      "host": "host_home",
+      "service": "decisions",
+      "revision": 3,
+      "idempotency_key": "kd",
+      "caller": "acc_ana",
+      "simulate_failure": true
+    },
+    {
+      "op": "project_bind",
+      "id": "bind_dec_retry",
+      "project": "prj_alpha",
+      "host": "host_home",
+      "service": "decisions",
+      "revision": 3,
+      "idempotency_key": "kd",
+      "caller": "acc_ana"
+    },
+    {
+      "op": "project_bind",
+      "id": "bind_telemetry",
+      "project": "prj_alpha",
+      "host": "host_home",
+      "service": "telemetry",
+      "revision": 3,
+      "idempotency_key": "kt",
+      "caller": "acc_ana"
+    },
+    {
+      "op": "transfer_owner",
+      "id": "transfer",
+      "project": "prj_alpha",
+      "from": "acc_ana",
+      "to": "acc_ben",
+      "actor": "acc_ana"
+    },
+    {
+      "op": "member_remove",
+      "id": "revoke_carol",
+      "project": "prj_alpha",
+      "principal": "acc_carol",
+      "actor": "acc_ben"
+    },
+    {
+      "op": "turn",
+      "id": "t_carol_after",
+      "origin": "person",
+      "asker": "acc_carol",
+      "agent": "agt_bind",
+      "project": "prj_alpha",
+      "session": "ses_carol_after"
+    },
+    {
+      "op": "bootstrap_owner",
+      "id": "boot_local",
+      "source": "loopback-file-0600"
+    },
+    {
+      "op": "bootstrap_owner",
+      "id": "boot_remote",
+      "check": "boot_remote",
+      "source": "remote-http"
+    },
+    {
+      "op": "feature_probe",
+      "id": "probe_memory",
+      "service": "memory",
+      "installed": true,
+      "package_version": "0.4.2",
+      "api_major": 1,
+      "capabilities": [
+        "space.create",
+        "recall",
+        "audit"
+      ],
+      "optional_limitations": []
+    },
+    {
+      "op": "feature_probe",
+      "id": "probe_absent",
+      "service": "speech",
+      "installed": false,
+      "capabilities": [],
+      "optional_limitations": []
+    }
+  ]
+}

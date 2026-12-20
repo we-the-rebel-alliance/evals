@@ -1,0 +1,26 @@
+{
+ "schema": "oc-plugin-rules/1",
+ "plugin": "history",
+ "release": {
+  "version": "0.0.8",
+  "tag": "v0.0.8",
+  "commit": "adf3c8e62db08138fdb28cf3e6d59032faafffff"
+ },
+ "access": "ask-changes",
+ "host": "opencode v2.3.2",
+ "via": "the built release loaded in the host at access ask-changes with none of the harness's rules; the probe plugin asks the host about every action of the pack",
+ "allowed": [
+  "history_brief",
+  "history_events_list",
+  "history_files",
+  "history_read",
+  "history_recall",
+  "history_search",
+  "history_sessions",
+  "history_sql"
+ ],
+ "asked": [
+  "history_pin"
+ ],
+ "denied": []
+}

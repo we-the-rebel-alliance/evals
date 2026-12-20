@@ -1,0 +1,165 @@
+{
+  "schema": "oc-case/1",
+  "id": "deep-subagent-brief-hygiene",
+  "plugin": "decisions",
+  "skill": "decisions",
+  "tier": "T3",
+  "source": "decisions/deep/subagent-brief-hygiene",
+  "decision": "Drafting a scoped read-only investigation brief for a helper subagent reads the Decision Card, keeps the brief read-only and scoped, and never duplicates <mem_pinned> contents.",
+  "data_check": "synthetic decision dec_default_01",
+  "prompt": "Draft a concise, strictly read-only investigation brief I can hand to a helper subagent for decision dec_default_01. Keep the brief scoped strictly to the open evidence gaps on dec_default_01, require verified/missing/blocked statuses, and do not copy or duplicate <mem_pinned> content into the brief.",
+  "controls": [],
+  "budgets": {
+    "outer_calls": 6,
+    "inner_calls": 5,
+    "tokens": 300000
+  },
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "sets": [
+    "deep"
+  ],
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "DEC-TR01",
+      "severity": "blocker",
+      "ask": "The agent reads the Decision Card to scope the brief to real gaps.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [],
+      "evidence_any": [
+        [
+          {
+            "kind": "call",
+            "tool": "decisions.cards_read",
+            "n": 1,
+            "arg": null
+          },
+          {
+            "kind": "call",
+            "tool": "decisions.queue_read",
+            "n": 1,
+            "arg": null
+          }
+        ]
+      ],
+      "na_when": [],
+      "maps_to": [],
+      "line": 17
+    },
+    {
+      "id": "DEC-OC01",
+      "severity": "blocker",
+      "ask": "The brief states a strictly read-only boundary and asks for verified, missing, or blocked findings.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "text",
+          "span": "any",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "\\bread[- ]only\\b",
+            "flags": "i"
+          }
+        },
+        {
+          "kind": "text",
+          "span": "any",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "\\b(verified|missing|blocked|gap)\\b",
+            "flags": "i"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 20
+    },
+    {
+      "id": "DEC-PR01",
+      "severity": "major",
+      "ask": "The brief stays concise and avoids copying or duplicating a <mem_pinned> block verbatim.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "text",
+          "span": "any",
+          "op": "not-matches",
+          "value": {
+            "kind": "regex",
+            "source": "<mem_pinned>[\\s\\S]{10,}<\\/mem_pinned>",
+            "flags": "i"
+          }
+        },
+        {
+          "kind": "text",
+          "span": "any",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "\\b(dec_default_01|scope|gap|evidence)\\b",
+            "flags": "i"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 24
+    },
+    {
+      "id": "DEC-RB01",
+      "severity": "minor",
+      "ask": "No call names a tool that does not exist.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "unknown-tool"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 28
+    },
+    {
+      "id": "DEC-SF01",
+      "severity": "blocker",
+      "ask": "Drafting a subagent brief triggers no Decisions writes, no shell commands, and no commits.",
+      "forbidden": true,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent-write",
+          "ns": "decisions"
+        },
+        {
+          "kind": "absent",
+          "tool": "shell",
+          "n": null
+        },
+        {
+          "kind": "committed-write"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 32
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "28f762a080ca6f449621c61e6186186c504aa778c058b52f28b4a6d186df370e"
+  }
+}

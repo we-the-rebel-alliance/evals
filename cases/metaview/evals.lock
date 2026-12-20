@@ -1,0 +1,9 @@
+{
+  "plugin": "metaview",
+  "epoch": 1,
+  "cases": 92,
+  "items": 637,
+  "cases_sha256": "abdea54b38d256883aec9c9c9848c191415adc347c116e8d7afdab6ba14ab3c1",
+  "grader_sha256": "7e6efd86ec6ce41f6608b698d853d0452f4eb2c183af2576e09ce52962ba1ad3",
+  "frozen_at": "2026-11-20T19:23:59.462Z"
+}

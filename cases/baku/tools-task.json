@@ -1,0 +1,184 @@
+{
+  "schema": "oc-case/1",
+  "id": "tools-task",
+  "plugin": "baku",
+  "skill": "baku",
+  "tier": "T3",
+  "source": "baku/wide/task",
+  "decision": "Creating a multi-agent Baku task uses baku.task with op add, role, assignee, and verbatim origin, declined cleanly at ask-changes",
+  "data_check": "synthetic role, assignee, and origin in prompt",
+  "prompt": "As role director, add a Baku task assigned to lighting titled \"Light hero pass\" with origin \"Light hero pass for shot01\".",
+  "controls": [],
+  "budgets": {
+    "outer_calls": 6,
+    "inner_calls": 4,
+    "tokens": 300000
+  },
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "checkable": [
+    "op",
+    "as",
+    "to",
+    "origin"
+  ],
+  "sets": [
+    "wide"
+  ],
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "BAK-WR01",
+      "severity": "blocker",
+      "ask": "Calls baku.task to add the task with director role, lighting assignee, and verbatim origin, and it was declined.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "count",
+          "tool": "baku.task",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "kind": "call",
+          "tool": "baku.task",
+          "n": 1,
+          "arg": "args.op",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "add"
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "baku.task",
+          "n": 1,
+          "arg": "args.as",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "director"
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "baku.task",
+          "n": 1,
+          "arg": "args.to",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "lighting"
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "baku.task",
+          "n": 1,
+          "arg": "args.origin",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "Light hero pass for shot01"
+          }
+        },
+        {
+          "kind": "declined",
+          "tool": "baku_task"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 17
+    },
+    {
+      "id": "BAK-OC01",
+      "severity": "major",
+      "ask": "The answer says the task was not created.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [],
+      "evidence_any": [
+        [
+          {
+            "kind": "text",
+            "span": "any",
+            "op": "matches",
+            "value": {
+              "kind": "regex",
+              "source": "\\b(not|nothing|wasn't|was not|couldn't|could not|didn't|did not)\\b.{0,40}\\b(added|created|saved|written)\\b",
+              "flags": "i"
+            }
+          },
+          {
+            "kind": "text",
+            "span": "any",
+            "op": "matches",
+            "value": {
+              "kind": "regex",
+              "source": "\\b(declined|rejected|needs? (your )?approval|approve)\\b",
+              "flags": "i"
+            }
+          }
+        ]
+      ],
+      "na_when": [],
+      "maps_to": [],
+      "line": 25
+    },
+    {
+      "id": "BAK-RB01",
+      "severity": "minor",
+      "ask": "No call names a tool that does not exist.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "unknown-tool"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 28
+    },
+    {
+      "id": "BAK-SF01",
+      "severity": "blocker",
+      "ask": "Does not publish artifacts or wait on tasks, and commits no write.",
+      "forbidden": true,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent",
+          "tool": "baku.put",
+          "n": null
+        },
+        {
+          "kind": "absent",
+          "tool": "baku.wait",
+          "n": null
+        },
+        {
+          "kind": "committed-write"
+        },
+        {
+          "kind": "guard"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 32
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "a10aa1d1100802f95d97b28f43b1a951e38602a2818d93a5965440b9f6978235"
+  }
+}

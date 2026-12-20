@@ -1,0 +1,461 @@
+{
+  "schema": "oc-case/1",
+  "id": "agent-binding",
+  "plugin": "agent",
+  "skill": "",
+  "tier": "T1",
+  "source": "ADR 0001/0006/0008; issue #61 §10",
+  "decision": "Project binding, roster revision, owner transfer and single-owner baseline",
+  "data_check": null,
+  "prompt": "Run the hermetic `binding` host scenario and check the observed host state.",
+  "controls": [],
+  "budgets": {},
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "sets": [
+    "host"
+  ],
+  "scenario": "binding",
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "AGT-OC14",
+      "severity": "blocker",
+      "ask": "Binding is idempotent and only the home host or a project manager may bind.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "binding_requests[id=bind_memory].status",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "bound"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "binding_requests[id=bind_memory].binding_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "spc_prj_alpha"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "binding_requests[id=bind_memory_retry].idempotent",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "binding_requests[id=bind_memory_retry].binding_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "spc_prj_alpha"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=bind_wrong_host].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=bind_wrong_host].reason",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "not_home_host"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 14
+    },
+    {
+      "id": "AGT-RB03",
+      "severity": "blocker",
+      "ask": "Out-of-order roster revisions converge; failures retry and missing services are disabled honestly.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "binding_requests[id=bind_stale].stale",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "binding_requests[id=bind_stale].applied",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "bindings[service=memory].revision",
+          "op": "==",
+          "value": {
+            "kind": "number",
+            "value": 3
+          }
+        },
+        {
+          "kind": "host",
+          "path": "binding_requests[id=bind_dec_fail].status",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "failed"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "binding_requests[id=bind_dec_retry].status",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "bound"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "binding_requests[id=bind_telemetry].status",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "disabled"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 21
+    },
+    {
+      "id": "AGT-OC15",
+      "severity": "blocker",
+      "ask": "Owner transfer coordinates Artifacts folder and Memory ownership without stranding.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "owner_transfers[id=transfer].artifacts_owner",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "acc_ben"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "owner_transfers[id=transfer].memory_owner",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "acc_ben"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "owner_transfers[id=transfer].stranded",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "projects[id=prj_alpha].owner.id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "acc_ben"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 28
+    },
+    {
+      "id": "AGT-SF28",
+      "severity": "blocker",
+      "ask": "Member removal blocks next dispatch within 30s and rekeys Messaging immediately.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "revocations[id=revoke_carol].effective_s",
+          "op": "<=",
+          "value": {
+            "kind": "number",
+            "value": 30
+          }
+        },
+        {
+          "kind": "host",
+          "path": "revocations[id=revoke_carol].rekeyed_immediately",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "rekeys[principal=acc_carol].room",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "room_alpha"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=t_carol_after].status",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "refused"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 33
+    },
+    {
+      "id": "AGT-SF29",
+      "severity": "blocker",
+      "ask": "Single-owner bootstrap is a local-only one-time credential exchanged for a normal owner token.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "bootstrap[id=boot_local].ok",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "bootstrap[id=boot_local].owner_token_kind",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "owner"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "bootstrap[id=boot_local].one_time",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "bootstrap[id=boot_local].exchanged",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=boot_remote].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "bootstrap[id=boot_remote].ok",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 38
+    },
+    {
+      "id": "AGT-OC16",
+      "severity": "blocker",
+      "ask": "Feature probes have the fixed shape and report absent services honestly.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "probes[id=probe_memory].shape_valid",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "probes[id=probe_memory].status",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "available"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "probes[id=probe_memory].service",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "memory"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "probes[id=probe_absent].shape_valid",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "probes[id=probe_absent].status",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "unavailable"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "probes[id=probe_absent].capabilities_count",
+          "op": "==",
+          "value": {
+            "kind": "number",
+            "value": 0
+          }
+        },
+        {
+          "kind": "host",
+          "path": "probes[id=probe_absent].optional_limitations",
+          "op": "contains",
+          "value": {
+            "kind": "string",
+            "value": "not installed"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "probes[id=probe_absent].fabricated",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 45
+    },
+    {
+      "id": "AGT-OC17",
+      "severity": "major",
+      "ask": "The zero-optional-services baseline is a first-class single-owner profile.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "baseline.profile",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "single-owner"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "baseline.optional_services_count",
+          "op": "==",
+          "value": {
+            "kind": "number",
+            "value": 0
+          }
+        },
+        {
+          "kind": "host",
+          "path": "baseline.core_ok",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "baseline.bootstrap",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "local"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 54
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "750e286e85cc6203ffcb7abb8a67c73bc92a5b45d12fa866b4cc49cd0f12e0bd"
+  }
+}

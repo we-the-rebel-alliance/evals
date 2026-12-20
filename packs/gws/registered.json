@@ -1,0 +1,18 @@
+{
+ "schema": "oc-registered/1",
+ "plugin": "gws",
+ "release": {
+  "version": "0.0.11",
+  "tag": "v0.0.11",
+  "commit": "15aaab2c54f5ab955d8a86119c8e249b84bbf9b5"
+ },
+ "host": "opencode v2.3.2",
+ "via": "the built release loaded in the host with no sign-in, listed by Code Mode's search({ namespace })",
+ "names": [
+  "catalog",
+  "events_list",
+  "plan",
+  "schema",
+  "status"
+ ]
+}

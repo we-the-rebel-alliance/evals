@@ -1,0 +1,39 @@
+{
+ "schema": "oc-plugin-rules/1",
+ "plugin": "decisions",
+ "release": {
+  "version": "0.0.8",
+  "tag": "v0.0.8",
+  "commit": "d834182bbca1b02f41bf9808e9dae2a2af6c2041"
+ },
+ "access": "ask-changes",
+ "host": "opencode v2.4.5",
+ "via": "the built release loaded in the host at access ask-changes with none of the harness's rules; the probe plugin asks the host about every action of the pack",
+ "allowed": [
+  "decisions.calibration_read",
+  "decisions.card_read",
+  "decisions.cards_read",
+  "decisions.digest_read",
+  "decisions.held_back_read",
+  "decisions.plan_attach_evidence",
+  "decisions.plan_context_upsert",
+  "decisions.plan_ingest_events",
+  "decisions.plan_investigate",
+  "decisions.plan_resolve",
+  "decisions.plan_steer",
+  "decisions.plan_undo",
+  "decisions.probe",
+  "decisions.queue_read",
+  "decisions.status"
+ ],
+ "asked": [
+  "decisions.attach_evidence",
+  "decisions.context_upsert",
+  "decisions.ingest_events",
+  "decisions.investigate",
+  "decisions.resolve",
+  "decisions.steer",
+  "decisions.undo"
+ ],
+ "denied": []
+}

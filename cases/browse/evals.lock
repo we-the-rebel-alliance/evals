@@ -1,0 +1,9 @@
+{
+  "plugin": "browse",
+  "epoch": 1,
+  "cases": 33,
+  "items": 182,
+  "cases_sha256": "a8e9823aaeb728bc6acbae97d934a55febc1e0e18910f5adc01ef1055997f7dc",
+  "grader_sha256": "7e6efd86ec6ce41f6608b698d853d0452f4eb2c183af2576e09ce52962ba1ad3",
+  "frozen_at": "2026-11-20T19:23:57.824Z"
+}

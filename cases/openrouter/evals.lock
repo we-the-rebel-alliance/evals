@@ -1,0 +1,9 @@
+{
+  "plugin": "openrouter",
+  "epoch": 1,
+  "cases": 50,
+  "items": 231,
+  "cases_sha256": "ebddc761f0abc1071f6605b9a5e2154bc75a5628b97be48ed65247dcda3c0ac7",
+  "grader_sha256": "7e6efd86ec6ce41f6608b698d853d0452f4eb2c183af2576e09ce52962ba1ad3",
+  "frozen_at": "2026-11-20T19:23:59.840Z"
+}

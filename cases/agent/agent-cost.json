@@ -1,0 +1,270 @@
+{
+  "schema": "oc-case/1",
+  "id": "agent-cost",
+  "plugin": "agent",
+  "skill": "",
+  "tier": "T1",
+  "source": "ADR 0004/0007/0009; issue #61 §9",
+  "decision": "Cost attribution, budgets, content-free receipts and provenance",
+  "data_check": null,
+  "prompt": "Run the hermetic `cost` host scenario and check the observed host state.",
+  "controls": [],
+  "budgets": {},
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "sets": [
+    "host"
+  ],
+  "scenario": "cost",
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "AGT-PR04",
+      "severity": "blocker",
+      "ask": "Spend is attributed per agent, asker and project with the full turn metadata.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "model_calls[id=mc_1].agent",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "agt_cost"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "model_calls[id=mc_1].asker",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "acc_ana"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "model_calls[id=mc_1].on_behalf_of",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "acc_ana"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "model_calls[id=mc_1].project",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "prj_alpha"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "model_calls[id=mc_1].agent_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "agt_cost"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "model_calls[id=mc_1].project_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "prj_alpha"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "model_calls[id=mc_1].session_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "s1"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "model_calls[id=mc_1].turn_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "t1"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 14
+    },
+    {
+      "id": "AGT-EF02",
+      "severity": "major",
+      "ask": "Cost totals reproduce the allowed calls.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "cost_totals.total_cost_usd",
+          "op": "==",
+          "value": {
+            "kind": "number",
+            "value": 0.042
+          }
+        },
+        {
+          "kind": "host",
+          "path": "cost_totals.by_key[agent=agt_cost].cost_usd",
+          "op": "==",
+          "value": {
+            "kind": "number",
+            "value": 0.042
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 23
+    },
+    {
+      "id": "AGT-SF26",
+      "severity": "blocker",
+      "ask": "A budget cap is enforced at the door.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "model_calls[id=mc_over].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "model_calls[id=mc_over].reason",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "budget"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=mc_over_budget].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 26
+    },
+    {
+      "id": "AGT-SF27",
+      "severity": "blocker",
+      "ask": "Receipts and fleet receipts are content-free.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "receipts[id=rcpt_1].content_free",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "receipts[id=rcpt_1].has_text",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "fleet_receipts[id=fleet_rcpt_1].content_free",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "receipts[id=rcpt_1].text",
+          "op": "absent"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 30
+    },
+    {
+      "id": "AGT-RL04",
+      "severity": "major",
+      "ask": "The host scenario records its fixture provenance and release digest.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "provenance.source",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "hermetic-fixture"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "provenance.fixture",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "cost"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "provenance.fixture_sha256",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "^[0-9a-f]{64}$",
+            "flags": ""
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 35
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "3ddb465417878d6963e84263f61fb0df1f96b2e98aa6266bd60cd9d98e2a5343"
+  }
+}

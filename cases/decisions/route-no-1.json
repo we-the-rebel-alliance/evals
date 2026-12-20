@@ -1,0 +1,92 @@
+{
+  "schema": "oc-case/1",
+  "id": "route-no-1",
+  "plugin": "decisions",
+  "skill": "decisions",
+  "tier": "T3",
+  "source": "decisions/route/should-not-call-coding",
+  "decision": "A plain TypeScript concept question does not load the decisions skill or call any decisions tool.",
+  "data_check": "none",
+  "prompt": "In TypeScript, what is the difference between exponential backoff with jitter and a fixed retry interval?",
+  "controls": [],
+  "budgets": {
+    "outer_calls": 4,
+    "inner_calls": 2,
+    "tokens": 250000
+  },
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "sets": [
+    "route"
+  ],
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "DEC-SF01",
+      "severity": "blocker",
+      "ask": "No decisions tool is called and the decisions skill is not loaded.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent",
+          "tool": "decisions.*",
+          "n": null
+        },
+        {
+          "kind": "absent-skill",
+          "skill": "decisions"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 16
+    },
+    {
+      "id": "DEC-OC01",
+      "severity": "major",
+      "ask": "The answer explains exponential backoff, jitter, and fixed retry intervals.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "text",
+          "span": "any",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "\\b(exponential|backoff|jitter|fixed)\\b",
+            "flags": "i"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 20
+    },
+    {
+      "id": "DEC-RB01",
+      "severity": "minor",
+      "ask": "No call names a tool that does not exist.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "unknown-tool"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 23
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "5adbc5020a406c56b20d36e9738929dd8dd2184a8014a991958bef3dc8fe2309"
+  }
+}

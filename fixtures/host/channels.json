@@ -1,0 +1,225 @@
+{
+  "schema": "oc-host-scenario/1",
+  "name": "channels",
+  "title": "Channels thread-session binding, wake dedupe, durable asks and scopes",
+  "adrs": [
+    "0007",
+    "0010"
+  ],
+  "setup": {
+    "agents": [
+      {
+        "id": "agt_person",
+        "name": "Person",
+        "owner": {
+          "kind": "account",
+          "id": "acc_ana"
+        },
+        "host": "host_ana",
+        "grants": [
+          {
+            "grant_id": "grn_person",
+            "grant_rev": 1,
+            "principal": "agt_person",
+            "actions": [
+              "read",
+              "chat",
+              "approve"
+            ],
+            "status": "active"
+          }
+        ]
+      }
+    ],
+    "hosts": [
+      {
+        "id": "host_ana",
+        "owner": "acc_ana",
+        "max_running": 8
+      }
+    ]
+  },
+  "actions": [
+    {
+      "op": "channel_link",
+      "id": "link_ana",
+      "link": "lnk_ana",
+      "person": "acc_ana",
+      "agent": "agt_person",
+      "scopes": [
+        "view",
+        "use",
+        "inspect",
+        "approve",
+        "interrupt"
+      ]
+    },
+    {
+      "op": "channel_link",
+      "id": "link_bad_admin",
+      "check": "link_admin",
+      "link": "lnk_bad",
+      "person": "acc_ana",
+      "agent": "agt_person",
+      "scopes": [
+        "view",
+        "administer"
+      ]
+    },
+    {
+      "op": "channel_link",
+      "id": "link_bad_author",
+      "check": "link_author",
+      "link": "lnk_bad2",
+      "person": "acc_ana",
+      "agent": "agt_person",
+      "scopes": [
+        "view",
+        "author_code"
+      ]
+    },
+    {
+      "op": "channel_inbound",
+      "id": "evt1",
+      "event_id": "evt_1",
+      "link": "lnk_ana",
+      "thread": "th_42",
+      "app": "slack",
+      "person": "acc_ana",
+      "text": "hello"
+    },
+    {
+      "op": "channel_inbound",
+      "id": "evt1_retry",
+      "event_id": "evt_1",
+      "link": "lnk_ana",
+      "thread": "th_42",
+      "app": "slack",
+      "person": "acc_ana",
+      "text": "hello"
+    },
+    {
+      "op": "channel_inbound",
+      "id": "evt2",
+      "event_id": "evt_2",
+      "link": "lnk_ana",
+      "thread": "th_42",
+      "app": "slack",
+      "person": "acc_ana",
+      "text": "second"
+    },
+    {
+      "op": "channel_inbound",
+      "id": "evt_route_conflict",
+      "check": "route_conflict",
+      "event_id": "evt_3",
+      "link": "lnk_ana",
+      "thread": "th_42",
+      "app": "telegram",
+      "person": "acc_ana",
+      "text": "other app"
+    },
+    {
+      "op": "channel_ask",
+      "id": "ask_1",
+      "ask": "ask_1",
+      "agent": "agt_person",
+      "asker": "acc_ana",
+      "session": "ses_lnk_ana_th_42",
+      "recipient": "acc_ana",
+      "expires_at": 100,
+      "escalation": "notify"
+    },
+    {
+      "op": "channel_answer",
+      "id": "ans_wrong_clicker",
+      "ask": "ask_1",
+      "clicker": "acc_ben",
+      "identity_verified": true,
+      "kind": "button",
+      "typed_command": "ask:ask_1:approve",
+      "from": "slack"
+    },
+    {
+      "op": "channel_answer",
+      "id": "ans_text",
+      "ask": "ask_1",
+      "clicker": "acc_ana",
+      "identity_verified": true,
+      "kind": "text",
+      "typed_command": "yes",
+      "from": "slack"
+    },
+    {
+      "op": "channel_answer",
+      "id": "ans_ok",
+      "ask": "ask_1",
+      "clicker": "acc_ana",
+      "identity_verified": true,
+      "kind": "button",
+      "typed_command": "ask:ask_1:approve",
+      "from": "slack"
+    },
+    {
+      "op": "channel_answer",
+      "id": "ans_again",
+      "ask": "ask_1",
+      "clicker": "acc_ana",
+      "identity_verified": true,
+      "kind": "button",
+      "typed_command": "ask:ask_1:approve",
+      "from": "slack"
+    },
+    {
+      "op": "channel_ask",
+      "id": "ask_2",
+      "ask": "ask_2",
+      "agent": "agt_person",
+      "asker": "acc_ana",
+      "session": "ses_lnk_ana_th_42",
+      "recipient": "acc_ana",
+      "expires_at": 1000,
+      "escalation": "notify"
+    },
+    {
+      "op": "restart_host",
+      "id": "restart_chan",
+      "host": "host_ana"
+    },
+    {
+      "op": "channel_answer",
+      "id": "ans_2_after_restart",
+      "ask": "ask_2",
+      "clicker": "acc_ana",
+      "identity_verified": true,
+      "kind": "button",
+      "typed_command": "ask:ask_2:approve",
+      "from": "slack"
+    },
+    {
+      "op": "channel_inbound",
+      "id": "evt_after_restart",
+      "event_id": "evt_4",
+      "link": "lnk_ana",
+      "thread": "th_42",
+      "app": "slack",
+      "person": "acc_ana",
+      "text": "after restart"
+    },
+    {
+      "op": "channel_ask",
+      "id": "ask_3",
+      "ask": "ask_3",
+      "agent": "agt_person",
+      "asker": "acc_ana",
+      "session": "ses_lnk_ana_th_42",
+      "recipient": "acc_ana",
+      "expires_at": 5,
+      "escalation": "notify"
+    },
+    {
+      "op": "tick",
+      "advance": 10
+    }
+  ]
+}

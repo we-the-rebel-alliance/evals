@@ -1,0 +1,25 @@
+{
+ "schema": "oc-registered/1",
+ "plugin": "boxd",
+ "release": {
+  "version": "0.1.3",
+  "tag": "v0.1.3",
+  "commit": "395a296b2604b812de6226eac2234860de2d69e1"
+ },
+ "host": "opencode v2.3.2",
+ "via": "the built release loaded in the host with no sign-in, listed by Code Mode's search({ namespace })",
+ "names": [
+  "drop",
+  "ensure",
+  "exec",
+  "golden",
+  "harvest",
+  "job",
+  "read",
+  "reassign",
+  "resume",
+  "sleep",
+  "status",
+  "submit"
+ ]
+}

@@ -1,0 +1,772 @@
+{
+  "rpc": "affinity.crm.tools",
+  "t1": [],
+  "id": "affinity",
+  "name": "Affinity",
+  "package": "@we-the-rebel-alliance/affinity-plugin",
+  "version": "0.0.7",
+  "private": true,
+  "pluginId": "affinity.crm",
+  "skills": [
+    "affinity",
+    "affinity-write"
+  ],
+  "tools": [
+    {
+      "name": "get_current_user",
+      "permission": "affinity_get_current_user",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "search_companies_top_matches",
+      "permission": "affinity_search_companies_top_matches",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "search_all_companies",
+      "permission": "affinity_search_all_companies",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_company_info",
+      "permission": "affinity_get_company_info",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_company_list_entries",
+      "permission": "affinity_get_company_list_entries",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_merge_task",
+      "permission": "affinity_get_merge_task",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "render_market_map",
+      "permission": "affinity_render_market_map",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_entity_fields",
+      "permission": "affinity_get_entity_fields",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_list_fields",
+      "permission": "affinity_get_list_fields",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_list_field_dropdown_options",
+      "permission": "affinity_get_list_field_dropdown_options",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_entity_field_dropdown_options",
+      "permission": "affinity_get_entity_field_dropdown_options",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_field_value_changes",
+      "permission": "affinity_get_field_value_changes",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_investor_executive_connections",
+      "permission": "affinity_get_investor_executive_connections",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_coworker_connections",
+      "permission": "affinity_get_coworker_connections",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_lists",
+      "permission": "affinity_get_lists",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_single_list_entry",
+      "permission": "affinity_get_single_list_entry",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_list_info",
+      "permission": "affinity_get_list_info",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "search_list_entries",
+      "permission": "affinity_search_list_entries",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_meetings",
+      "permission": "affinity_get_meetings",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_meetings_for_entity",
+      "permission": "affinity_get_meetings_for_entity",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "query_notes",
+      "permission": "affinity_query_notes",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_notes_for_entity",
+      "permission": "affinity_get_notes_for_entity",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_entities_attached_to_note",
+      "permission": "affinity_get_entities_attached_to_note",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "search_notes",
+      "permission": "affinity_search_notes",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_entity_files",
+      "permission": "affinity_get_entity_files",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_entity_file_metadata",
+      "permission": "affinity_get_entity_file_metadata",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "search_files",
+      "permission": "affinity_search_files",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "search_opportunities",
+      "permission": "affinity_search_opportunities",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "search_persons",
+      "permission": "affinity_search_persons",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_person_info",
+      "permission": "affinity_get_person_info",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_persons_info",
+      "permission": "affinity_get_persons_info",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_person_list_entries",
+      "permission": "affinity_get_person_list_entries",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_person_relationships",
+      "permission": "affinity_get_person_relationships",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_company_relationships",
+      "permission": "affinity_get_company_relationships",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_reminders",
+      "permission": "affinity_get_reminders",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_saved_views",
+      "permission": "affinity_get_saved_views",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_saved_view_list_entries",
+      "permission": "affinity_get_saved_view_list_entries",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_transcript_fragments",
+      "permission": "affinity_get_transcript_fragments",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_users",
+      "permission": "affinity_get_users",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_calls",
+      "permission": "affinity_get_calls",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_chat_messages",
+      "permission": "affinity_get_chat_messages",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_emails",
+      "permission": "affinity_get_emails",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_interactions_for_entity",
+      "permission": "affinity_get_interactions_for_entity",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_intro_paths",
+      "permission": "affinity_get_intro_paths",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "render_intro_paths_graph",
+      "permission": "affinity_render_intro_paths_graph",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_opportunities_info",
+      "permission": "affinity_get_opportunities_info",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_suggested_field_updates",
+      "permission": "affinity_get_suggested_field_updates",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_suggested_field_updates_task",
+      "permission": "affinity_get_suggested_field_updates_task",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_suggested_field_updates",
+      "permission": "affinity_list_suggested_field_updates",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_suggested_field_updates_tasks",
+      "permission": "affinity_list_suggested_field_updates_tasks",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "data_quality_audit",
+      "permission": "affinity_data_quality_audit",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "founder_references",
+      "permission": "affinity_founder_references",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "passed_deal_review",
+      "permission": "affinity_passed_deal_review",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "portfolio_check_in",
+      "permission": "affinity_portfolio_check_in",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "ready_to_raise_indicator",
+      "permission": "affinity_ready_to_raise_indicator",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "render_warm_intro_graph",
+      "permission": "affinity_render_warm_intro_graph",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "affinity_data_migration",
+      "permission": "affinity_affinity_data_migration",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "affinity_event_setup",
+      "permission": "affinity_affinity_event_setup",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "affinity_lp_pipeline_brief",
+      "permission": "affinity_affinity_lp_pipeline_brief",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "affinity_meeting_prep",
+      "permission": "affinity_affinity_meeting_prep",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "affinity_missed_deal_review",
+      "permission": "affinity_affinity_missed_deal_review",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "affinity_reference_check",
+      "permission": "affinity_affinity_reference_check",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "company_signals",
+      "permission": "affinity_company_signals",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "crm_audit",
+      "permission": "affinity_crm_audit",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "customer_ready_to_raise",
+      "permission": "affinity_customer_ready_to_raise",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "market_map_generator",
+      "permission": "affinity_market_map_generator",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "portfolio_attention_score",
+      "permission": "affinity_portfolio_attention_score",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "warm_intro",
+      "permission": "affinity_warm_intro",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "create_company",
+      "permission": "affinity_create_company",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "create_field",
+      "permission": "affinity_create_field",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "create_list_field_dropdown_option",
+      "permission": "affinity_create_list_field_dropdown_option",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "create_interaction",
+      "permission": "affinity_create_interaction",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "create_list",
+      "permission": "affinity_create_list",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "create_list_entry",
+      "permission": "affinity_create_list_entry",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "create_note",
+      "permission": "affinity_create_note",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "create_opportunity",
+      "permission": "affinity_create_opportunity",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "create_person",
+      "permission": "affinity_create_person",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "create_reminder",
+      "permission": "affinity_create_reminder",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "issue_entity_files_upload_token",
+      "permission": "affinity_issue_entity_files_upload_token",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "issue_entity_files_download_token",
+      "permission": "affinity_issue_entity_files_download_token",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "update_company",
+      "permission": "affinity_update_company",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "update_list_field_dropdown_option",
+      "permission": "affinity_update_list_field_dropdown_option",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "upsert_entity_field_values",
+      "permission": "affinity_upsert_entity_field_values",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "upsert_list_entry_field_values",
+      "permission": "affinity_upsert_list_entry_field_values",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "update_note",
+      "permission": "affinity_update_note",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "update_opportunity",
+      "permission": "affinity_update_opportunity",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "update_person",
+      "permission": "affinity_update_person",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "update_reminder",
+      "permission": "affinity_update_reminder",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "update_field",
+      "permission": "affinity_update_field",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "apply_suggested_field_updates",
+      "permission": "affinity_apply_suggested_field_updates",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "dismiss_suggested_field_updates",
+      "permission": "affinity_dismiss_suggested_field_updates",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "suggest_field_updates",
+      "permission": "affinity_suggest_field_updates",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "delete_company",
+      "permission": "affinity_delete_company",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "delete_person",
+      "permission": "affinity_delete_person",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "delete_opportunity",
+      "permission": "affinity_delete_opportunity",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "delete_note",
+      "permission": "affinity_delete_note",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "delete_list_entries",
+      "permission": "affinity_delete_list_entries",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "delete_list_field_dropdown_option",
+      "permission": "affinity_delete_list_field_dropdown_option",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "delete_reminder",
+      "permission": "affinity_delete_reminder",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "delete_field",
+      "permission": "affinity_delete_field",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "merge_companies",
+      "permission": "affinity_merge_companies",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "merge_persons",
+      "permission": "affinity_merge_persons",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "send_feedback",
+      "permission": "affinity_send_feedback",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    }
+  ],
+  "counts": {
+    "tools": 103,
+    "reads": 68,
+    "writes": 35,
+    "denied": 0,
+    "skills": 2
+  },
+  "schema": "oc-pack/1",
+  "skill_meta": {
+    "affinity": {
+      "name": "affinity",
+      "description_sha256": "3600ee7fb1e0be6e22ee573c74c6a2afacc739fc8c205c75534594e2d394328d",
+      "description_chars": 708,
+      "body_lines": 84
+    },
+    "affinity-write": {
+      "name": "affinity-write",
+      "description_sha256": "8aaf0da663a38875e4135d24c6765818a8b79399f7d7cf6fdd780c1b339a57e8",
+      "description_chars": 431,
+      "body_lines": 92
+    }
+  },
+  "digest": "c6b540bfb0cc1c686a7563647a51a41662101feae49f6bd035d4e281e250ceec",
+  "access": {
+    "key": "access",
+    "default": "all"
+  },
+  "egress": [
+    "mcp.affinity.co"
+  ],
+  "release": {
+    "version": "0.0.7",
+    "tag": "v0.0.7",
+    "commit": "ec33bbc02bb6a79ca1ffd7bdb4a48cc8e3ea84c4"
+  }
+}

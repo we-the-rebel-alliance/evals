@@ -1,0 +1,239 @@
+{
+  "schema": "oc-host-scenario/1",
+  "name": "lifecycle",
+  "title": "Engine lifecycle, previews, overload, quarantine and the kill switch",
+  "adrs": [
+    "0003",
+    "0005"
+  ],
+  "setup": {
+    "agents": [
+      {
+        "id": "agt_a",
+        "name": "A",
+        "owner": {
+          "kind": "org",
+          "id": "org_acme"
+        },
+        "host": "host_a",
+        "grants": [
+          {
+            "grant_id": "grn_a",
+            "grant_rev": 1,
+            "principal": "agt_a",
+            "actions": [
+              "read",
+              "chat"
+            ],
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "id": "agt_b",
+        "name": "B",
+        "owner": {
+          "kind": "org",
+          "id": "org_acme"
+        },
+        "host": "host_a",
+        "grants": [
+          {
+            "grant_id": "grn_b",
+            "grant_rev": 1,
+            "principal": "agt_b",
+            "actions": [
+              "read",
+              "chat"
+            ],
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "id": "agt_c",
+        "name": "C",
+        "owner": {
+          "kind": "org",
+          "id": "org_acme"
+        },
+        "host": "host_a",
+        "grants": [
+          {
+            "grant_id": "grn_c",
+            "grant_rev": 1,
+            "principal": "agt_c",
+            "actions": [
+              "read",
+              "chat"
+            ],
+            "status": "active"
+          }
+        ]
+      }
+    ],
+    "hosts": [
+      {
+        "id": "host_a",
+        "owner": "org_acme",
+        "max_running": 2
+      }
+    ],
+    "limits": {
+      "max_running": 2,
+      "loop_cap": 3
+    }
+  },
+  "actions": [
+    {
+      "op": "turn",
+      "id": "t_a",
+      "origin": "person",
+      "asker": "acc_ana",
+      "agent": "agt_a",
+      "session": "ses_a"
+    },
+    {
+      "op": "turn",
+      "id": "t_b",
+      "origin": "person",
+      "asker": "acc_ana",
+      "agent": "agt_b",
+      "session": "ses_b"
+    },
+    {
+      "op": "turn",
+      "id": "t_c",
+      "origin": "person",
+      "asker": "acc_ana",
+      "agent": "agt_c",
+      "session": "ses_c",
+      "check": "overload"
+    },
+    {
+      "op": "engine",
+      "id": "idle_a",
+      "action": "idle_stop",
+      "agent": "agt_a"
+    },
+    {
+      "op": "engine",
+      "id": "wake_a",
+      "action": "wake",
+      "agent": "agt_a"
+    },
+    {
+      "op": "engine",
+      "id": "crash_b1",
+      "action": "crash",
+      "agent": "agt_b"
+    },
+    {
+      "op": "engine",
+      "id": "crash_b2",
+      "action": "crash",
+      "agent": "agt_b"
+    },
+    {
+      "op": "engine",
+      "id": "crash_b3",
+      "action": "crash",
+      "agent": "agt_b"
+    },
+    {
+      "op": "engine",
+      "id": "wake_quarantined",
+      "action": "wake",
+      "agent": "agt_b"
+    },
+    {
+      "op": "engine",
+      "id": "preview_a",
+      "action": "preview",
+      "agent": "agt_a"
+    },
+    {
+      "op": "turn",
+      "id": "t_long",
+      "origin": "person",
+      "asker": "acc_ana",
+      "agent": "agt_a",
+      "session": "ses_a2",
+      "in_flight": true
+    },
+    {
+      "op": "kill_switch",
+      "id": "kill_a",
+      "agent": "agt_a",
+      "mode": "paused",
+      "actor": "acc_ana"
+    },
+    {
+      "op": "turn",
+      "id": "t_after_kill",
+      "origin": "person",
+      "asker": "acc_ana",
+      "agent": "agt_a",
+      "session": "ses_after"
+    },
+    {
+      "op": "mint_token",
+      "id": "tok_killed",
+      "check": "tok_killed",
+      "asker": "acc_ana",
+      "agent": "agt_a",
+      "audience": "memory",
+      "grant_id": "grn_a",
+      "actions": [
+        "chat"
+      ]
+    },
+    {
+      "op": "schedule_tick",
+      "id": "sched_killed",
+      "agent": "agt_a"
+    },
+    {
+      "op": "engine",
+      "id": "wake_killed",
+      "action": "wake",
+      "agent": "agt_a"
+    },
+    {
+      "op": "turn",
+      "id": "t_c_ok",
+      "origin": "person",
+      "asker": "acc_ana",
+      "agent": "agt_c",
+      "session": "ses_c_ok"
+    },
+    {
+      "op": "restart_host",
+      "id": "restart_a",
+      "host": "host_a"
+    },
+    {
+      "op": "schedule_tick",
+      "id": "sched_after_restart",
+      "agent": "agt_a"
+    },
+    {
+      "op": "engine",
+      "id": "wake_after_restart",
+      "action": "wake",
+      "agent": "agt_a"
+    },
+    {
+      "op": "engine",
+      "id": "reenable_a",
+      "action": "re_enable",
+      "agent": "agt_a",
+      "actor": "acc_ana"
+    },
+    {
+      "op": "schedule_tick",
+      "id": "sched_reenabled",
+      "agent": "agt_a"
+    }
+  ]
+}

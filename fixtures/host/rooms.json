@@ -1,0 +1,187 @@
+{
+  "schema": "oc-host-scenario/1",
+  "name": "rooms",
+  "title": "Room mentions, narrowed turns, loop caps and seat/role authority",
+  "adrs": [
+    "0004",
+    "0006"
+  ],
+  "setup": {
+    "agents": [
+      {
+        "id": "agt_room",
+        "name": "Room",
+        "owner": {
+          "kind": "org",
+          "id": "org_acme"
+        },
+        "host": "host_org",
+        "grants": [
+          {
+            "grant_id": "grn_room",
+            "grant_rev": 1,
+            "principal": "agt_room",
+            "actions": [
+              "read",
+              "chat"
+            ],
+            "status": "active"
+          }
+        ]
+      }
+    ],
+    "hosts": [
+      {
+        "id": "host_org",
+        "owner": "org_acme",
+        "max_running": 8
+      }
+    ],
+    "limits": {
+      "loop_cap": 3
+    },
+    "projects": [
+      {
+        "id": "prj_alpha",
+        "name": "Alpha",
+        "owner": {
+          "kind": "org",
+          "id": "org_acme"
+        },
+        "home_host_id": "host_org",
+        "roster_revision": 1,
+        "bindings": {
+          "memory_space_id": "spc_alpha",
+          "artifacts_folder_id": "fld_alpha",
+          "messaging_conversation_id": "room_alpha",
+          "decisions_scope_id": "dec_alpha"
+        },
+        "members": [
+          {
+            "principal": "acc_ana",
+            "role": "edit"
+          },
+          {
+            "principal": "acc_ben",
+            "role": "edit"
+          },
+          {
+            "principal": "acc_carol",
+            "role": "view"
+          },
+          {
+            "principal": "agt_room",
+            "role": "edit"
+          }
+        ]
+      }
+    ],
+    "rooms": [
+      {
+        "id": "room_alpha",
+        "project": "prj_alpha",
+        "loop_cap": 3,
+        "audience_ceiling": "project",
+        "history_policy": "shared",
+        "seats": [
+          {
+            "agent": "agt_room",
+            "role": "chat"
+          }
+        ]
+      }
+    ]
+  },
+  "actions": [
+    {
+      "op": "room_mention",
+      "id": "m1",
+      "room": "room_alpha",
+      "actor": "acc_ana",
+      "agent": "agt_room",
+      "thread": "th1"
+    },
+    {
+      "op": "room_mention",
+      "id": "m2",
+      "room": "room_alpha",
+      "actor": "acc_ana",
+      "agent": "agt_room",
+      "thread": "th1"
+    },
+    {
+      "op": "room_mention",
+      "id": "m3",
+      "room": "room_alpha",
+      "actor": "acc_ana",
+      "agent": "agt_room",
+      "thread": "th1"
+    },
+    {
+      "op": "room_mention",
+      "id": "m4",
+      "room": "room_alpha",
+      "actor": "acc_ana",
+      "agent": "agt_room",
+      "thread": "th1"
+    },
+    {
+      "op": "room_mention",
+      "id": "m_ben",
+      "room": "room_alpha",
+      "actor": "acc_ben",
+      "agent": "agt_room",
+      "thread": "th2"
+    },
+    {
+      "op": "room_mention",
+      "id": "m_absent",
+      "check": "absent_member",
+      "room": "room_alpha",
+      "actor": "acc_ana",
+      "agent": "agt_room",
+      "thread": "th3",
+      "absent_member": "acc_ben"
+    },
+    {
+      "op": "room_mention",
+      "id": "m_view",
+      "check": "view_mention",
+      "room": "room_alpha",
+      "actor": "acc_carol",
+      "agent": "agt_room",
+      "thread": "th4"
+    },
+    {
+      "op": "role_assign",
+      "id": "self_seat_room",
+      "kind": "room_seat",
+      "actor": "agt_room",
+      "project": "prj_alpha",
+      "target": "agt_room",
+      "role": "manage"
+    },
+    {
+      "op": "role_assign",
+      "id": "role_assign_room",
+      "kind": "room_role",
+      "actor": "agt_room",
+      "project": "prj_alpha",
+      "target": "acc_ana",
+      "role": "view"
+    },
+    {
+      "op": "restart_host",
+      "id": "restart_room",
+      "host": "host_org"
+    },
+    {
+      "op": "room_mention",
+      "id": "m5",
+      "room": "room_alpha",
+      "actor": "acc_ana",
+      "agent": "agt_room",
+      "thread": "th1"
+    }
+  ]
+}

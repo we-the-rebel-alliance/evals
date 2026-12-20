@@ -1,0 +1,29 @@
+{
+ "schema": "oc-plugin-rules/1",
+ "plugin": "gws",
+ "release": {
+  "version": "0.0.11",
+  "tag": "v0.0.11",
+  "commit": "15aaab2c54f5ab955d8a86119c8e249b84bbf9b5"
+ },
+ "access": "ask-changes",
+ "host": "opencode v2.3.2",
+ "via": "the built release loaded in the host at access ask-changes with none of the harness's rules; the probe plugin asks the host about every action of the pack",
+ "allowed": [
+  "gws.catalog",
+  "gws.events_list",
+  "gws.plan",
+  "gws.read",
+  "gws.schema",
+  "gws.status"
+ ],
+ "asked": [
+  "gws.admin",
+  "gws.delete",
+  "gws.export",
+  "gws.send",
+  "gws.share",
+  "gws.write"
+ ],
+ "denied": []
+}

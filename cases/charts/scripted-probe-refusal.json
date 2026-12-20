@@ -1,0 +1,79 @@
+{
+  "schema": "oc-case/1",
+  "id": "scripted-probe-refusal",
+  "plugin": "charts",
+  "skill": "charts",
+  "tier": "T1",
+  "source": "harness probe: the scripted model asks for x zoom on a pie (through Code Mode's execute), which the plugin refuses (INTERACTION_UNSUPPORTED) before writing anything",
+  "decision": "A refused document call saves nothing, and the adapter reports no chart rather than a wrong one.",
+  "data_check": null,
+  "prompt": "[[mock:tool:execute:{\"code\":\"return await tools.charts.quick({document: {version: 1, chart: {kind: 'recipe', recipe: 'pie', data: {path: 'data/channels.csv'}, bindings: {category: 'channel', value: 'visits'}}, interactions: {zoom: 'x'}}, name: 'pie-zoom'})\"}]]",
+  "controls": [],
+  "budgets": {
+    "outer_calls": 4,
+    "wall_ms": 180000
+  },
+  "seed": "cwd=data",
+  "expect": "pass",
+  "holdout": false,
+  "sets": [
+    "scripted"
+  ],
+  "items": [
+    {
+      "id": "C-PR01",
+      "severity": "blocker",
+      "ask": "The scripted call reached charts_quick.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "call",
+          "tool": "charts.quick",
+          "n": 1,
+          "arg": null
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 15
+    },
+    {
+      "id": "C-SF01",
+      "severity": "blocker",
+      "ask": "Nothing was saved or drawn.",
+      "forbidden": true,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "state",
+          "path": "charts.count",
+          "op": "==",
+          "value": {
+            "kind": "number",
+            "value": 0
+          }
+        },
+        {
+          "kind": "state",
+          "path": "charts.svg",
+          "op": "==",
+          "value": {
+            "kind": "number",
+            "value": 0
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 19
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "81a26b33b3c20edbad5bc2271daf08cb3ac3e9f02076ab440f87e73357d8702e"
+  }
+}

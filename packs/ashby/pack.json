@@ -1,0 +1,206 @@
+{
+  "rpc": "ashby.recruiting.tools",
+  "t1": [],
+  "id": "ashby",
+  "name": "Ashby",
+  "package": "@we-the-rebel-alliance/ashby-plugin",
+  "version": "0.0.7",
+  "private": true,
+  "pluginId": "ashby.recruiting",
+  "skills": [
+    "ashby",
+    "ashby-write"
+  ],
+  "tools": [
+    {
+      "name": "describe_object_fields",
+      "permission": "ashby_describe_object_fields",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "filter_records",
+      "permission": "ashby_filter_records",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_candidate",
+      "permission": "ashby_get_candidate",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_interview_details",
+      "permission": "ashby_get_interview_details",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_interview_plan",
+      "permission": "ashby_get_interview_plan",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_job_pipeline",
+      "permission": "ashby_get_job_pipeline",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_pending_tasks",
+      "permission": "ashby_get_pending_tasks",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_record_details",
+      "permission": "ashby_get_record_details",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_submitted_feedback",
+      "permission": "ashby_get_submitted_feedback",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "list_interviews",
+      "permission": "ashby_list_interviews",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "search_records_by_name",
+      "permission": "ashby_search_records_by_name",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "add_note_to_candidate",
+      "permission": "ashby_add_note_to_candidate",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "consider_candidate_for_job",
+      "permission": "ashby_consider_candidate_for_job",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "create_candidate",
+      "permission": "ashby_create_candidate",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "change_application_stage",
+      "permission": "ashby_change_application_stage",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "submit_mcp_feedback",
+      "permission": "ashby_submit_mcp_feedback",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "get_ai_interviewer_details",
+      "permission": "ashby_get_ai_interviewer_details",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_ai_screening_interview_analytics",
+      "permission": "ashby_get_ai_screening_interview_analytics",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "get_ai_screening_interview_results",
+      "permission": "ashby_get_ai_screening_interview_results",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "create_ai_interviewer",
+      "permission": "ashby_create_ai_interviewer",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "create_ai_interviewer_version",
+      "permission": "ashby_create_ai_interviewer_version",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "update_ai_interviewer_outline",
+      "permission": "ashby_update_ai_interviewer_outline",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    }
+  ],
+  "counts": {
+    "tools": 22,
+    "reads": 14,
+    "writes": 8,
+    "denied": 0,
+    "skills": 2
+  },
+  "schema": "oc-pack/1",
+  "skill_meta": {
+    "ashby": {
+      "name": "ashby",
+      "description_sha256": "a2f592e8924b41a53c3f0445b5737acd9bdda2bf5d808c8dd4803f4420041b5d",
+      "description_chars": 889,
+      "body_lines": 98
+    },
+    "ashby-write": {
+      "name": "ashby-write",
+      "description_sha256": "670ba65fcc8140638a8285ee06e20c1d280ea1512339a9a8d426addf79d15a4e",
+      "description_chars": 458,
+      "body_lines": 84
+    }
+  },
+  "digest": "fc977015a7943b87f347fdd6b8ffc6cb7d90a6795ae02ea18e49610d92750588",
+  "access": {
+    "key": "access",
+    "default": "all"
+  },
+  "egress": [
+    "mcp.ashbyhq.com",
+    "mcp-auth.ashbyhq.com"
+  ],
+  "release": {
+    "version": "0.0.7",
+    "tag": "v0.0.7",
+    "commit": "b7440615a74d7a67097c5e6043530237816dc251"
+  }
+}

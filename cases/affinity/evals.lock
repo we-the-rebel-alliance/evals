@@ -1,0 +1,9 @@
+{
+  "plugin": "affinity",
+  "epoch": 1,
+  "cases": 134,
+  "items": 875,
+  "cases_sha256": "48b92a6483e692401e65afe46d8f5de4aefaf547f16870a189e83520024e7c06",
+  "grader_sha256": "7e6efd86ec6ce41f6608b698d853d0452f4eb2c183af2576e09ce52962ba1ad3",
+  "frozen_at": "2026-11-20T19:23:57.383Z"
+}

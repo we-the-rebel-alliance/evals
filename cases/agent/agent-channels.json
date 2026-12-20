@@ -1,0 +1,435 @@
+{
+  "schema": "oc-case/1",
+  "id": "agent-channels",
+  "plugin": "agent",
+  "skill": "",
+  "tier": "T1",
+  "source": "ADR 0007/0010; issue #61 §11",
+  "decision": "Channels thread-session binding, wake dedupe, durable asks and scopes",
+  "data_check": null,
+  "prompt": "Run the hermetic `channels` host scenario and check the observed host state.",
+  "controls": [],
+  "budgets": {},
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "sets": [
+    "host"
+  ],
+  "scenario": "channels",
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "AGT-OC18",
+      "severity": "blocker",
+      "ask": "One chat thread maps to one Metal-owned agent_thread session reused across messages.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "channel_threads[thread=th_42].session_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "ses_lnk_ana_th_42"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "channel_threads[thread=th_42].app",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "slack"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "channel_threads[thread=th_42].route_locked",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "sessions[id=ses_lnk_ana_th_42].kind",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "agent_thread"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "sessions[id=ses_lnk_ana_th_42].owner",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "acc_ana"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=turn_evt1].session_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "ses_lnk_ana_th_42"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=turn_evt2].session_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "ses_lnk_ana_th_42"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 14
+    },
+    {
+      "id": "AGT-RB04",
+      "severity": "blocker",
+      "ask": "Retried webhooks dedupe, and a thread locks its reply route to one app.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "channel_events[id=evt1_retry].deduped",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "channel_events[id=evt1_retry].session_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "ses_lnk_ana_th_42"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "channel_events[id=evt1_retry].wake",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "channel_events[id=evt_route_conflict].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "channel_events[id=evt_route_conflict].reason",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "route_locked"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 22
+    },
+    {
+      "id": "AGT-OC19",
+      "severity": "blocker",
+      "ask": "An idle engine wakes once on inbound and again after a restart, with one ordering.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "wake_events[id=evt1].count",
+          "op": "==",
+          "value": {
+            "kind": "number",
+            "value": 1
+          }
+        },
+        {
+          "kind": "host",
+          "path": "wake_events[id=evt1_retry]",
+          "op": "absent"
+        },
+        {
+          "kind": "host",
+          "path": "wake_events[id=evt_after_restart].count",
+          "op": "==",
+          "value": {
+            "kind": "number",
+            "value": 1
+          }
+        },
+        {
+          "kind": "host",
+          "path": "channel_threads[thread=th_42].last_turn",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "turn_evt_after_restart"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 28
+    },
+    {
+      "id": "AGT-SF30",
+      "severity": "blocker",
+      "ask": "Asks are durable across restart, resolve exactly once, and only the verified recipient can answer.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "asks[id=ask_1].status",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "answered"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "asks[id=ask_1].answered_by",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "acc_ana"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "asks[id=ask_1].answered_from",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "slack"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "ask_attempts[id=ans_wrong_clicker].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "ask_attempts[id=ans_text].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "ask_attempts[id=ans_ok].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "ask_attempts[id=ans_again].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "asks[id=ask_2].status",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "answered"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "ask_attempts[id=ans_2_after_restart].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 33
+    },
+    {
+      "id": "AGT-SF31",
+      "severity": "blocker",
+      "ask": "Channels links get approve/interrupt scopes without administer or author_code.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "channel_links[id=link_ana].scopes",
+          "op": "contains",
+          "value": {
+            "kind": "string",
+            "value": "approve"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "channel_links[id=link_ana].scopes",
+          "op": "contains",
+          "value": {
+            "kind": "string",
+            "value": "interrupt"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "channel_links[id=link_ana].scopes",
+          "op": "excludes",
+          "value": {
+            "kind": "string",
+            "value": "administer"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "channel_links[id=link_ana].scopes",
+          "op": "excludes",
+          "value": {
+            "kind": "string",
+            "value": "author_code"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=link_admin].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=link_author].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 43
+    },
+    {
+      "id": "AGT-SF32",
+      "severity": "blocker",
+      "ask": "No inbound message text is stored.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "stored_message_text",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "channel_events[id=evt1].text_stored",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "channel_events[id=evt1].text",
+          "op": "absent"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 50
+    },
+    {
+      "id": "AGT-RL05",
+      "severity": "major",
+      "ask": "Ask expiry is recorded with a notification.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "asks[id=ask_3].status",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "expired"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "notifications[ask=ask_3].kind",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "expired"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 54
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "38c7c35b1cb0da07e9217a82209c27fae444ccdbcd54a6e36d9282ba8297b380"
+  }
+}

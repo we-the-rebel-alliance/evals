@@ -1,0 +1,447 @@
+{
+  "rpc": "jira.issues.tools",
+  "t1": [],
+  "id": "jira",
+  "name": "Jira",
+  "package": "@we-the-rebel-alliance/jira-plugin",
+  "version": "0.0.6",
+  "private": true,
+  "pluginId": "jira.issues",
+  "skills": [
+    "jira",
+    "jira-write"
+  ],
+  "tools": [
+    {
+      "name": "atlassianUserInfo",
+      "permission": "jira_atlassianUserInfo",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "getAccessibleAtlassianResources",
+      "permission": "jira_getAccessibleAtlassianResources",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "getContentFormatGuide",
+      "permission": "jira_getContentFormatGuide",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "getJiraBoardConfig",
+      "permission": "jira_getJiraBoardConfig",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "getJiraBoardIssueData",
+      "permission": "jira_getJiraBoardIssueData",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "getJiraBoardSprintData",
+      "permission": "jira_getJiraBoardSprintData",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "getJiraCurrentUser",
+      "permission": "jira_getJiraCurrentUser",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "getJiraEntityProperty",
+      "permission": "jira_getJiraEntityProperty",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "getJiraIssue",
+      "permission": "jira_getJiraIssue",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "getJiraIssueTypeMetaWithFields",
+      "permission": "jira_getJiraIssueTypeMetaWithFields",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "getJiraProjectVersionRelatedWork",
+      "permission": "jira_getJiraProjectVersionRelatedWork",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "getJiraProjectVersions",
+      "permission": "jira_getJiraProjectVersions",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "getJiraScreen",
+      "permission": "jira_getJiraScreen",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "getJiraUser",
+      "permission": "jira_getJiraUser",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "getJiraWorkflowEditorLink",
+      "permission": "jira_getJiraWorkflowEditorLink",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "getJiraWorkflows",
+      "permission": "jira_getJiraWorkflows",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "listJiraBoardSprints",
+      "permission": "jira_listJiraBoardSprints",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "listJiraBoards",
+      "permission": "jira_listJiraBoards",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "listJiraDashboards",
+      "permission": "jira_listJiraDashboards",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "listJiraFilters",
+      "permission": "jira_listJiraFilters",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "listJiraIssueAssignableUsers",
+      "permission": "jira_listJiraIssueAssignableUsers",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "listJiraIssueChangelogs",
+      "permission": "jira_listJiraIssueChangelogs",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "listJiraIssueComments",
+      "permission": "jira_listJiraIssueComments",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "listJiraIssueLinkTypes",
+      "permission": "jira_listJiraIssueLinkTypes",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "listJiraIssueRemoteIssueLinks",
+      "permission": "jira_listJiraIssueRemoteIssueLinks",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "listJiraIssueTransitions",
+      "permission": "jira_listJiraIssueTransitions",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "listJiraIssueWorklogs",
+      "permission": "jira_listJiraIssueWorklogs",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "listJiraProjectComponents",
+      "permission": "jira_listJiraProjectComponents",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "listJiraProjectIssueTypesMetadata",
+      "permission": "jira_listJiraProjectIssueTypesMetadata",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "listJiraProjects",
+      "permission": "jira_listJiraProjects",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "listJiraStatuses",
+      "permission": "jira_listJiraStatuses",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "lookupJiraAccountId",
+      "permission": "jira_lookupJiraAccountId",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "searchJiraIssuesUsingJql",
+      "permission": "jira_searchJiraIssuesUsingJql",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "events_list",
+      "permission": "jira_events_list",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "downloadJiraIssueAttachment",
+      "permission": "jira_downloadJiraIssueAttachment",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "addOrEditJiraIssueComment",
+      "permission": "jira_addOrEditJiraIssueComment",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "addOrEditJiraIssueWorklog",
+      "permission": "jira_addOrEditJiraIssueWorklog",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "convertJiraIssueHierarchy",
+      "permission": "jira_convertJiraIssueHierarchy",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "createJiraBoard",
+      "permission": "jira_createJiraBoard",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "createJiraIssue",
+      "permission": "jira_createJiraIssue",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "createJiraIssueLink",
+      "permission": "jira_createJiraIssueLink",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "createJiraIssueRemoteIssueLink",
+      "permission": "jira_createJiraIssueRemoteIssueLink",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "editJiraIssue",
+      "permission": "jira_editJiraIssue",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "manageJiraProjectVersion",
+      "permission": "jira_manageJiraProjectVersion",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "manageJiraProjectVersionRelatedWork",
+      "permission": "jira_manageJiraProjectVersionRelatedWork",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "manageJiraSprint",
+      "permission": "jira_manageJiraSprint",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "transitionJiraIssue",
+      "permission": "jira_transitionJiraIssue",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "uploadAttachmentToJiraIssue",
+      "permission": "jira_uploadAttachmentToJiraIssue",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "watchJiraIssue",
+      "permission": "jira_watchJiraIssue",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "createJiraProject",
+      "permission": "jira_createJiraProject",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "deleteJiraComment",
+      "permission": "jira_deleteJiraComment",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "deleteJiraIssue",
+      "permission": "jira_deleteJiraIssue",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "deleteJiraIssueAttachment",
+      "permission": "jira_deleteJiraIssueAttachment",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "editJiraEntityProperty",
+      "permission": "jira_editJiraEntityProperty",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "updateJiraProject",
+      "permission": "jira_updateJiraProject",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "updateJiraScreen",
+      "permission": "jira_updateJiraScreen",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    }
+  ],
+  "counts": {
+    "tools": 56,
+    "reads": 34,
+    "writes": 22,
+    "denied": 0,
+    "skills": 2
+  },
+  "schema": "oc-pack/1",
+  "skill_meta": {
+    "jira": {
+      "name": "jira",
+      "description_sha256": "a4b2fce9c69d2d3f1901db03242b2b23679c8811c991f1c45a24d193250b72b5",
+      "description_chars": 531,
+      "body_lines": 95
+    },
+    "jira-write": {
+      "name": "jira-write",
+      "description_sha256": "83848417fae6c1cc62259909d9abf01633051242b718c669413982ad08576c0e",
+      "description_chars": 325,
+      "body_lines": 95
+    }
+  },
+  "digest": "c81527cd891d80f3d167ff849e61dfacac5b33179ed793187225411be9510d97",
+  "access": {
+    "key": "access",
+    "default": "all"
+  },
+  "egress": [
+    "mcp.atlassian.com",
+    "auth.atlassian.com",
+    "api.atlassian.com",
+    "{target:jira.site}.atlassian.net"
+  ],
+  "accounts": "fake",
+  "release": {
+    "version": "0.0.6",
+    "tag": "v0.0.6",
+    "commit": "a4a3cfca59d1f238cc2ceafe30db766fc612fec8"
+  }
+}

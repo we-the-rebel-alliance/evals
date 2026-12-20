@@ -1,0 +1,127 @@
+{
+  "schema": "oc-pack/1",
+  "id": "boxd",
+  "name": "boxd",
+  "package": "@we-the-rebel-alliance/boxd-plugin",
+  "version": "0.1.3",
+  "private": true,
+  "pluginId": "boxd.machines",
+  "rpc": "boxd.machines.tools",
+  "skills": [
+    "boxd"
+  ],
+  "skill_meta": {
+    "boxd": {
+      "name": "boxd",
+      "description_sha256": "a895c8ad10e63d3f52ccb132b2e9d30572afcfcd6362890dd57531d9b9433c09",
+      "description_chars": 241,
+      "body_lines": 94
+    }
+  },
+  "tools": [
+    {
+      "name": "status",
+      "permission": "boxd_status",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "job",
+      "permission": "boxd_job",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "read",
+      "permission": "boxd_read",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "ensure",
+      "permission": "boxd_ensure",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "submit",
+      "permission": "boxd_submit",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "harvest",
+      "permission": "boxd_harvest",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "sleep",
+      "permission": "boxd_sleep",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "resume",
+      "permission": "boxd_resume",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "reassign",
+      "permission": "boxd_reassign",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "golden",
+      "permission": "boxd_golden",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "exec",
+      "permission": "boxd_exec",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    },
+    {
+      "name": "drop",
+      "permission": "boxd_drop",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    }
+  ],
+  "access": {
+    "key": "access",
+    "default": "all"
+  },
+  "counts": {
+    "tools": 12,
+    "reads": 3,
+    "writes": 9,
+    "denied": 0,
+    "skills": 1
+  },
+  "digest": "5ad0de987946b4ae91d7615c7a8b27bec24a7bde050b81ed9b46ed3afcdbc5c7",
+  "t1": [],
+  "egress": [],
+  "release": {
+    "version": "0.1.3",
+    "tag": "v0.1.3",
+    "commit": "395a296b2604b812de6226eac2234860de2d69e1"
+  },
+  "profile": false
+}

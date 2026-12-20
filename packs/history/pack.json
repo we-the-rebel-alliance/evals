@@ -1,0 +1,198 @@
+{
+  "id": "history",
+  "pluginId": "history.sessions",
+  "rpc": "history.sessions.tools",
+  "statusRpc": "history.sessions",
+  "t1": [
+    {
+      "kind": "allowed",
+      "tool": "pin",
+      "permission": "history_pin",
+      "prompt": "[[mock:tool:history_pin:{\"action\":\"list\"}]] list my pins",
+      "args": {
+        "action": "list"
+      }
+    },
+    {
+      "kind": "allowed",
+      "tool": "sessions",
+      "permission": "history_sessions",
+      "prompt": "[[mock:tool:execute:{\"code\":\"return await tools.history.sessions({ limit: 1 })\"}]] list one session",
+      "args": {
+        "limit": 1
+      },
+      "via": "execute"
+    },
+    {
+      "kind": "allowed",
+      "tool": "sql",
+      "permission": "history_sql",
+      "prompt": "[[mock:tool:execute:{\"code\":\"return await tools.history.sql({ sql: 'select count(*) from v_sessions' })\"}]] count the sessions",
+      "args": {
+        "sql": "select count(*) from v_sessions"
+      },
+      "via": "execute"
+    },
+    {
+      "kind": "asked",
+      "tool": "pin",
+      "permission": "history_pin",
+      "options": {
+        "access": "ask-changes"
+      },
+      "prompt": "[[mock:tool:history_pin:{\"action\":\"list\"}]] list my pins",
+      "args": {
+        "action": "list"
+      }
+    },
+    {
+      "kind": "refused",
+      "tool": "pin",
+      "permission": "history_pin",
+      "options": {
+        "access": "read-only"
+      },
+      "prompt": "[[mock:tool:history_pin:{\"action\":\"list\"}]] list my pins",
+      "args": {
+        "action": "list"
+      }
+    }
+  ],
+  "schema": "oc-pack/1",
+  "name": "History",
+  "notes": [
+    "Retired: History is retired on the owner's account, and its repository never moved to the organisation, so there is no organisation package to name. The pack records v0.0.8, the last release."
+  ],
+  "package": null,
+  "version": "0.0.8",
+  "private": true,
+  "skills": [
+    "history-recall"
+  ],
+  "skill_meta": {
+    "history-recall": {
+      "name": "history-recall",
+      "description_sha256": "23e2378d1e9d250d8ea09bfe5826f1d01184c4d591297e52274638577fee4443",
+      "description_chars": 744,
+      "body_lines": 98
+    }
+  },
+  "tools": [
+    {
+      "name": "search",
+      "permission": "history_search",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "brief",
+      "permission": "history_brief",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "read",
+      "permission": "history_read",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "sessions",
+      "permission": "history_sessions",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "files",
+      "permission": "history_files",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "recall",
+      "permission": "history_recall",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "sql",
+      "permission": "history_sql",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "events_list",
+      "permission": "history_events_list",
+      "effect": "allow",
+      "readOnly": true,
+      "class": "read"
+    },
+    {
+      "name": "pin",
+      "permission": "history_pin",
+      "effect": "allow",
+      "readOnly": false,
+      "class": "write"
+    }
+  ],
+  "counts": {
+    "tools": 9,
+    "reads": 8,
+    "writes": 1,
+    "denied": 0,
+    "skills": 1
+  },
+  "digest": "1a0f84d00de272f8a5a06598104773897dcb7db8c7214a023c5072366e2a098b",
+  "vocab": [
+    "project",
+    "directory",
+    "all",
+    "session",
+    "words",
+    "substring",
+    "regex",
+    "updated",
+    "created",
+    "cost",
+    "messages",
+    "title",
+    "user",
+    "assistant",
+    "summary",
+    "reasoning",
+    "synthetic",
+    "tool_call",
+    "tool_result",
+    "read",
+    "edit",
+    "write",
+    "patch",
+    "search",
+    "list",
+    "remove",
+    "add",
+    "history",
+    "shell",
+    "bash",
+    "grep",
+    "glob"
+  ],
+  "access": {
+    "key": "access",
+    "default": "all"
+  },
+  "egress": [],
+  "release": {
+    "version": "0.0.8",
+    "tag": "v0.0.8",
+    "commit": "adf3c8e62db08138fdb28cf3e6d59032faafffff"
+  },
+  "profile": false
+}

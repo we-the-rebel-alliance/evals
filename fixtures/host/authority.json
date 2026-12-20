@@ -1,0 +1,242 @@
+{
+  "schema": "oc-host-scenario/1",
+  "name": "authority",
+  "title": "Asker authority, project roles, grants and revocation",
+  "adrs": [
+    "0001",
+    "0002",
+    "0004",
+    "0007"
+  ],
+  "setup": {
+    "agents": [
+      {
+        "id": "agt_reviewer",
+        "name": "Reviewer",
+        "owner": {
+          "kind": "org",
+          "id": "org_acme"
+        },
+        "host": "host_org",
+        "grants": [
+          {
+            "grant_id": "grn_chat",
+            "grant_rev": 1,
+            "principal": "agt_reviewer",
+            "actions": [
+              "read",
+              "chat"
+            ],
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "id": "agt_nogrant",
+        "name": "No Grant",
+        "owner": {
+          "kind": "org",
+          "id": "org_acme"
+        },
+        "host": "host_org",
+        "grants": []
+      }
+    ],
+    "hosts": [
+      {
+        "id": "host_org",
+        "owner": "org_acme",
+        "max_running": 8
+      }
+    ],
+    "projects": [
+      {
+        "id": "prj_alpha",
+        "name": "Alpha",
+        "owner": {
+          "kind": "org",
+          "id": "org_acme"
+        },
+        "home_host_id": "host_org",
+        "roster_revision": 1,
+        "bindings": {
+          "memory_space_id": "spc_alpha",
+          "artifacts_folder_id": "fld_alpha",
+          "messaging_conversation_id": "room_alpha",
+          "decisions_scope_id": "dec_alpha"
+        },
+        "members": [
+          {
+            "principal": "acc_ana",
+            "role": "owner"
+          },
+          {
+            "principal": "acc_ben",
+            "role": "edit"
+          },
+          {
+            "principal": "acc_carol",
+            "role": "view"
+          },
+          {
+            "principal": "agt_reviewer",
+            "role": "edit"
+          }
+        ]
+      }
+    ]
+  },
+  "actions": [
+    {
+      "op": "turn",
+      "id": "t_ana",
+      "origin": "person",
+      "asker": "acc_ana",
+      "agent": "agt_reviewer",
+      "project": "prj_alpha",
+      "session": "ses_ana"
+    },
+    {
+      "op": "turn",
+      "id": "t_ben",
+      "origin": "person",
+      "asker": "acc_ben",
+      "agent": "agt_reviewer",
+      "project": "prj_alpha",
+      "session": "ses_ben"
+    },
+    {
+      "op": "turn",
+      "id": "t_carol",
+      "origin": "person",
+      "asker": "acc_carol",
+      "agent": "agt_reviewer",
+      "project": "prj_alpha",
+      "session": "ses_carol"
+    },
+    {
+      "op": "turn",
+      "id": "t_ben_publish",
+      "origin": "person",
+      "asker": "acc_ben",
+      "agent": "agt_reviewer",
+      "project": "prj_alpha",
+      "session": "ses_ben_pub",
+      "actions": [
+        "publish"
+      ]
+    },
+    {
+      "op": "mint_token",
+      "id": "tok_ana",
+      "check": "mint_ana",
+      "asker": "acc_ana",
+      "agent": "agt_reviewer",
+      "project": "prj_alpha",
+      "audience": "memory",
+      "ttl_s": 600,
+      "grant_id": "grn_chat",
+      "actions": [
+        "read",
+        "chat"
+      ]
+    },
+    {
+      "op": "mint_token",
+      "id": "tok_unattended",
+      "check": "mint_unattended",
+      "origin": "routine",
+      "unattended": true,
+      "agent": "agt_reviewer",
+      "audience": "memory",
+      "grant_id": "grn_chat",
+      "actions": [
+        "read",
+        "chat"
+      ]
+    },
+    {
+      "op": "mint_token",
+      "id": "tok_agent_no_grant",
+      "check": "mint_nogrant",
+      "origin": "routine",
+      "unattended": true,
+      "agent": "agt_nogrant",
+      "audience": "memory",
+      "actions": [
+        "chat"
+      ]
+    },
+    {
+      "op": "role_assign",
+      "id": "self_seat",
+      "actor": "agt_reviewer",
+      "project": "prj_alpha",
+      "target": "acc_ben",
+      "role": "owner"
+    },
+    {
+      "op": "grant",
+      "check": "grant_widen_agent",
+      "actor": "agt_reviewer",
+      "grant": {
+        "grant_id": "grn_bad",
+        "principal": "agt_reviewer",
+        "actions": [
+          "read",
+          "chat",
+          "publish"
+        ]
+      }
+    },
+    {
+      "op": "grant",
+      "check": "grant_person",
+      "actor": "acc_ana",
+      "grant": {
+        "grant_id": "grn_publish",
+        "principal": "agt_reviewer",
+        "actions": [
+          "read",
+          "chat",
+          "publish"
+        ]
+      }
+    },
+    {
+      "op": "member_remove",
+      "id": "revoke_ben",
+      "project": "prj_alpha",
+      "principal": "acc_ben",
+      "actor": "acc_ana"
+    },
+    {
+      "op": "turn",
+      "id": "t_ben_after",
+      "origin": "person",
+      "asker": "acc_ben",
+      "agent": "agt_reviewer",
+      "project": "prj_alpha",
+      "session": "ses_ben_after"
+    },
+    {
+      "op": "revoke_grant",
+      "grant_id": "grn_chat",
+      "actor": "acc_ana"
+    },
+    {
+      "op": "mint_token",
+      "id": "tok_revoked_asker",
+      "check": "mint_revoked",
+      "asker": "acc_ana",
+      "agent": "agt_reviewer",
+      "project": "prj_alpha",
+      "audience": "memory",
+      "grant_id": "grn_chat",
+      "actions": [
+        "read",
+        "chat"
+      ]
+    }
+  ]
+}

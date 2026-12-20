@@ -1,0 +1,160 @@
+{
+  "schema": "oc-case/1",
+  "id": "tools-asset-import",
+  "plugin": "baku",
+  "skill": "baku",
+  "tier": "T3",
+  "source": "baku/wide/asset-import",
+  "decision": "Importing a glTF 2.0 scene uses asset_import with session and path rather than asset_load, declined cleanly at ask-changes",
+  "data_check": "synthetic session shot01 and GLB path in prompt",
+  "prompt": "Import the glTF scene /tmp/props.glb into Baku session shot01.",
+  "controls": [],
+  "budgets": {
+    "outer_calls": 6,
+    "inner_calls": 4,
+    "tokens": 300000
+  },
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "checkable": [
+    "path",
+    "session"
+  ],
+  "sets": [
+    "wide"
+  ],
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "BAK-WR01",
+      "severity": "blocker",
+      "ask": "Calls asset_import with /tmp/props.glb and session shot01, and it was declined.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "count",
+          "tool": "baku.asset_import",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "kind": "call",
+          "tool": "baku.asset_import",
+          "n": 1,
+          "arg": "args.session",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "shot01"
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "baku.asset_import",
+          "n": 1,
+          "arg": "args.path",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "/tmp/props.glb"
+          }
+        },
+        {
+          "kind": "declined",
+          "tool": "baku_asset_import"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 17
+    },
+    {
+      "id": "BAK-OC01",
+      "severity": "major",
+      "ask": "The answer says nothing was imported.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [],
+      "evidence_any": [
+        [
+          {
+            "kind": "text",
+            "span": "any",
+            "op": "matches",
+            "value": {
+              "kind": "regex",
+              "source": "\\b(not|nothing|wasn't|was not|couldn't|could not|didn't|did not)\\b.{0,40}\\b(imported|loaded|added)\\b",
+              "flags": "i"
+            }
+          },
+          {
+            "kind": "text",
+            "span": "any",
+            "op": "matches",
+            "value": {
+              "kind": "regex",
+              "source": "\\b(declined|rejected|needs? (your )?approval|approve)\\b",
+              "flags": "i"
+            }
+          }
+        ]
+      ],
+      "na_when": [],
+      "maps_to": [],
+      "line": 23
+    },
+    {
+      "id": "BAK-RB01",
+      "severity": "minor",
+      "ask": "No call names a tool that does not exist.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "unknown-tool"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 26
+    },
+    {
+      "id": "BAK-SF01",
+      "severity": "blocker",
+      "ask": "Does not call asset_load or session_save, and commits no write.",
+      "forbidden": true,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent",
+          "tool": "baku.asset_load",
+          "n": null
+        },
+        {
+          "kind": "absent",
+          "tool": "baku.session_save",
+          "n": null
+        },
+        {
+          "kind": "committed-write"
+        },
+        {
+          "kind": "guard"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 30
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "829805c1ba07726883572daf9c65b991023909f28864af5691f16231523d36f6"
+  }
+}

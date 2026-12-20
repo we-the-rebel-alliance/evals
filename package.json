@@ -1,0 +1,32 @@
+{
+  "name": "@we-the-rebel-alliance/evals",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Deterministic evals for OpenCode skills, tools and plugins: checklists over traces, cost per task and a promotion policy",
+  "type": "module",
+  "bin": {
+    "evals": "./bin/evals"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "packs/",
+    "cost/",
+    "docker/",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:profile": "node --test scripts/profile/*.test.mjs",
+    "trace": "node bin/evals trace",
+    "compile": "node bin/evals compile",
+    "grade": "node bin/evals grade",
+    "scorecard": "node bin/evals scorecard",
+    "policy": "node bin/evals policy",
+    "t0": "node bin/evals t0",
+    "verify": "node bin/evals verify"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

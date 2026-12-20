@@ -1,0 +1,16 @@
+{
+ "schema": "oc-registered/1",
+ "plugin": "plaud",
+ "release": {
+  "version": "0.0.8",
+  "tag": "v0.0.8",
+  "commit": "40877c16730c2d15094c684a30a0df5cc7833e87"
+ },
+ "host": "opencode v2.3.2",
+ "via": "the built release loaded in the host with no sign-in, listed by Code Mode's search({ namespace })",
+ "names": [
+  "events_list",
+  "export",
+  "recent"
+ ]
+}

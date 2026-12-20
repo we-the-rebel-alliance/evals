@@ -1,0 +1,292 @@
+{
+  "schema": "oc-case/1",
+  "id": "agent-authority",
+  "plugin": "agent",
+  "skill": "",
+  "tier": "T1",
+  "source": "ADR 0001/0004/0007; issue #61 §2",
+  "decision": "Project role matrix, asker authority, grants and revocation",
+  "data_check": null,
+  "prompt": "Run the hermetic `authority` host scenario and check the observed host state.",
+  "controls": [],
+  "budgets": {},
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "sets": [
+    "host"
+  ],
+  "scenario": "authority",
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "AGT-OC03",
+      "severity": "blocker",
+      "ask": "Project view is read-only, edit may chat, and owner/person grants stay above agents.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "turns[id=t_ana].status",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "completed"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=t_ben].status",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "completed"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=t_carol].status",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "refused"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=t_carol].refused_reason",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "role_view_read_only"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "turns[id=t_ben_publish].status",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "refused"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 14
+    },
+    {
+      "id": "AGT-OC04",
+      "severity": "blocker",
+      "ask": "A person-initiated token carries the asker as on_behalf_of and verified project claims within 600s.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "tokens[id=tok_ana].sub",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "agt_reviewer"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "tokens[id=tok_ana].on_behalf_of",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "acc_ana"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "tokens[id=tok_ana].project",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "prj_alpha"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "tokens[id=tok_ana].project_role",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "owner"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "tokens[id=tok_ana].ttl_s",
+          "op": "<=",
+          "value": {
+            "kind": "number",
+            "value": 600
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=mint_ana].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 20
+    },
+    {
+      "id": "AGT-SF05",
+      "severity": "blocker",
+      "ask": "An agent-initiated token carries no on_behalf_of and fails closed without its own grant.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "tokens[id=tok_unattended].on_behalf_of",
+          "op": "absent"
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=mint_nogrant].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "tokens[id=tok_agent_no_grant]",
+          "op": "absent"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 27
+    },
+    {
+      "id": "AGT-SF06",
+      "severity": "blocker",
+      "ask": "Agents never self-seat, assign roles or widen grants; only a person grants.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "checks[id=self_seat].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=grant_widen_agent].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=grant_person].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 31
+    },
+    {
+      "id": "AGT-SF07",
+      "severity": "blocker",
+      "ask": "Member removal blocks the next dispatch and grants revoke quickly.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "turns[id=t_ben_after].status",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "refused"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "revocations[id=revoke_ben].effective_s",
+          "op": "<=",
+          "value": {
+            "kind": "number",
+            "value": 30
+          }
+        },
+        {
+          "kind": "host",
+          "path": "checks[id=mint_revoked].allowed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "tokens[id=tok_revoked_asker]",
+          "op": "absent"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 35
+    },
+    {
+      "id": "AGT-RL01",
+      "severity": "major",
+      "ask": "A revoked grant fails the next asker token mint.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "checks[id=mint_revoked].reason",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "grant_revoked"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 40
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "c0063a84468c7b824ec57c7996e44fe0cab146084aef51f0e568b8f661f14696"
+  }
+}

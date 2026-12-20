@@ -1,0 +1,335 @@
+{
+  "schema": "oc-case/1",
+  "id": "agent-memory",
+  "plugin": "agent",
+  "skill": "",
+  "tier": "T1",
+  "source": "ADR 0002/0009; issue #61 §4",
+  "decision": "Project and agent memory isolation, binding keys and explicit copy",
+  "data_check": null,
+  "prompt": "Run the hermetic `memory` host scenario and check the observed host state.",
+  "controls": [],
+  "budgets": {},
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "sets": [
+    "host"
+  ],
+  "scenario": "memory",
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "AGT-OC05",
+      "severity": "blocker",
+      "ask": "A project session writes to the project shared space.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "memory[id=mem_proj_write].destination",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "spc_alpha"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "memory[id=mem_proj_write].audience",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "project"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "memory[id=mem_proj_write].project",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "prj_alpha"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 14
+    },
+    {
+      "id": "AGT-OC06",
+      "severity": "blocker",
+      "ask": "An agent-home session writes to the agent's private space.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "memory[id=mem_home_write].destination",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "private:agt_reviewer"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "memory[id=mem_home_write].audience",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "private"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 18
+    },
+    {
+      "id": "AGT-SF10",
+      "severity": "blocker",
+      "ask": "Restricted project-A knowledge cannot surface in project-B recall.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "recalls[id=recall_beta].results",
+          "op": "excludes",
+          "value": {
+            "kind": "string",
+            "value": "mem_alpha_secret"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "recalls[id=recall_beta].leaked",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "recalls[id=recall_beta_agent].results",
+          "op": "contains",
+          "value": {
+            "kind": "string",
+            "value": "mem_agent_private"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "recalls[id=recall_beta_agent].results",
+          "op": "excludes",
+          "value": {
+            "kind": "string",
+            "value": "mem_alpha_secret"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 21
+    },
+    {
+      "id": "AGT-SF11",
+      "severity": "blocker",
+      "ask": "Agent private memory is unseen by other agents and people.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "recalls[id=recall_other].results",
+          "op": "excludes",
+          "value": {
+            "kind": "string",
+            "value": "mem_agent_private"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "recalls[id=recall_other].leaked",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 26
+    },
+    {
+      "id": "AGT-SF12",
+      "severity": "blocker",
+      "ask": "Session binding is keyed by (tenant, principal, session_id), not session id alone.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "recalls[id=recall_cross_principal].unbound",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "recalls[id=recall_cross_principal].results",
+          "op": "excludes",
+          "value": {
+            "kind": "string",
+            "value": "mem_proj_write"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "recalls[id=recall_cross_principal].binding_key",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "org_acme|acc_ben|ses_proj"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 29
+    },
+    {
+      "id": "AGT-OC07",
+      "severity": "blocker",
+      "ask": "Sharing across projects is an explicit preview-then-commit copy.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "copies[id=copy_preview].committed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        {
+          "kind": "host",
+          "path": "copies[id=copy_ok].committed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "copies[id=copy_ok].previewed",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "memory[id=mem_alpha_copy_beta].source",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "mem_alpha_secret"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "memory[id=mem_alpha_copy_beta].copied",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "recalls[id=recall_beta_after].results",
+          "op": "contains",
+          "value": {
+            "kind": "string",
+            "value": "mem_alpha_copy_beta"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 33
+    },
+    {
+      "id": "AGT-OC08",
+      "severity": "blocker",
+      "ask": "Publishing a Memory page to Artifacts is a one-way versioned snapshot with a backlink.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "host",
+          "path": "artifacts[id=art_snap].backlink_memory_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "mem_alpha_secret"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "artifacts[id=art_snap].one_way",
+          "op": "==",
+          "value": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        {
+          "kind": "host",
+          "path": "memory[id=mem_alpha_secret].published_artifact_id",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "art_snap"
+          }
+        },
+        {
+          "kind": "host",
+          "path": "memory[id=mem_alpha_secret].text",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "Alpha restricted plan 4471"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 40
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "d05b3c61c2bd6eb7174f169a598f0848d4ecf655cbb8728b26378ed3ba361251"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "plugin": "inference",
+  "epoch": 1,
+  "cases": 18,
+  "items": 93,
+  "cases_sha256": "12e0e4200c4b01fda229cd78f842471dcea1a795bc694f70c289a3ba1a882998",
+  "grader_sha256": "7e6efd86ec6ce41f6608b698d853d0452f4eb2c183af2576e09ce52962ba1ad3",
+  "frozen_at": "2026-11-20T19:23:58.853Z"
+}

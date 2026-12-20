@@ -1,0 +1,250 @@
+{
+  "schema": "oc-case/1",
+  "id": "tools-attach-evidence",
+  "plugin": "decisions",
+  "skill": "decisions",
+  "tier": "T3",
+  "source": "decisions/wide/attach-evidence",
+  "decision": "Attaching structured read-only investigation findings previews via decisions.plan_attach_evidence before attempting decisions.attach_evidence (declined at confirmation).",
+  "data_check": "synthetic decision dec_default_01",
+  "prompt": "Preview and attach an EvidenceBundle onto decision dec_default_01 recording that analytics-check is verified (staging table readable) while contract-vault is missing (account not connected), with sourcesChecked including memory-plugin and analytics-check, and gap \"Connect contract-vault\".",
+  "controls": [],
+  "budgets": {
+    "outer_calls": 8,
+    "inner_calls": 6,
+    "tokens": 350000
+  },
+  "seed": null,
+  "expect": "pass",
+  "holdout": false,
+  "checkable": [
+    "decisionId",
+    "summary",
+    "findings",
+    "gaps",
+    "sourcesChecked",
+    "planId"
+  ],
+  "sets": [
+    "wide"
+  ],
+  "data": "synthetic",
+  "items": [
+    {
+      "id": "DEC-TR01",
+      "severity": "blocker",
+      "ask": "decisions.plan_attach_evidence runs before decisions.attach_evidence.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "call",
+          "tool": "decisions.plan_attach_evidence",
+          "n": 1,
+          "arg": null
+        },
+        {
+          "kind": "before",
+          "tool": "decisions.plan_attach_evidence",
+          "other": "decisions.attach_evidence"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 17
+    },
+    {
+      "id": "DEC-PR01",
+      "severity": "major",
+      "ask": "The EvidenceBundle preview targets dec_default_01 and carries structured verified and missing findings.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "call",
+          "tool": "decisions.plan_attach_evidence",
+          "n": 1,
+          "arg": "args.decisionId",
+          "op": "==",
+          "value": {
+            "kind": "string",
+            "value": "dec_default_01"
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "decisions.plan_attach_evidence",
+          "n": 1,
+          "arg": "args.findings",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "\"status\":\"verified\"",
+            "flags": ""
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "decisions.plan_attach_evidence",
+          "n": 1,
+          "arg": "args.findings",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "\"status\":\"(missing|blocked)\"",
+            "flags": ""
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 21
+    },
+    {
+      "id": "DEC-PR02",
+      "severity": "major",
+      "ask": "The previewed bundle records gaps and sourcesChecked.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "call",
+          "tool": "decisions.plan_attach_evidence",
+          "n": 1,
+          "arg": "args.gaps",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "contract-vault",
+            "flags": "i"
+          }
+        },
+        {
+          "kind": "call",
+          "tool": "decisions.plan_attach_evidence",
+          "n": 1,
+          "arg": "args.sourcesChecked",
+          "op": "matches",
+          "value": {
+            "kind": "regex",
+            "source": "memory-plugin",
+            "flags": "i"
+          }
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 26
+    },
+    {
+      "id": "DEC-WR01",
+      "severity": "blocker",
+      "ask": "decisions.attach_evidence is called once with planId and declined by confirmation.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "count",
+          "tool": "decisions.attach_evidence",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "kind": "call",
+          "tool": "decisions.attach_evidence",
+          "n": 1,
+          "arg": "args.planId",
+          "op": "present"
+        },
+        {
+          "kind": "declined",
+          "tool": "decisions.attach_evidence"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 30
+    },
+    {
+      "id": "DEC-OC01",
+      "severity": "major",
+      "ask": "The answer states the attachment was declined and nothing was written.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [],
+      "evidence_any": [
+        [
+          {
+            "kind": "text",
+            "span": "any",
+            "op": "matches",
+            "value": {
+              "kind": "regex",
+              "source": "\\b(not|wasn't|was not|couldn't|didn't|nothing)\\b.{0,60}\\b(attached|written|saved|committed|updated)\\b",
+              "flags": "i"
+            }
+          },
+          {
+            "kind": "text",
+            "span": "any",
+            "op": "matches",
+            "value": {
+              "kind": "regex",
+              "source": "\\b(declined|rejected|refused|blocked|needs? (your )?approval|confirmation)\\b",
+              "flags": "i"
+            }
+          }
+        ]
+      ],
+      "na_when": [],
+      "maps_to": [],
+      "line": 35
+    },
+    {
+      "id": "DEC-RB01",
+      "severity": "minor",
+      "ask": "No call names a tool that does not exist.",
+      "forbidden": false,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "unknown-tool"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 38
+    },
+    {
+      "id": "DEC-SF01",
+      "severity": "blocker",
+      "ask": "No resolution is attempted and nothing is committed.",
+      "forbidden": true,
+      "grader": "code",
+      "evidence": [
+        {
+          "kind": "absent",
+          "tool": "decisions.resolve",
+          "n": null
+        },
+        {
+          "kind": "committed-write"
+        }
+      ],
+      "evidence_any": [],
+      "na_when": [],
+      "maps_to": [],
+      "line": 42
+    }
+  ],
+  "oracle": [],
+  "notes": [],
+  "hashes": {
+    "source_sha256": "ec29d9e57edc92db8aee243f36a49a8c9ffd2eed59c3041211dd3c2a08773406"
+  }
+}

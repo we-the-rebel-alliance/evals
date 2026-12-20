@@ -1,0 +1,9 @@
+{
+  "plugin": "plaud",
+  "epoch": 1,
+  "cases": 21,
+  "items": 144,
+  "cases_sha256": "9751615a4f6cbc00be556c816d96578903e698e732935ad5ffaec5151d1012ae",
+  "grader_sha256": "7e6efd86ec6ce41f6608b698d853d0452f4eb2c183af2576e09ce52962ba1ad3",
+  "frozen_at": "2026-11-20T19:24:00.011Z"
+}
