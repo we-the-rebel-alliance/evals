@@ -9,10 +9,11 @@
 // The runner then launches nothing more, writes `HALT` in the private store (so every other batch of the wave refuses to launch
 // too, until the owner has read it and cleared it with `evals halt --clear`), and says what was written, where.
 
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
+import { closeSync, constants, fstatSync, lstatSync, mkdirSync, openSync, readSync, renameSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
 export const haltFile = (store) => join(store, "HALT")
+export const HALT_LIMIT = 1024 * 1024
 
 /** What a trial's guard records mean for the wave: null, or { reason, writes: [{ tool, call, target?, why }] }. */
 export function haltReason(records = []) {
@@ -34,12 +35,52 @@ export function haltReason(records = []) {
   return { reason: writes.map((w) => w.why).join("; "), writes }
 }
 
+const haltUnreadable = (reason = "HALT exists in the store and cannot be read") => ({ reason })
+
+// Both launch checks and quarantine must read exactly the same kind of file.
+// Return the original bytes so an existing marker's proof covers invalid UTF-8 too.
+export function readHaltBytes(file) {
+  let entry
+  try {
+    entry = lstatSync(file)
+  } catch (error) {
+    if (error?.code === "ENOENT") return null
+    throw error
+  }
+  if (!entry.isFile()) throw new Error("HALT marker is not a regular file")
+  if (entry.size > HALT_LIMIT) throw new Error("HALT marker is too large to read safely")
+  const fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
+  try {
+    const stat = fstatSync(fd)
+    const unchanged = (s) => s.isFile() && s.dev === entry.dev && s.ino === entry.ino &&
+      s.size === entry.size && s.ctimeMs === entry.ctimeMs
+    if (!unchanged(stat)) throw new Error("HALT marker changed before inspection")
+    const bytes = Buffer.alloc(stat.size)
+    let total = 0
+    while (total < bytes.length) {
+      const count = readSync(fd, bytes, total, bytes.length - total, null)
+      if (count === 0) throw new Error("HALT marker shortened during inspection")
+      total += count
+    }
+    if (!unchanged(fstatSync(fd)) || !unchanged(lstatSync(file))) throw new Error("HALT marker changed during inspection")
+    return bytes
+  } finally {
+    closeSync(fd)
+  }
+}
+
 export function readHalt(store) {
   try {
-    return existsSync(haltFile(store)) ? JSON.parse(readFileSync(haltFile(store), "utf8")) : null
+    const bytes = readHaltBytes(haltFile(store))
+    if (bytes === null) return null
+    const parsed = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes))
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) ||
+      typeof parsed.reason !== "string" || !parsed.reason.trim()) {
+      return haltUnreadable("HALT exists in the store with an unknown or falsy marker")
+    }
+    return parsed
   } catch {
-    // An unreadable marker still halts: the safe direction.
-    return { reason: "HALT exists in the store and cannot be read" }
+    return haltUnreadable()
   }
 }
 

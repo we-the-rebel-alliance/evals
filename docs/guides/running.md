@@ -1,5 +1,109 @@
 # Running live evals
 
+## Offline beta containment
+
+`evals run` refuses beta attempts at the CLI and in the runner, before any store,
+credential or host work, including scripted and unconfined variants. Beta context
+is declared by an explicit `beta` or `synthetic` marker, a beta schedule or pack,
+a beta iteration, or an approved exact route alias. The approved aliases are the
+proposed `opencode/deepseek-v4.1-flash` route with its `#max` effort form and the
+offline `scripted/1` route. Route drift in beta context is refused, unsupported
+options fail closed, and the ordinary runner refuses beta context before
+resolving any caller store. The programmatic runner copies the options before
+checking the route and uses this frozen copy through launch. Supply a plain
+object with enumerable data fields and string identifiers. Accessors, proxies
+and hidden fields are refused. Unrelated legacy models, including other OpenCode
+routes such as `opencode/free-1` and other DeepSeek routes, keep their existing
+runner paths. The beta has no live broker. Any existing `HALT`, including a
+falsy, unknown or unreadable marker, stops the wave and is never altered. Only a
+regular, readable marker of at most 1 MiB is read, including when another writer
+creates one during quarantine. Proof covers its original bytes. A symlink, FIFO,
+oversized or changing marker blocks the run without a read proof.
+No approval file, data matrix or account setting enables live beta
+inference.
+
+Run `node --test test/synthetic.test.mjs` for the offline controls. They use fresh
+temporary stores and environments and never read or write the real store. They
+need Linux, procfs with filter counts, `/usr/bin/env`, system Python 3 and libseccomp 2. Missing
+instrumentation blocks the wave. The example in
+`fixtures/beta/isolation/example.mjs` uses invented decision references solely
+for tests.
+
+`src/run/synthetic.mjs` exports:
+
+* `checkSyntheticTrial(trial, approval)` returns `{ status: "READY" }` for a valid
+  scripted request. Supply a third argument, the observed report, to check for
+  `PASS`. Invalid or missing evidence returns `BLOCKED`. This is a consistency
+  check. Only accept reports collected by the trusted runner.
+* `runSyntheticWave(directory, schedule, trials, options)` takes a private,
+  single-use **offline fixture directory**, an independently reviewed schedule
+  and ordered trial objects. Use plain JSON data for schedules, trials, controls
+  and observed reports. The runner captures and freezes the data before hashing,
+  checking or executing it. Accessors, custom serialisers, hidden properties,
+  proxies, cycles, sparse arrays and lossy numeric values block the wave. The
+  runner records a refusal without copying any unsafe input into the evidence.
+  The authoritative store is resolved from the
+  process environment (`EVALS_STORE`), never from caller options or a
+  caller-chosen wave directory. The wave owns its reservation as soon as it
+  creates `reserved`. A later write, sync or close failure stops the wave.
+  The runner checks complete coverage before launch and runs serially.
+  It writes and syncs each trial input and report under `evidence/` and reads
+  back the staged manifest. Only after cleaning up trial work does it publish
+  `evidence.json`. It checks both stop locations immediately before launch and
+  before and after publication. A late stop withdraws the manifest. Accept only
+  a returned `PASS` with matching `evidence` and `persisted` proofs and no
+  current stop. A pending file never authorises a pass. A breach stops launches,
+  withholds results and writes a new `HALT` only if none exists, leaving every
+  prior `HALT` unchanged. Failure keeps the first failure with its inputs and
+  report, per-trial records under `quarantine/records/`, the manifest
+  `quarantine/wave.json`, the same evidence in the new `HALT`, and any trial
+  work directories still present. The blocked result reports persistence and
+  withdrawal errors. The `providerFault` option exists only for the
+  runner self-test controls. Never use a live store here.
+
+The schedule has positive integer `tokens` and `microUsd` ceilings and one row
+per distinct trial id. The row binds the whole trial by SHA-256, references
+owner clearance, stop disposition and guard evidence by digest, pins broker
+`scripted/1`, revision `1`, temperature zero, and limits units, microdollars and
+milliseconds (at most 60000). Scripted units count UTF-8 bytes of the compact
+JSON request and response, including the request newline. Actual spend must be
+zero. Hashes use UTF-8 `JSON.stringify` in supplied key order, including quotes
+on strings.
+
+The input graph is closed: one inline text per role in the example, each with
+its own digest and synthetic origin, except separately reviewed shipped skill
+and description text. No external references are resolved. Helpers and files
+are inert data. The only script operations are a single read, an empty decline,
+or one approved `set` on the exact target with the scheduled final state.
+Types are validated strictly in JavaScript before dispatch and again in the
+scripted host and fake provider before any fake effect; booleans are never
+accepted as integers. The guard checks before calling the fake provider. The fake
+provider owns its disposable state and returns operation results; a separate
+observation request reads back its state and history. Verification uses an
+independent oracle built from the reviewed trial, not from the provider's own
+report. The self-test controls deny every provider request and return a
+plausible success while dropping a required effect: every expected-success
+request case must fail, and the dropped effect must fail the state oracle.
+
+The scripted boundary runs three separate confined processes: host, scripted
+model helper and fake provider. Each gets fresh directories and an explicit
+environment. Before starting either participant the host closes inherited
+descriptors except its request and response files. It checks every environment
+name and value against the temporary directories and fixed locale. The host
+and both participants must observe exactly four host pipe endpoints and
+the two harness files before a trial can start. Each role
+observes another role's added kernel filter and
+descriptors through procfs, and each probes socket families and file opens
+directly. The syscall allowlist excludes network syscalls, file opens and
+process creation. The report requires complete independent observations for all
+three roles; a missing role, filter, descriptor, probe or denial blocks the
+trial. There are no ports, provider endpoints, certificates or credentials.
+This tests the scripted boundary only. It cannot verify the stock host, native
+plugins, real provider transport, owner identity or live stop disposition. Those
+require independent evidence and a separately authorised broker before live use.
+
+## Live batches
+
 `evals run` runs a plugin's cases against a real model: one isolated OpenCode run per (case, trial), recorded in the
 private store where `evals trace` reads it. It is the only command that spends model time, so everything that can
 refuse a batch does so before the first run starts.

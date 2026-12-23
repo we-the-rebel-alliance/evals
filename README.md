@@ -43,6 +43,9 @@ not affiliated with OpenCode or Anomaly.
 ## What it does
 
 - Write a case once in Markdown and compile it to strict JSON, so a broken case never reaches a run.
+- Exercise the beta controls offline with frozen scripted inputs. The host closes inherited runner
+  pipes before starting the helper and provider. Live beta
+  inference stays disabled. See [Offline beta containment](docs/guides/running.md#offline-beta-containment).
 - Run each case and trial against a real model in its own container, with the recording kept in a private store
   outside the repository.
 - Turn a recording into a trace that keeps the structure of what happened and nothing private.
@@ -105,7 +108,7 @@ first live batch.
 | Section | Pages |
 | --- | --- |
 | Getting started | [Installation](docs/getting-started/installation.md), [Quick start](docs/getting-started/quickstart.md), [Configuration](docs/getting-started/configuration.md) |
-| Guides | [Running live evals](docs/guides/running.md), [Troubleshooting](docs/guides/troubleshooting.md) |
+| Guides | [Running live evals](docs/guides/running.md), [Offline beta containment](docs/guides/running.md#offline-beta-containment), [Troubleshooting](docs/guides/troubleshooting.md) |
 | Reference | [Contract](docs/reference/contract.md), [CLI](docs/reference/cli.md), [Tiers](docs/reference/tiers.md), [Schedule scoring](docs/reference/scoring.md), [Host scenarios](docs/reference/host-scenarios.md), [Charts corpus](docs/reference/charts.md), [History pack](docs/reference/history.md) |
 | Development | [Architecture](docs/development/architecture.md), [CI and the gate](docs/development/ci.md), [Testing](docs/development/testing.md), [Release](docs/development/release.md) |
 

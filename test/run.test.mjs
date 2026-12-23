@@ -82,6 +82,21 @@ test("a plan is one job per case and trial, and never overwrites a recorded tria
   assert.deepEqual(parseSeed("cwd=api time=day"), { cwd: "api", time: "day" })
 })
 
+test("the model checked on entry stays fixed through the stand-in host launch and ledger", async (t) => {
+  const f = fixture()
+  t.after(f.cleanup)
+  const request = { ...UNCONFINED, plugin: "demo", iteration: "fixed", model: "mock/m1", auth: "none",
+    scripted: true, arm: f.arm, casesDir: f.casesDir, cases: "demo-b" }
+  const pending = runBatch(request, { caller: f.caller, ...quiet })
+  request.model = "opencode/deepseek-v4.1-flash"
+  request.iteration = "beta"
+  const result = await pending
+  assert.equal(result.launched, 1)
+  assert.equal(result.bad, 0)
+  const summary = JSON.parse(readFileSync(join(f.store, "raw", "fixed", "demo", "demo-b.t1.summary.json"), "utf8"))
+  assert.equal(summary.model, "mock/m1")
+})
+
 test("every trial is its own sandbox and its own file, in parallel, on its own port", async () => {
   const f = fixture()
   const result = await runBatch({ ...UNCONFINED, plugin: "demo", iteration: "it1", model: "mock/m1", auth: "none", scripted: true, trials: 3, parallel: 3, arm: f.arm, casesDir: f.casesDir }, { caller: f.caller, ...quiet })

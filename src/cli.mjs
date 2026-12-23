@@ -67,6 +67,7 @@ import { rawCallArgs } from "./trace/rawArgs.mjs"
 import { loadTargets, loadCanaries } from "./grade/targets.mjs"
 import { compare as compareArms, renderReport, holdoutOf, selectingTrials, wideCaseIds, caseOfTrial } from "./report/arms.mjs"
 import { runBatch, batchTmp, truthCheck } from "./run/runner.mjs"
+import { guardBetaRoute } from "./run/synthetic.mjs"
 import { loadWorld } from "./run/world.mjs"
 import { renderTruthProblem } from "./case/truth.mjs"
 import { buildImage, checkIsolation, containerBackend, containerConfig, checkAssets } from "./run/container.mjs"
@@ -598,6 +599,8 @@ export async function main(argv) {
       return
     }
     case "run": {
+      // No live beta broker exists. Refuse explicit beta markers and routes before any store or credential work.
+      guardBetaRoute(opt)
       const result = await runBatch({
         plugin: opt.plugin,
         iteration: opt.iteration,
