@@ -837,7 +837,7 @@ test("a locked run that holds any credential runs every plugin at ask-changes, a
     // a case a model may not see is deferred, with its reason (and a batch with nothing left to run is refused, naming them)
     const real = fixture({ extra: "- Data: real" })
     try {
-      await assert.rejects(runBatch({ ...UNCONFINED, plugin: "demo", iteration: "d1", model: "opencode/deepseek-v4.1-flash", auth: "none", cases: "demo-a", arm: real.arm, casesDir: real.casesDir, set: "tune", tools: "local" }, { caller: real.caller, ...quiet }), /nothing to run: all 1 selected case\(s\) are deferred \(demo-a: Data: real may not run on opencode\/deepseek-v4\.1-flash/)
+      await assert.rejects(runBatch({ ...UNCONFINED, plugin: "demo", iteration: "d1", model: "opencode/free-1", auth: "none", cases: "demo-a", arm: real.arm, casesDir: real.casesDir, set: "tune", tools: "local" }, { caller: real.caller, ...quiet }), /nothing to run: all 1 selected case\(s\) are deferred \(demo-a: Data: real may not run on opencode\/free-1/)
     } finally {
       real.cleanup()
     }

@@ -105,7 +105,7 @@ first live batch.
 | Section | Pages |
 | --- | --- |
 | Getting started | [Installation](docs/getting-started/installation.md), [Quick start](docs/getting-started/quickstart.md), [Configuration](docs/getting-started/configuration.md) |
-| Guides | [Running live evals](docs/guides/running.md), [Troubleshooting](docs/guides/troubleshooting.md) |
+| Guides | [Running live evals](docs/guides/running.md), [Offline beta containment](docs/guides/running.md#offline-beta-containment), [Troubleshooting](docs/guides/troubleshooting.md) |
 | Reference | [Contract](docs/reference/contract.md), [CLI](docs/reference/cli.md), [Tiers](docs/reference/tiers.md), [Schedule scoring](docs/reference/scoring.md), [Host scenarios](docs/reference/host-scenarios.md), [Charts corpus](docs/reference/charts.md), [History pack](docs/reference/history.md) |
 | Development | [Architecture](docs/development/architecture.md), [CI and the gate](docs/development/ci.md), [Testing](docs/development/testing.md), [Release](docs/development/release.md) |
 

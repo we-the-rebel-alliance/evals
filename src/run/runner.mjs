@@ -12,6 +12,7 @@
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { freePort } from "../t1/http.mjs"
+import { guardBetaRoute } from "./synthetic.mjs"
 import { stockBinary, TESTED } from "../t1/harness.mjs"
 import { selectCases } from "../case/sets.mjs"
 import { pluginCases } from "../case/load.mjs"
@@ -836,7 +837,8 @@ export const trialBinaries = ({ binary, needsClaude = false, needsBrowse = false
  */
 export const browseInTrial = (plugin, cases = []) => plugin === "browse" || cases.some((c) => pluginsOf(c).includes("browse"))
 
-export async function runBatch(options, { caller = process.env, log = (line) => console.log(line) } = {}) {
+export async function runBatch(request, { caller = process.env, log = (line) => console.log(line) } = {}) {
+  const options = guardBetaRoute(request)
   const plugin = options.plugin
   const iteration = options.iteration
   if (!plugin) throw new Error("--plugin <id> is required")
