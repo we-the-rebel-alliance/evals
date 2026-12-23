@@ -87,8 +87,11 @@ request case must fail, and the dropped effect must fail the state oracle.
 
 The scripted boundary runs three separate confined processes: host, scripted
 model helper and fake provider. Each gets fresh directories and an explicit
-environment. Before starting the participants the script checks every environment
-name and value against the temporary directories and fixed locale. Each role
+environment. Before starting either participant the host closes inherited
+descriptors except its request and response files. It checks every environment
+name and value against the temporary directories and fixed locale. The host
+and both participants must observe exactly four host pipe endpoints and
+the two harness files before a trial can start. Each role
 observes another role's added kernel filter and
 descriptors through procfs, and each probes socket families and file opens
 directly. The syscall allowlist excludes network syscalls, file opens and

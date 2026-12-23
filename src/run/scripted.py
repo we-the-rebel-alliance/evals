@@ -403,8 +403,20 @@ def child(role, request_read, response_write, base_filters, host_pid):
 
 
 def host():
-    # The harness passes files for stdin and stdout; close stderr so no extra descriptor remains.
-    os.close(2)
+    # The launcher can itself inherit runner pipes. Keep only the two harness
+    # files before creating any pipes or passing descriptors to a child.
+    for name in os.listdir("/proc/self/fd"):
+        fd = int(name)
+        if fd < 2:
+            continue
+        try:
+            os.close(fd)
+        except OSError as error:
+            # listdir's own descriptor is normally gone by the time we get here.
+            if error.errno != errno.EBADF:
+                raise
+    if list(descriptors("self")) != ["0", "1"]:
+        raise RuntimeError("unexpected inherited descriptors")
     root = os.getcwd()
     expected = {"HOME": os.path.join(root, "home"), "XDG_CACHE_HOME": os.path.join(root, "cache"),
                 "XDG_CONFIG_HOME": os.path.join(root, "config"), "XDG_DATA_HOME": os.path.join(root, "data"),
@@ -448,6 +460,8 @@ def host():
     own_links = descriptors(host_pid)
     own_pipes = sum(1 for link in own_links.values() if link.startswith("pipe:"))
     own_files = sum(1 for link in own_links.values() if link.endswith("/request.json") or link.endswith("/response.json"))
+    if (own_pipes, own_files, len(own_links)) != (4, 2, 6):
+        raise RuntimeError("unexpected scripted host descriptors")
     confine(HOST)
     host_probes = probes()
     for in_fd in (helper_in_w, provider_in_w):

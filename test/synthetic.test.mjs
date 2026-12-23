@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { spawnSync } from "node:child_process"
+import childProcess, { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
 import fs from "node:fs"
 import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, closeSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
@@ -247,6 +247,36 @@ test("the scripted host receives only the declared environment even under Node c
   } finally {
     if (previous === undefined) delete process.env.NODE_V8_COVERAGE
     else process.env.NODE_V8_COVERAGE = previous
+  }
+})
+
+test("the scripted host closes inherited runner pipes before starting either participant", (t) => {
+  const { dir } = fresh(t)
+  const realSpawn = spawnSync
+  const wrapper = [
+    "import os, sys",
+    "for fd in os.pipe(): os.set_inheritable(fd, True)",
+    "os.execv(sys.argv[1], sys.argv[1:])",
+  ].join("\n")
+  const mock = t.mock.method(childProcess, "spawnSync", (file, args, options) => {
+    assert.equal(file, "/usr/bin/env")
+    return realSpawn("/usr/bin/python3", ["-IS", "-c", wrapper, file, ...args], options)
+  })
+  try {
+    syncBuiltinESMExports()
+    const trial = example()
+    const result = runSyntheticWave(dir, schedule(trial), [trial])
+    assert.equal(mock.mock.callCount(), 1)
+    assert.equal(result.status, "PASS", result.reason)
+    const { network } = result.evidence[0].report
+    assert.deepEqual(network.host.observedBy, ["helper", "provider"])
+    assert.deepEqual([network.host.pipes, network.host.files], [4, 2])
+    for (const role of ["helper", "provider"]) {
+      assert.deepEqual([network[role].pipes, network[role].files], [2, 0])
+    }
+  } finally {
+    mock.mock.restore()
+    syncBuiltinESMExports()
   }
 })
 
