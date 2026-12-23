@@ -71,12 +71,21 @@ export function decide({ comparison, a, b, noiseFloor = LIMITS.costRegression })
   else if (thinB) reasons.push(`arm b coverage ${coverage?.cases_run ?? 0}/${coverage?.cases_declared ?? 0} cases`)
   if (coverageA?.items_blocked > 0) reasons.push(`arm a: ${coverageA.items_blocked} item(s) unsettled (BLOCKED)`)
   if (coverage?.items_blocked > 0) reasons.push(`arm b: ${coverage.items_blocked} item(s) unsettled (BLOCKED)`)
+  const incompleteArm = (batch, label) => {
+    if (batch?.complete === false || (Array.isArray(batch?.incomplete) && batch.incomplete.length > 0)) {
+      reasons.push(`${label} is incomplete: missing, ungraded or NOT_RUN trials cannot support a claim`)
+      return true
+    }
+    return false
+  }
+  const incompleteA = incompleteArm(a, "arm a")
+  const incompleteB = incompleteArm(b, "arm b")
   const fewTrials = comparison.axis !== "grader" && numeric.trials < LIMITS.minTrials
   if (fewTrials) reasons.push(`${numeric.trials} trial(s) per case: a model-driven comparison needs at least ${LIMITS.minTrials}, and one trial never ships`)
 
   let verdict
   if (blocking.length || reasons.some((r) => r.startsWith("cost per"))) verdict = "hold"
-  else if (numeric.newMajorFailures.length || thinA || thinB || coverageA?.items_blocked > 0 || coverage?.items_blocked > 0 || comparison.basis !== "verified" || fewTrials) verdict = "ask"
+  else if (numeric.newMajorFailures.length || thinA || thinB || coverageA?.items_blocked > 0 || coverage?.items_blocked > 0 || comparison.basis !== "verified" || fewTrials || incompleteA || incompleteB) verdict = "ask"
   else verdict = "ship"
 
   if (verdict === "ship") reasons.push(`no regression; ${numeric.fixes} case(s) improved; ${numeric.passRate.delta === null ? "rates unchanged" : `pass rate ${pct(numeric.passRate.a)} -> ${pct(numeric.passRate.b)}`}`)

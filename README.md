@@ -47,7 +47,7 @@ not affiliated with OpenCode or Anomaly.
   outside the repository.
 - Turn a recording into a trace that keeps the structure of what happened and nothing private.
 - Grade every item in code from the trace, the answer and the files the run wrote; a clause that cannot be settled
-  is `BLOCKED`, never a pass.
+  is `BLOCKED`, never a pass. A case needs a complete set of trials to pass the batch grade.
 - Compare two batches only when they differ in the one axis under test, with the cost, provenance and caps in the
   ledger.
 - Keep a pack for each plugin and check it against the plugin's own release.
@@ -84,7 +84,8 @@ not affiliated with OpenCode or Anomaly.
   batch that does not fit does not run.
 - **A private store.** Recordings, traces, verdicts, scorecards, labels and holdouts live outside the repository,
   and the privacy scan checks the tree and the history the event judges before anything is shared.
-- **Deterministic by default.** The test suite needs no model, no network and no vendor API.
+- **Deterministic by default.** The test suite needs no model, no network and no vendor API. The offline
+  `evals-beta-score` entry scores a frozen schedule manifest from two local JSON files with no store access.
 - **Packs from releases.** A pack is derived from a plugin's own `jelly` declaration and checked against its
   published release.
 
@@ -105,7 +106,7 @@ first live batch.
 | --- | --- |
 | Getting started | [Installation](docs/getting-started/installation.md), [Quick start](docs/getting-started/quickstart.md), [Configuration](docs/getting-started/configuration.md) |
 | Guides | [Running live evals](docs/guides/running.md), [Troubleshooting](docs/guides/troubleshooting.md) |
-| Reference | [Contract](docs/reference/contract.md), [CLI](docs/reference/cli.md), [Tiers](docs/reference/tiers.md), [Host scenarios](docs/reference/host-scenarios.md), [Charts corpus](docs/reference/charts.md), [History pack](docs/reference/history.md) |
+| Reference | [Contract](docs/reference/contract.md), [CLI](docs/reference/cli.md), [Tiers](docs/reference/tiers.md), [Schedule scoring](docs/reference/scoring.md), [Host scenarios](docs/reference/host-scenarios.md), [Charts corpus](docs/reference/charts.md), [History pack](docs/reference/history.md) |
 | Development | [Architecture](docs/development/architecture.md), [CI and the gate](docs/development/ci.md), [Testing](docs/development/testing.md), [Release](docs/development/release.md) |
 
 ## Development
@@ -117,6 +118,7 @@ node bin/evals selftest
 node bin/evals compile --all --check
 node bin/evals pack
 node bin/evals privacy --scan
+node bin/evals-beta-score --schedule fixtures/beta/score/example/schedule.json --results fixtures/beta/score/example/results.json
 python3 -m venv .venv && .venv/bin/pip install -r docs/requirements.txt
 .venv/bin/mkdocs build --strict
 ```

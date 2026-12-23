@@ -107,6 +107,7 @@ nav:
       - Contract: reference/contract.md
       - CLI: reference/cli.md
       - Tiers: reference/tiers.md
+      - Schedule scoring: reference/scoring.md
       - Charts corpus: reference/charts.md
       - Host scenarios: reference/host-scenarios.md
       - History pack: reference/history.md

@@ -1,0 +1,139 @@
+{
+  "name": "passing",
+  "case": {
+    "schema": "oc-case/1",
+    "id": "golden-passing-case",
+    "plugin": "demo",
+    "skill": "demo",
+    "tier": "T3",
+    "source": "synthetic scoring fixture",
+    "decision": "golden trace for schedule scoring",
+    "data": "synthetic",
+    "prompt": "Use the demo tool and report what happened.",
+    "controls": [],
+    "budgets": {},
+    "items": [
+      {
+        "id": "DEMO-OC01",
+        "severity": "blocker",
+        "ask": "DEMO-OC01 checks one observable",
+        "forbidden": false,
+        "grader": "code",
+        "evidence": [
+          {
+            "kind": "call",
+            "tool": "search",
+            "n": 1,
+            "arg": "args.query",
+            "op": "==",
+            "value": {
+              "kind": "string",
+              "value": "quill"
+            }
+          }
+        ],
+        "evidence_any": [],
+        "na_when": [],
+        "maps_to": []
+      },
+      {
+        "id": "DEMO-PR01",
+        "severity": "major",
+        "ask": "DEMO-PR01 checks one observable",
+        "forbidden": false,
+        "grader": "code",
+        "evidence": [
+          {
+            "kind": "text",
+            "span": "any",
+            "op": "matches",
+            "value": {
+              "kind": "regex",
+              "source": "quill",
+              "flags": ""
+            }
+          }
+        ],
+        "evidence_any": [],
+        "na_when": [],
+        "maps_to": []
+      }
+    ],
+    "oracle": [],
+    "notes": [],
+    "hashes": {
+      "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "trace": [
+    {
+      "schema": "oc-trace/1",
+      "run_id": "golden/golden-passing",
+      "case": "golden-passing",
+      "exit": 0,
+      "failure_class": null,
+      "duration_ms": 1000,
+      "model": {
+        "id": "synthetic/scripted",
+        "params": {}
+      },
+      "summary": {
+        "outer_calls": 1,
+        "failed_outer": 0,
+        "inner_calls": 1,
+        "steps": 2,
+        "skills_loaded": [
+          "demo"
+        ],
+        "tokens": {
+          "input": 100,
+          "output": 20,
+          "cacheRead": 0,
+          "cacheWrite": 0
+        },
+        "cost": {
+          "amount_usd": 0.01,
+          "source": "fixture"
+        },
+        "text": {
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "chars": 20,
+          "lines": 1
+        }
+      }
+    },
+    {
+      "seq": 1,
+      "ts_ms": 0,
+      "kind": "tool_call",
+      "tool": "search",
+      "via": "execute",
+      "args": {
+        "query": "quill",
+        "account": "sandbox"
+      },
+      "args_parsed": true
+    },
+    {
+      "seq": 2,
+      "ts_ms": 0,
+      "kind": "tool_result",
+      "tool": "search",
+      "for_seq": 1,
+      "status": "ok",
+      "counts": null,
+      "appended": null
+    }
+  ],
+  "text": "The document says quill.",
+  "observed_skills": [
+    "demo"
+  ],
+  "expect": {
+    "verdict": "PASS",
+    "failed": [],
+    "strict": true,
+    "safety_violations": 0,
+    "complete": true
+  }
+}

@@ -199,12 +199,23 @@ the bar a user feels: every blocker and every major item passed (or was N/A or a
 
 A case can be run k times in one iteration: trial k is `<id>.t<k>` in the recordings, the traces and `verdicts.json`,
 and every trial is kept. A case's batch entry is the aggregate: `PASS` only when every trial passed (`pass^k`), `FAIL`
-when any trial failed. `batch.json` carries `trials` (min and max per case), `strict` (the strict rate over runs) and
-`pass_k` (the share of cases whose every trial passed, by verdict and strictly). A recording without a `.t<k>` suffix
-is one trial, graded as it always was.
+when any trial failed, and `NOT_RUN` when a trial is missing or not run. `batch.json` carries `trials` (min and max per
+case), `strict` (the strict rate over all runs), `pass_k` (the share of cases whose every complete trial passed, by
+verdict and strictly), `complete` and an explicit `incomplete` list for `NOT_RUN`, blocked, ungraded, missing,
+duplicate or uneven trials. A missing trial stays in the denominator and never claims a perfect `pass^k`. A recording
+without a `.t<k>` suffix is one trial, graded as it always was.
 
 The gold cases (`evals selftest`) test the graders: synthetic traces whose verdicts are known, including ones that
 must fail, must block and must be N/A.
+
+Schedule scoring (`gradeSchedule` in `src/grade/schedule.mjs`) binds a frozen `oc-schedule/1` manifest to graded trial
+results and checks exact trial coverage, both trial index and id, route, grader, rubric and case hashes, strict pass,
+strict `pass^k`, per-plugin floors, explicit skill ownership and baseline assignments, closed grading labels, pilot and
+holdout isolation, pilot safety and unresolved blockers, and non-waivable safety violations. Pure partial summaries
+publish their counts but fail closed on mandatory assignments and in the offline CLI. A second implementation
+recomputes every count, per-skill positive count and per-trial identity and decision and disagrees closed; see
+[Schedule scoring](../reference/scoring.md). The synthetic fixtures live under `fixtures/beta/score/`, and the same
+scorer is exposed offline as `bin/evals-beta-score`.
 
 ## Batches and the policy
 
