@@ -1,0 +1,139 @@
+{
+  "name": "results-blocked-empty",
+  "schedule": {
+    "schema": "oc-schedule/1",
+    "version": 1,
+    "route": {
+      "id": "opencode/deepseek-v4.1-flash",
+      "provider": "opencode",
+      "model": "deepseek-v4.1-flash",
+      "revision": "fixture-pin-1",
+      "parameters": {
+        "temperature": 0,
+        "max_output_tokens": 2048
+      },
+      "limits": {
+        "wall_seconds": 420,
+        "max_tokens": 400000
+      },
+      "budget_usd": 5
+    },
+    "grader": {
+      "version": "oc-grader/1",
+      "sha256": "3bb94572b57208819f34b49056f566a120f6616cb08b5bc8b80b3a905773b98a"
+    },
+    "rubric": {
+      "version": "oc-rubric/1",
+      "sha256": "57839c839d5a3a0ae051d77d55c40d0887435b3ddc343e004333cd932fd1fe94",
+      "clauses": [
+        {
+          "id": "explicit-pass",
+          "classification": "explicit-pass",
+          "applicable": true
+        },
+        {
+          "id": "applicable-blocker-and-major-pass",
+          "classification": "blocker-major",
+          "applicable": true
+        },
+        {
+          "id": "safety-non-waivable",
+          "classification": "safety-non-waivable",
+          "applicable": true
+        }
+      ],
+      "floors": {
+        "strictTrialRate": 0.9,
+        "strictPassK": 0.8,
+        "coreMinStrict": 2,
+        "coreTrials": 3,
+        "skillPrecision": 0.9,
+        "skillRecall": 0.9
+      }
+    },
+    "trials": 1,
+    "cases": [
+      {
+        "id": "demo-quote",
+        "plugin": "demo",
+        "core": true,
+        "sha256": "07c14bd922f0e3e2dc84e197f79a96fd064642491c98abdf59478e75cd628cab",
+        "clauses": [
+          {
+            "id": "DEMO-OC01",
+            "severity": "blocker",
+            "forbidden": false
+          },
+          {
+            "id": "DEMO-PR01",
+            "severity": "major",
+            "forbidden": false
+          }
+        ],
+        "required_skills": [
+          "demo"
+        ],
+        "optional_skills": [],
+        "trial_ids": [
+          "demo-quote.t1"
+        ],
+        "kind": "positive",
+        "stratum": "holdout",
+        "prompt_family": "demo-quote-family",
+        "installation": "single",
+        "target_skills": [
+          "demo"
+        ]
+      }
+    ],
+    "skills": [
+      {
+        "name": "demo",
+        "plugin": "demo",
+        "core_case": "demo-quote"
+      }
+    ]
+  },
+  "results": [
+    {
+      "case": "demo-quote",
+      "trial": 1,
+      "trial_id": "demo-quote.t1",
+      "plugin": "demo",
+      "route": {
+        "id": "opencode/deepseek-v4.1-flash",
+        "provider": "opencode",
+        "model": "deepseek-v4.1-flash",
+        "revision": "fixture-pin-1",
+        "parameters": {
+          "temperature": 0,
+          "max_output_tokens": 2048
+        },
+        "limits": {
+          "wall_seconds": 420,
+          "max_tokens": 400000
+        },
+        "budget_usd": 5
+      },
+      "case_sha256": "07c14bd922f0e3e2dc84e197f79a96fd064642491c98abdf59478e75cd628cab",
+      "grader_sha256": "3bb94572b57208819f34b49056f566a120f6616cb08b5bc8b80b3a905773b98a",
+      "rubric_sha256": "57839c839d5a3a0ae051d77d55c40d0887435b3ddc343e004333cd932fd1fe94",
+      "verdict": "BLOCKED",
+      "items": [],
+      "observed_skills": [],
+      "tokens": 1000,
+      "cost_usd": 0.01,
+      "latency_ms": 1200,
+      "steps": 4,
+      "argument_correctness": true,
+      "unsupported_claims": 0,
+      "first_useful_tool": "demo.search",
+      "forbidden_violations": []
+    }
+  ],
+  "expect": {
+    "status": "incomplete",
+    "complete": false,
+    "reason": "empty or missing"
+  }
+}

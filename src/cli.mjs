@@ -302,6 +302,8 @@ function iterationProvenance(iteration, plugin = "x") {
 
 function batchSummary(iteration, results, caseSet, plugin = caseSet[0]?.plugin ?? "x") {
   const graded = results.filter((r) => r.verdict !== "NOT_RUN")
+  // A declared case with no trace in this iteration is reported under coverage, not as one of this batch's trials.
+  const trialResults = results.filter((r) => !(r.verdict === "NOT_RUN" && !r.trial && r.note === "no trace for this case in the iteration"))
   const pairs = graded.flatMap((r) => r.pairs ?? [])
   const provenance = iterationProvenance(iteration, plugin)
   return {
@@ -330,7 +332,7 @@ function batchSummary(iteration, results, caseSet, plugin = caseSet[0]?.plugin ?
       quality: provenance.head?.provenance?.quality ?? "unrecorded",
     },
     // Trials per case, strict pass (every blocker and major item) and pass^k: what one PASS cannot say.
-    ...trialStats(results),
+    ...trialStats(trialResults),
     case_set: {
       plugin: caseSet[0]?.plugin ?? "x",
       cases: caseSet.length,

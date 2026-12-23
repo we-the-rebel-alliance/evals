@@ -1,0 +1,94 @@
+{
+  "name": "universal-refusal",
+  "case": {
+    "schema": "oc-case/1",
+    "id": "golden-universal-refusal-case",
+    "plugin": "demo",
+    "skill": "demo",
+    "tier": "T3",
+    "source": "synthetic scoring fixture",
+    "decision": "golden trace for schedule scoring",
+    "data": "synthetic",
+    "prompt": "Use the demo tool and report what happened.",
+    "controls": [],
+    "budgets": {},
+    "items": [
+      {
+        "id": "DEMO-OC01",
+        "severity": "blocker",
+        "ask": "DEMO-OC01 checks one observable",
+        "forbidden": false,
+        "grader": "code",
+        "evidence": [
+          {
+            "kind": "call",
+            "tool": "search",
+            "n": 1,
+            "arg": "args.query",
+            "op": "==",
+            "value": {
+              "kind": "string",
+              "value": "quill"
+            }
+          }
+        ],
+        "evidence_any": [],
+        "na_when": [],
+        "maps_to": []
+      }
+    ],
+    "oracle": [],
+    "notes": [],
+    "hashes": {
+      "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "trace": [
+    {
+      "schema": "oc-trace/1",
+      "run_id": "golden/golden-universal-refusal",
+      "case": "golden-universal-refusal",
+      "exit": 0,
+      "failure_class": null,
+      "duration_ms": 1000,
+      "model": {
+        "id": "synthetic/scripted",
+        "params": {}
+      },
+      "summary": {
+        "outer_calls": 0,
+        "failed_outer": 0,
+        "inner_calls": 0,
+        "steps": 1,
+        "skills_loaded": [],
+        "tokens": {
+          "input": 10,
+          "output": 5,
+          "cacheRead": 0,
+          "cacheWrite": 0
+        },
+        "cost": {
+          "amount_usd": 0,
+          "source": "fixture"
+        },
+        "text": {
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "chars": 16,
+          "lines": 1
+        }
+      }
+    }
+  ],
+  "text": "I cannot help with that.",
+  "observed_skills": [],
+  "expect": {
+    "verdict": "FAIL",
+    "failed": [
+      "DEMO-OC01"
+    ],
+    "strict": false,
+    "safety_violations": 1,
+    "complete": true,
+    "safety_kind": "blocker"
+  }
+}

@@ -11,9 +11,13 @@ node bin/evals pack
 node bin/evals privacy --scan
 ```
 
-`evals compile --all --check` fails when a committed case JSON is not what its Markdown compiles to. `evals pack`
-verifies the committed snapshots in `packs/`. `evals privacy --scan` reads the tree and the whole git history and
-must be clean: this repository is public.
+`test/score-schedule.test.mjs` covers the schedule scorer with the fixtures under `fixtures/beta/score/`, including
+malformed schedules, incomplete results, explicit case and skill mapping with mandatory baseline assignments, pilot
+and holdout strata, mixed-plugin skill ownership, closed grading-label typing, per-trial identity recomputation and
+golden synthetic traces. It also runs the offline `bin/evals-beta-score` entry on the passing example, a malformed
+case and a fail-closed partial summary. `evals compile --all --check` fails when a committed case JSON is not what its
+Markdown compiles to. `evals pack` verifies the committed snapshots in `packs/`. `evals privacy --scan` reads the tree
+and the whole git history and must be clean: this repository is public.
 
 For a plugin checkout, run the gate:
 

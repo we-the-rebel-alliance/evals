@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSyn
 import { join } from "node:path"
 import { tmpdir } from "node:os"
 import { spawnSync } from "node:child_process"
-import { splitTrial, trialName, strictPass, aggregateVerdict, caseEntry, trialStats } from "../src/grade/trials.mjs"
+import { splitTrial, trialName, strictPass, aggregateVerdict, byCase, caseEntry, trialStats } from "../src/grade/trials.mjs"
 import { compileCase } from "../src/case/compile.mjs"
 import { comparable } from "../src/policy/comparable.mjs"
 import { decide } from "../src/policy/decide.mjs"
@@ -34,6 +34,10 @@ test("a case passes over its trials only when every trial passes (pass^k)", () =
   assert.equal(aggregateVerdict(["PASS", "PASS", "PASS"]), "PASS")
   assert.equal(aggregateVerdict(["PASS", "FAIL", "PASS"]), "FAIL")
   assert.equal(aggregateVerdict(["PASS", "BLOCKED"]), "BLOCKED")
+  assert.equal(aggregateVerdict(["PASS", "NOT_RUN"]), "NOT_RUN", "a missing trial never aggregates to PASS")
+  assert.equal(aggregateVerdict(["NOT_RUN", "PASS"]), "NOT_RUN")
+  assert.equal(aggregateVerdict(["FAIL", "NOT_RUN"]), "FAIL")
+  assert.equal(aggregateVerdict([]), "NOT_RUN")
   const pass = run("PASS", [{ id: "A", severity: "blocker", state: "pass" }], { trial: 1 })
   const fail = run("FAIL", [{ id: "A", severity: "blocker", state: "fail" }], { trial: 2, failed_blockers: ["A"] })
   const entry = caseEntry([pass, fail])
@@ -45,7 +49,54 @@ test("a case passes over its trials only when every trial passes (pass^k)", () =
   assert.deepEqual(stats.trials, { min: 2, max: 2, runs: 4 })
   assert.equal(stats.strict.rate, 0.75)
   assert.equal(stats.pass_k.strict, 0.5)
+  assert.equal(stats.complete, true)
 })
+
+test("trialStats keeps every trial, reports explicit incompleteness and never claims a missing trial perfect", () => {
+  const pass = run("PASS", [{ id: "A", severity: "blocker", state: "pass" }], { trial: 1 })
+  const notRun = { case: "c", trial: 2, verdict: "NOT_RUN", items: [] }
+  const stats = trialStats([pass, notRun])
+  assert.deepEqual(stats.trials, { min: 2, max: 2, runs: 2 }, "NOT_RUN is a trial in the denominator")
+  assert.equal(stats.strict.runs, 2)
+  assert.equal(stats.strict.passed, 1)
+  assert.equal(stats.strict.rate, 0.5)
+  assert.equal(stats.pass_k.cases, 1)
+  assert.equal(stats.pass_k.verdict, 0, "PASS beside NOT_RUN is not pass^k")
+  assert.equal(stats.pass_k.strict, 0)
+  assert.equal(stats.complete, false)
+  assert.ok(stats.incomplete_count > 0)
+  assert.ok(stats.incomplete.some((entry) => entry.reason === "not_run"))
+  assert.equal(aggregateVerdict([pass.verdict, notRun.verdict]), "NOT_RUN")
+  const grouped = [...byCase([pass, notRun]).values()]
+  assert.equal(grouped[0].length, 2, "byCase retains NOT_RUN")
+  assert.equal(caseEntry([pass, notRun]).verdict, "NOT_RUN")
+
+  const blocked = trialStats([pass, { case: "c", trial: 2, verdict: "BLOCKED", items: [] }])
+  assert.equal(blocked.complete, false)
+  assert.equal(blocked.strict.rate, 0.5)
+  assert.ok(blocked.incomplete.some((entry) => entry.reason === "blocked"))
+  const ungraded = trialStats([pass, { case: "c", trial: 2, verdict: "PASS", items: [] }])
+  assert.equal(ungraded.complete, false)
+  assert.equal(ungraded.strict.passed, 1)
+  assert.equal(ungraded.strict.runs, 2)
+  assert.ok(ungraded.incomplete.some((entry) => entry.reason === "ungraded"))
+  const missingTrial = trialStats([
+    { ...pass, trial: 1 },
+    { ...pass, trial: 3 },
+  ])
+  assert.equal(missingTrial.complete, false)
+  assert.ok(missingTrial.incomplete.some((entry) => entry.reason === "missing_trial" && entry.trial === 2))
+  assert.equal(missingTrial.pass_k.strict, 0, "a gap in the trial indices never claims a perfect case")
+  // A case with fewer trials than its peers never claims a perfect pass^k either.
+  const uneven = trialStats([pass, failRun("d", 1), failRun("d", 2)])
+  assert.equal(uneven.complete, false)
+  assert.ok(uneven.incomplete.some((entry) => entry.reason === "uneven_trials"))
+  assert.equal(uneven.pass_k.strict, 0)
+})
+
+function failRun(caseId, trial) {
+  return run("FAIL", [{ id: "A", severity: "blocker", state: "fail" }], { case: caseId, trial })
+}
 
 const CASE = `# c
 - Plugin: demo
@@ -115,4 +166,12 @@ test("one trial per case never ships; two or more can", () => {
   const multi = decide({ comparison: comparable({ ...a, trials: { min: 3, max: 3, runs: 6 } }, three, "skill"), a: { ...a, trials: { min: 3, max: 3, runs: 6 } }, b: three })
   assert.equal(multi.verdict, "ship")
   assert.equal(multi.numeric.trials, 3)
+})
+
+test("a batch with an incomplete trial summary never ships", () => {
+  const a = { ...batch(), trials: { min: 3, max: 3, runs: 6 } }
+  const b = { ...batch(), trials: { min: 3, max: 3, runs: 6 }, complete: false, incomplete: [{ case: "b", trial: 2, reason: "not_run" }], incomplete_count: 1 }
+  const verdict = decide({ comparison: comparable(a, b, "skill"), a, b })
+  assert.equal(verdict.verdict, "ask")
+  assert.match(verdict.reasons.join(" "), /incomplete: missing, ungraded or NOT_RUN trials/)
 })

@@ -2,6 +2,7 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 import { gradeCase, runView } from "../src/grade/grade.mjs"
 import { parseClause, evaluateClause } from "../src/grade/evidence.mjs"
+import { strictPass } from "../src/grade/trials.mjs"
 
 const head = (over = {}) => ({
   schema: "oc-trace/1",
@@ -107,6 +108,7 @@ test("an n/a condition removes an item from the denominator", () => {
   assert.deepEqual(graded.na, ["X-PR04"])
   assert.equal(graded.coverage.testable, 0)
   assert.equal(graded.verdict, "PASS")
+  assert.equal(strictPass(graded), true, "legacy gradeCase keeps a genuine optional n/a clause passing strictly")
 })
 
 test("a text count clause counts real matches, and a missing text is unverifiable", () => {

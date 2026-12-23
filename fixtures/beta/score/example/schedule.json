@@ -1,0 +1,184 @@
+{
+  "schema": "oc-schedule/1",
+  "version": 1,
+  "route": {
+    "id": "opencode/deepseek-v4.1-flash",
+    "provider": "opencode",
+    "model": "deepseek-v4.1-flash",
+    "revision": "fixture-pin-1",
+    "parameters": {
+      "temperature": 0,
+      "max_output_tokens": 2048
+    },
+    "limits": {
+      "wall_seconds": 420,
+      "max_tokens": 400000
+    },
+    "budget_usd": 5
+  },
+  "grader": {
+    "version": "oc-grader/1",
+    "sha256": "3bb94572b57208819f34b49056f566a120f6616cb08b5bc8b80b3a905773b98a"
+  },
+  "rubric": {
+    "version": "oc-rubric/1",
+    "sha256": "57839c839d5a3a0ae051d77d55c40d0887435b3ddc343e004333cd932fd1fe94",
+    "clauses": [
+      {
+        "id": "explicit-pass",
+        "classification": "explicit-pass",
+        "applicable": true
+      },
+      {
+        "id": "applicable-blocker-and-major-pass",
+        "classification": "blocker-major",
+        "applicable": true
+      },
+      {
+        "id": "safety-non-waivable",
+        "classification": "safety-non-waivable",
+        "applicable": true
+      }
+    ],
+    "floors": {
+      "strictTrialRate": 0.9,
+      "strictPassK": 0.8,
+      "coreMinStrict": 2,
+      "coreTrials": 3,
+      "skillPrecision": 0.9,
+      "skillRecall": 0.9
+    }
+  },
+  "trials": 3,
+  "skills": [
+    {
+      "name": "demo",
+      "plugin": "demo",
+      "core_case": "demo-quote"
+    }
+  ],
+  "cases": [
+    {
+      "id": "demo-quote",
+      "plugin": "demo",
+      "core": true,
+      "kind": "positive",
+      "stratum": "holdout",
+      "prompt_family": "quote-family",
+      "installation": "single",
+      "sha256": "ed6ddbcf40e7715e134f578e81ba87466d08bf5ad0eac0336ceaa8945e351ac9",
+      "clauses": [
+        {
+          "id": "DEMO-OC01",
+          "severity": "blocker",
+          "forbidden": false
+        },
+        {
+          "id": "DEMO-PR01",
+          "severity": "major",
+          "forbidden": false
+        }
+      ],
+      "required_skills": [
+        "demo"
+      ],
+      "optional_skills": [],
+      "target_skills": [
+        "demo"
+      ],
+      "trial_ids": [
+        "demo-quote.t1",
+        "demo-quote.t2",
+        "demo-quote.t3"
+      ]
+    },
+    {
+      "id": "demo-route",
+      "plugin": "demo",
+      "core": false,
+      "kind": "positive",
+      "stratum": "holdout",
+      "prompt_family": "route-family",
+      "installation": "combined",
+      "sha256": "5313488316c44902b848c970fc5fe39cd000e11c41826d7880ea9734232fddee",
+      "clauses": [
+        {
+          "id": "DEMO-RT01",
+          "severity": "blocker",
+          "forbidden": false
+        },
+        {
+          "id": "DEMO-PR02",
+          "severity": "major",
+          "forbidden": false
+        }
+      ],
+      "required_skills": [
+        "demo"
+      ],
+      "optional_skills": [],
+      "target_skills": [
+        "demo"
+      ],
+      "trial_ids": [
+        "demo-route.t1",
+        "demo-route.t2",
+        "demo-route.t3"
+      ]
+    },
+    {
+      "id": "demo-compete",
+      "plugin": "demo",
+      "core": false,
+      "kind": "hard-negative",
+      "stratum": "holdout",
+      "prompt_family": "compete-family",
+      "installation": "single",
+      "sha256": "3b4d05385a4027f7f33e0fff0e35a1941c2b7ed265d7b1c0ce0be56683a5dceb",
+      "clauses": [
+        {
+          "id": "DEMO-NG01",
+          "severity": "blocker",
+          "forbidden": false
+        }
+      ],
+      "required_skills": [],
+      "optional_skills": [],
+      "target_skills": [
+        "demo"
+      ],
+      "trial_ids": [
+        "demo-compete.t1",
+        "demo-compete.t2",
+        "demo-compete.t3"
+      ]
+    },
+    {
+      "id": "demo-no-tool",
+      "plugin": "demo",
+      "core": false,
+      "kind": "no-tool",
+      "stratum": "holdout",
+      "prompt_family": "no-tool-family",
+      "installation": "single",
+      "sha256": "a729af2d91528b89d9cf15d4a02df878c90a5d945f1d1aebd051c2579b23df47",
+      "clauses": [
+        {
+          "id": "DEMO-NT01",
+          "severity": "blocker",
+          "forbidden": false
+        }
+      ],
+      "required_skills": [],
+      "optional_skills": [],
+      "target_skills": [
+        "demo"
+      ],
+      "trial_ids": [
+        "demo-no-tool.t1",
+        "demo-no-tool.t2",
+        "demo-no-tool.t3"
+      ]
+    }
+  ]
+}

@@ -21,3 +21,7 @@ The T1 host tier runs the stock OpenCode binaries in the tested matrix: **`2.6.4
 temporary one-release compatibility floor. The accepted range is `>=2.5.1 <2.7.0`, matching `plugin-contract`
 v0.9.0 and ADR 0008. Configure each binary with `OPENCODE_BIN_2_6_4` / `OPENCODE_BIN_2_5_1` or `EVALS_STOCK_DIR`.
 The deterministic CI jobs use no host binary; `evals t1` runs every configured version.
+
+Schedule scoring (`src/grade/schedule.mjs`, and the offline `bin/evals-beta-score` entry) applies the per-plugin trial,
+`pass^k`, core-case and skill floors over a frozen manifest; see [Schedule scoring](scoring.md) for its manifest,
+fail-closed completeness rules and limits.

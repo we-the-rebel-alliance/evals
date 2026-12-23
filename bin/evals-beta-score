@@ -1,0 +1,67 @@
+#!/usr/bin/env node
+// Offline beta schedule score: reads one oc-schedule/1 manifest and one oc-grade/1 results array from local files,
+// prints the report as JSON and exits 0 only when the report passes. It performs no I/O beyond those two files, no
+// model call, no network request and no private store read.
+import { readFileSync } from "node:fs"
+import { gradeSchedule } from "../src/grade/schedule.mjs"
+import { ignoreStdioErrors } from "../src/stdio.mjs"
+
+ignoreStdioErrors()
+
+const USAGE = `Usage: evals-beta-score --schedule <schedule.json> --results <results.json>
+       evals-beta-score <schedule.json> <results.json>
+
+Prints the oc-grade/1 JSON report. Exits 0 when the schedule passes, 1 when it fails, is incomplete or invalid,
+and 2 on a usage or file error. This command is offline: it never calls a model, provider or private store.
+`
+
+function parse(argv) {
+  if (argv.includes("--help") || argv.includes("-h")) return { help: true }
+  const options = { schedule: null, results: null }
+  const positional = []
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i]
+    if (arg === "--schedule" || arg === "--results") {
+      const value = argv[++i]
+      if (!value) throw new Error(`${arg} needs a path`)
+      options[arg.slice(2)] = value
+    } else if (arg.startsWith("-")) {
+      throw new Error(`unknown option ${arg}`)
+    } else positional.push(arg)
+  }
+  if (positional.length > 2) throw new Error("expected at most two positional paths")
+  if (options.schedule && options.results && positional.length) throw new Error("unexpected positional path beside --schedule and --results")
+  const open = [options.schedule ? null : "schedule", options.results ? null : "results"].filter(Boolean)
+  if (positional.length > open.length) throw new Error("too many positional paths")
+  positional.forEach((value, index) => {
+    options[open[index]] = value
+  })
+  if (!options.schedule || !options.results) throw new Error("both a schedule and a results file are required")
+  return options
+}
+
+function readJson(path, label) {
+  try {
+    return JSON.parse(readFileSync(path, "utf8"))
+  } catch (error) {
+    throw new Error(`cannot read ${label} ${path}: ${error.message}`)
+  }
+}
+
+try {
+  const parsed = parse(process.argv.slice(2))
+  if (parsed.help) {
+    process.stdout.write(USAGE)
+    process.exitCode = 0
+  } else {
+    const schedule = readJson(parsed.schedule, "schedule")
+    const results = readJson(parsed.results, "results")
+    const report = gradeSchedule(schedule, results)
+    process.stdout.write(`${JSON.stringify(report, null, 2)}\n`)
+    process.exitCode = report.pass ? 0 : 1
+  }
+} catch (error) {
+  process.stderr.write(`evals-beta-score: ${error?.message ?? String(error)}\n`)
+  process.stderr.write(USAGE)
+  process.exitCode = 2
+}

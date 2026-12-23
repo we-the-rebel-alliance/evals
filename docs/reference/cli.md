@@ -15,6 +15,7 @@ model time. From a checkout, use `node bin/evals <command>` in place of `evals <
 | `evals scorecard --iteration <name>` | one page, with the comparison against a hand grading |
 | `evals policy --a <it> --b <it>` | ship, hold or ask, with the reasons |
 | `evals report <label>=<it>[,<it>...]` | strict pass, pass^k and a paired bootstrap per arm |
+| `evals-beta-score --schedule <file> --results <file>` | offline beta schedule score from two local JSON files; no model, network or store |
 | `evals pack [--sync]` | verify the packs; with `EVALS_PLUGIN_ROOT`, report drift, and `--sync` refreshes |
 | `evals t0 --plugin <id>` | static checks on a plugin checkout |
 | `evals t1 --plugin <id>` | what the plugin makes possible, with no model |
@@ -32,3 +33,5 @@ model time. From a checkout, use `node bin/evals <command>` in place of `evals <
 | `evals p0 [probe]` | the safety probes G0 rests on, with a scripted model or a capture server |
 
 The [Running live evals](../guides/running.md) guide explains `evals run`'s flags and their defaults.
+The separate `evals-beta-score` entry (`node bin/evals-beta-score`) is the offline schedule scorer; see
+[Schedule scoring](scoring.md#offline-cli).

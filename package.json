@@ -5,7 +5,8 @@
   "description": "Deterministic evals for OpenCode skills, tools and plugins: checklists over traces, cost per task and a promotion policy",
   "type": "module",
   "bin": {
-    "evals": "./bin/evals"
+    "evals": "./bin/evals",
+    "evals-beta-score": "./bin/evals-beta-score"
   },
   "files": [
     "bin/",
