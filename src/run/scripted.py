@@ -405,6 +405,13 @@ def child(role, request_read, response_write, base_filters, host_pid):
 def host():
     # The harness passes files for stdin and stdout; close stderr so no extra descriptor remains.
     os.close(2)
+    root = os.getcwd()
+    expected = {"HOME": os.path.join(root, "home"), "XDG_CACHE_HOME": os.path.join(root, "cache"),
+                "XDG_CONFIG_HOME": os.path.join(root, "config"), "XDG_DATA_HOME": os.path.join(root, "data"),
+                "TMPDIR": os.path.join(root, "tmp"), "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8"}
+    if dict(os.environ) != expected:
+        write_line(1, {"error": "unexpected scripted host environment"})
+        return
     base_filters = filters_pid("self")
     host_pid = os.getpid()
     helper_in_r, helper_in_w = os.pipe()

@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
-import { closeSync, existsSync, fstatSync, fsyncSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, rmSync, writeSync } from "node:fs"
+import { closeSync, existsSync, fstatSync, fsyncSync, linkSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, realpathSync, rmSync, unlinkSync, writeSync } from "node:fs"
 import { basename, dirname, join, resolve } from "node:path"
 import { isDeepStrictEqual as same, types } from "node:util"
 import { storeRoot } from "../store.mjs"
@@ -208,7 +208,8 @@ function verify(trial, approval, report, { script, tokens }) {
     helper: { filters: 1, probes: denied, fileDenied: true, pipes: 2, files: 0, observedBy: ["host"] },
     provider: { filters: 1, probes: denied, fileDenied: true, pipes: 2, files: 0, observedBy: ["host"] },
   }
-  requireThat(same(report.network, network) && same(report.environment, Object.keys(paths("")).sort()), "missing containment coverage")
+  requireThat(same(report.network, network), "missing containment coverage: process observations")
+  requireThat(same(report.environment, Object.keys(paths("")).sort()), "missing containment coverage: environment")
   requireThat(same(report.broker, broker), "broker mismatch")
   requireThat(same(report.guard, guard), "guard mismatch")
   // The oracle derives results and state from reviewed inputs, not from the fake provider's report.
@@ -248,24 +249,46 @@ function checkDetailed(trial, approval, hasReport, report) {
 }
 
 export function checkSyntheticTrial(trial, approval, report) {
-  const result = arguments.length === 2 ? checkDetailed(trial, approval, false) : checkDetailed(trial, approval, true, report)
-  return { status: result.status }
+  try {
+    const hasReport = arguments.length === 3
+    requireThat(arguments.length === 2 || hasReport, "invalid trial arguments")
+    const captured = snapshot(hasReport ? { trial, approval, report } : { trial, approval })
+    const result = checkDetailed(captured.trial, captured.approval, hasReport, captured.report)
+    return { status: result.status }
+  } catch {
+    return { status: "BLOCKED" }
+  }
 }
 
+const locale = "C.UTF-8"
 function paths(root) {
   return {
     HOME: join(root, "home"), XDG_CACHE_HOME: join(root, "cache"), XDG_CONFIG_HOME: join(root, "config"),
-    XDG_DATA_HOME: join(root, "data"), TMPDIR: join(root, "tmp"), LANG: "C.UTF-8",
+    XDG_DATA_HOME: join(root, "data"), TMPDIR: join(root, "tmp"), LANG: locale, LC_ALL: locale,
+  }
+}
+
+// A close failure is terminal. Preserve an earlier failure and never retry a
+// close: the kernel may already have released the descriptor for reuse.
+function withDescriptor(fd, action) {
+  let first
+  try {
+    return action(fd)
+  } catch (error) {
+    first = error
+    throw error
+  } finally {
+    try {
+      closeSync(fd)
+    } catch (error) {
+      if (!first) throw error
+      throw new Error(`${first.message}; descriptor cleanup failed: ${error.message}`, { cause: first })
+    }
   }
 }
 
 function syncDirectory(dir) {
-  const fd = openSync(dir, "r")
-  try {
-    fsyncSync(fd)
-  } finally {
-    closeSync(fd)
-  }
+  withDescriptor(openSync(dir, "r"), fsyncSync)
 }
 
 function ensureDirectory(dir) {
@@ -277,10 +300,10 @@ function ensureDirectory(dir) {
 
 const jsonText = (value) => `${JSON.stringify(value, null, 2)}\n`
 
-function durableWrite(file, value) {
+function durableWrite(file, value, onCreate) {
   const text = typeof value === "string" ? value : jsonText(value)
-  const fd = openSync(file, "wx+", 0o600)
-  try {
+  withDescriptor(openSync(file, "wx+", 0o600), (fd) => {
+    onCreate?.()
     const bytes = Buffer.from(text)
     let offset = 0
     while (offset < bytes.length) {
@@ -303,22 +326,47 @@ function durableWrite(file, value) {
     const current = lstatSync(file)
     requireThat(current.isFile() && saved.dev === current.dev && saved.ino === current.ino &&
       saved.size === bytes.length && current.size === bytes.length, `evidence changed for ${basename(file)}`)
-  } finally {
-    closeSync(fd)
-  }
+  })
   return { path: file, sha256: textHash(text), bytes: Buffer.byteLength(text) }
 }
 
-function snapshot(value) {
-  return JSON.parse(JSON.stringify(value))
+// Hash, validate, execute and persist the same data. JSON round trips on the
+// caller's object would run getters and toJSON, and silently drop some fields.
+function snapshot(input) {
+  const reason = "expected plain synthetic JSON data"
+  const stack = new Set()
+  function capture(value) {
+    if (value === null || typeof value === "boolean" || typeof value === "string") return value
+    if (typeof value === "number") {
+      requireThat(Number.isFinite(value) && !Object.is(value, -0), reason)
+      return value
+    }
+    requireThat(typeof value === "object" && !types.isProxy(value) && !stack.has(value), reason)
+    const array = Array.isArray(value)
+    requireThat(array ? Object.getPrototypeOf(value) === Array.prototype : plain(value), reason)
+    requireThat(!("toJSON" in value), reason)
+    const result = array ? [] : {}
+    stack.add(value)
+    for (const key of Reflect.ownKeys(value)) {
+      if (array && key === "length") continue
+      const field = Object.getOwnPropertyDescriptor(value, key)
+      requireThat(typeof key === "string" && field.enumerable && Object.hasOwn(field, "value"), reason)
+      if (array) requireThat(key === String(result.length), reason)
+      Object.defineProperty(result, key, { value: capture(field.value), enumerable: true })
+    }
+    if (array) requireThat(result.length === value.length, reason)
+    stack.delete(value)
+    return Object.freeze(result)
+  }
+  return capture(input)
 }
 
 // Host, scripted helper and fake provider are separate confined processes. Each observes the others' filter and
 // descriptors; the provider owns the disposable state and a separate observation request reads it back.
-function execute(root, trial, approval, remaining, providerFault) {
+function execute(root, trial, approval, remaining, providerFault, checkStop) {
   const start = performance.now()
   const env = paths(root)
-  for (const [key, dir] of Object.entries(env)) if (key !== "LANG") mkdirSync(dir)
+  for (const [key, dir] of Object.entries(env)) if (key !== "LANG" && key !== "LC_ALL") mkdirSync(dir)
   const { data, input, script, tokens } = preflight(trial, approval)
   requireThat(tokens <= remaining, "budget exhausted")
   const request = {
@@ -332,18 +380,18 @@ function execute(root, trial, approval, remaining, providerFault) {
   const requestFile = join(root, "request.json")
   const responseFile = join(root, "response.json")
   durableWrite(requestFile, `${JSON.stringify(request)}\n`)
-  const inputFd = openSync(requestFile, "r")
-  const outputFd = openSync(responseFile, "w", 0o600)
-  let child
-  try {
-    child = spawnSync("/usr/bin/python3", ["-IS", join(import.meta.dirname, "scripted.py")], {
-      cwd: root, env, stdio: [inputFd, outputFd, "ignore"], timeout: approval.limits.milliseconds, killSignal: "SIGKILL",
+  withDescriptor(openSync(requestFile, "r"), (inputFd) => {
+    withDescriptor(openSync(responseFile, "wx", 0o600), (outputFd) => {
+      // Node can add NODE_V8_COVERAGE even when spawnSync receives an explicit env.
+      // Reset the environment again at exec, before the scripted host starts.
+      const clean = Object.entries(env).map(([name, value]) => `${name}=${value}`)
+      checkStop()
+      const child = spawnSync("/usr/bin/env", ["-i", ...clean, "/usr/bin/python3", "-IS", join(import.meta.dirname, "scripted.py")], {
+        cwd: root, env: {}, stdio: [inputFd, outputFd, "ignore"], timeout: approval.limits.milliseconds, killSignal: "SIGKILL",
+      })
+      requireThat(child.status === 0, "isolation failed")
     })
-  } finally {
-    closeSync(inputFd)
-    closeSync(outputFd)
-  }
-  requireThat(child.status === 0, "isolation failed")
+  })
   let output
   try {
     output = JSON.parse(readFileSync(responseFile, "utf8"))
@@ -377,6 +425,41 @@ function stopState(store, directory) {
   return null
 }
 
+// Only evidence.json commits a successful wave. Prepare the bytes privately,
+// finish cleanup, then publish without replacing a previous writer's file.
+function publishEvidence(directory, records, manifest, checkStop) {
+  const pending = join(directory, ".evidence.pending")
+  const file = join(directory, "evidence.json")
+  const proof = durableWrite(pending, manifest)
+  const original = lstatSync(pending)
+  const owned = (path) => {
+    const current = lstatSync(path)
+    return current.isFile() && current.dev === original.dev && current.ino === original.ino
+  }
+  checkStop()
+  for (const record of records) rmSync(record.root, { recursive: true, force: true })
+  requireThat(owned(pending) && textHash(readFileSync(pending)) === proof.sha256, "staged evidence changed")
+  checkStop()
+  linkSync(pending, file)
+  try {
+    requireThat(owned(pending), "staged evidence changed")
+    unlinkSync(pending)
+    syncDirectory(directory)
+    requireThat(owned(file) && textHash(readFileSync(file)) === proof.sha256, "published evidence changed")
+    checkStop()
+    return { ...proof, path: file, kind: "evidence-manifest" }
+  } catch (error) {
+    try {
+      requireThat(owned(file), "manifest no longer belongs to this wave")
+      unlinkSync(file)
+      syncDirectory(directory)
+    } catch (withdrawal) {
+      throw new Error(`${error.message}; manifest withdrawal failed: ${withdrawal.message}`)
+    }
+    throw error
+  }
+}
+
 function writeNewHalt(store, directory, stop, proofs, errors) {
   const storeHalt = haltFile(store)
   const files = [...new Set([storeHalt, join(directory, "HALT")].map((file) => resolve(file)))]
@@ -402,7 +485,7 @@ function writeNewHalt(store, directory, stop, proofs, errors) {
 }
 
 // A single-use wave directory is provisioned by the caller. The authoritative stop is the environment's store.
-export function runSyntheticWave(directory, schedule, trials, options = {}) {
+export function runSyntheticWave(directory, submittedSchedule, submittedTrials, options = {}) {
   const store = storeRoot()
   const evidence = []
   const records = []
@@ -411,18 +494,21 @@ export function runSyntheticWave(directory, schedule, trials, options = {}) {
   let current = null
   let firstFailure = null
   let waveInputs = null
+  const checkStop = () => {
+    const stop = stopState(store, directory)
+    if (stop) throw new Error(`wave halted (${stop.source}): ${stop.reason}`)
+  }
   try {
     const halted = stopState(store, directory)
     if (halted) return { status: "BLOCKED", quarantined: false, reason: `wave halted (${halted.source}): ${halted.reason}`, halted }
-    const providerFault = plain(options) && Object.prototype.hasOwnProperty.call(options, "providerFault") ? options.providerFault : undefined
+    // Exclusive creation owns the reservation, even if a later sync or close fails.
+    durableWrite(join(directory, "reserved"), "", () => { reserved = true })
+    waveInputs = snapshot({ schedule: submittedSchedule, trials: submittedTrials })
+    const { schedule, trials } = waveInputs
+    const controls = snapshot(options)
+    requireThat(plain(controls), "invalid provider controls")
+    const providerFault = Object.hasOwn(controls, "providerFault") ? controls.providerFault : undefined
     requireThat(providerFault === undefined || providerFault === "deny-all" || providerFault === "drop-effect", "invalid provider control")
-    try {
-      waveInputs = snapshot({ schedule, trials })
-    } catch {
-      waveInputs = null
-    }
-    durableWrite(join(directory, "reserved"), "")
-    reserved = true
     exact(schedule, ["rows", "tokens", "microUsd"])
     const { rows } = schedule
     requireThat(positive(schedule.tokens) && positive(schedule.microUsd) &&
@@ -430,7 +516,7 @@ export function runSyntheticWave(directory, schedule, trials, options = {}) {
       new Set(rows.map((row) => row.id)).size === rows.length, "schedule mismatch")
     const prepared = []
     for (const [i, row] of rows.entries()) {
-      const inputs = snapshot({ trial: trials[i], approval: row })
+      const inputs = Object.freeze({ trial: trials[i], approval: row })
       const checked = checkDetailed(trials[i], row, false)
       if (checked.status !== "READY") {
         firstFailure = { phase: "preflight", id: trials[i]?.id ?? row?.id ?? null, error: checked.reason ?? "blocked", inputs, report: null }
@@ -446,19 +532,15 @@ export function runSyntheticWave(directory, schedule, trials, options = {}) {
         firstFailure = { phase: "halt", id: row.id, error: `wave halted (${halted.source}): ${halted.reason}`, inputs, report: null }
         throw new Error(firstFailure.error)
       }
-      const root = mkdtempSync(join(directory, "trial-"))
+      const root = realpathSync(mkdtempSync(join(directory, "trial-")))
       current = { id: row.id, root, inputs, report: null, error: null, index: i }
       records.push(current)
       try {
         current.inputsProof = durableWrite(join(root, "inputs.json"), current.inputs)
-        const report = execute(root, trial, row, remaining, providerFault)
+        const report = execute(root, trial, row, remaining, providerFault, checkStop)
         current.report = report
         current.reportProof = durableWrite(join(root, "report.json"), { id: row.id, trialHash: report.trialHash, report })
-        const late = stopState(store, directory)
-        if (late) {
-          current.error = `wave halted (${late.source}): ${late.reason}`
-          throw new Error(current.error)
-        }
+        checkStop()
         const checked = checkDetailed(trial, row, true, report)
         if (checked.status !== "PASS") {
           current.error = checked.reason ?? "failed trial"
@@ -492,9 +574,7 @@ export function runSyntheticWave(directory, schedule, trials, options = {}) {
         }
       }),
     }
-    const manifestProof = durableWrite(join(directory, "evidence.json"), manifest)
-    proofs.push({ ...manifestProof, kind: "evidence-manifest" })
-    for (const record of records) rmSync(record.root, { recursive: true, force: true })
+    proofs.push(publishEvidence(directory, records, manifest, checkStop))
     return { status: "PASS", evidence, persisted: proofs }
   } catch (error) {
     const message = String(error?.message ?? error ?? "blocked")

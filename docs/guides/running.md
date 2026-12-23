@@ -24,7 +24,7 @@ inference.
 
 Run `node --test test/synthetic.test.mjs` for the offline controls. They use fresh
 temporary stores and environments and never read or write the real store. They
-need Linux, procfs with filter counts, system Python 3 and libseccomp 2. Missing
+need Linux, procfs with filter counts, `/usr/bin/env`, system Python 3 and libseccomp 2. Missing
 instrumentation blocks the wave. The example in
 `fixtures/beta/isolation/example.mjs` uses invented decision references solely
 for tests.
@@ -37,19 +37,28 @@ for tests.
   check. Only accept reports collected by the trusted runner.
 * `runSyntheticWave(directory, schedule, trials, options)` takes a private,
   single-use **offline fixture directory**, an independently reviewed schedule
-  and ordered trial objects. The authoritative store is resolved from the
+  and ordered trial objects. Use plain JSON data for schedules, trials, controls
+  and observed reports. The runner captures and freezes the data before hashing,
+  checking or executing it. Accessors, custom serialisers, hidden properties,
+  proxies, cycles, sparse arrays and lossy numeric values block the wave. The
+  runner records a refusal without copying any unsafe input into the evidence.
+  The authoritative store is resolved from the
   process environment (`EVALS_STORE`), never from caller options or a
-  caller-chosen wave directory. It reserves once, checks complete coverage
-  before launch and runs serially. Success persists each trial input and report
-  under `evidence/` and the proof manifest `evidence.json`, with file and
-  directory syncing and read-back proof, before removing trial work, and returns
-  `PASS` with `evidence` and `persisted` proofs. A breach stops launches,
+  caller-chosen wave directory. The wave owns its reservation as soon as it
+  creates `reserved`. A later write, sync or close failure stops the wave.
+  The runner checks complete coverage before launch and runs serially.
+  It writes and syncs each trial input and report under `evidence/` and reads
+  back the staged manifest. Only after cleaning up trial work does it publish
+  `evidence.json`. It checks both stop locations immediately before launch and
+  before and after publication. A late stop withdraws the manifest. Accept only
+  a returned `PASS` with matching `evidence` and `persisted` proofs and no
+  current stop. A pending file never authorises a pass. A breach stops launches,
   withholds results and writes a new `HALT` only if none exists, leaving every
   prior `HALT` unchanged. Failure keeps the first failure with its inputs and
   report, per-trial records under `quarantine/records/`, the manifest
-  `quarantine/wave.json`, the same evidence in the new `HALT`, and the trial
-  work directories. Persistence errors are returned in the blocked reason and
-  proofs rather than swallowed. The `providerFault` option exists only for the
+  `quarantine/wave.json`, the same evidence in the new `HALT`, and any trial
+  work directories still present. The blocked result reports persistence and
+  withdrawal errors. The `providerFault` option exists only for the
   runner self-test controls. Never use a live store here.
 
 The schedule has positive integer `tokens` and `microUsd` ceilings and one row
@@ -78,7 +87,9 @@ request case must fail, and the dropped effect must fail the state oracle.
 
 The scripted boundary runs three separate confined processes: host, scripted
 model helper and fake provider. Each gets fresh directories and an explicit
-environment. Each role observes another role's added kernel filter and
+environment. Before starting the participants the script checks every environment
+name and value against the temporary directories and fixed locale. Each role
+observes another role's added kernel filter and
 descriptors through procfs, and each probes socket families and file opens
 directly. The syscall allowlist excludes network syscalls, file opens and
 process creation. The report requires complete independent observations for all

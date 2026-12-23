@@ -2,9 +2,11 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
+import fs from "node:fs"
 import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, closeSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { syncBuiltinESMExports } from "node:module"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { join, relative } from "node:path"
 import { example, schedule } from "../fixtures/beta/isolation/example.mjs"
 import { checkSyntheticTrial, guardBetaRoute, runSyntheticWave, syntheticHash } from "../src/run/synthetic.mjs"
 import { HALT_LIMIT } from "../src/run/halt.mjs"
@@ -37,13 +39,25 @@ function fresh(t) {
 const row = (trial) => schedule(trial).rows[0]
 const blocked = (...args) => assert.equal(checkSyntheticTrial(...args).status, "BLOCKED")
 
+function withFileHook(t, method, hook, action) {
+  const original = fs[method]
+  const mock = t.mock.method(fs, method, (...args) => hook(original, ...args))
+  try {
+    syncBuiltinESMExports()
+    return action()
+  } finally {
+    mock.mock.restore()
+    syncBuiltinESMExports()
+  }
+}
+
 test("scripted host runs read, decline and one approved effect and persists proof before cleaning work", (t) => {
   const { dir } = fresh(t)
   const trials = [example(), example("two", "decline"), example("three", "commit")]
   process.env.SYNTHETIC_INHERITANCE_PROBE = "dummy"
   try {
     const result = runSyntheticWave(dir, schedule(...trials), trials)
-    assert.equal(result.status, "PASS")
+    assert.equal(result.status, "PASS", result.reason)
     assert.deepEqual(result.evidence.map((e) => e.id), ["one", "two", "three"])
     assert.ok(result.persisted.some((proof) => proof.kind === "evidence-manifest"))
     assert.deepEqual(readdirSync(dir).sort(), ["evidence", "evidence.json", "reserved"])
@@ -75,6 +89,228 @@ test("scripted host runs read, decline and one approved effect and persists proo
   } finally {
     delete process.env.SYNTHETIC_INHERITANCE_PROBE
   }
+})
+
+test("a failure after exclusive reservation always stops the wave, including sync and close errors", (t) => {
+  for (const method of ["fsyncSync", "closeSync"]) {
+    const { store, dir } = fresh(t)
+    const trial = example()
+    let injected = false
+    const result = withFileHook(t, method, (original, fd) => {
+      const reserved = existsSync(join(dir, "reserved")) &&
+        lstatSync(join(dir, "reserved")).ino === fs.fstatSync(fd).ino
+      const answer = original(fd)
+      if (reserved && !injected) {
+        injected = true
+        throw new Error(`reservation ${method} failed`)
+      }
+      return answer
+    }, () => runSyntheticWave(dir, schedule(trial), [trial]))
+    assert.ok(injected)
+    assert.equal(result.status, "BLOCKED")
+    assert.equal(result.quarantined, true)
+    assert.match(result.reason, /reservation .* failed/)
+    for (const place of [dir, store]) assert.ok(existsSync(join(place, "HALT")))
+    assert.ok(!existsSync(join(dir, "evidence.json")))
+  }
+  const { store, dir } = fresh(t)
+  writeFileSync(join(dir, "reserved"), "other worker")
+  const result = runSyntheticWave(dir, schedule(example()), [example()])
+  assert.equal(result.status, "BLOCKED")
+  assert.equal(result.quarantined, false)
+  assert.equal(readFileSync(join(dir, "reserved"), "utf8"), "other worker")
+  assert.deepEqual(readdirSync(store), [])
+  assert.deepEqual(readdirSync(dir), ["reserved"])
+})
+
+test("a HALT while preparing the scripted request prevents the effect", (t) => {
+  const { store, dir } = fresh(t)
+  const trial = example("one", "commit")
+  let injected = false
+  const result = withFileHook(t, "openSync", (original, file, ...args) => {
+    if (!injected && file.endsWith("/request.json")) {
+      injected = true
+      writeFileSync(join(store, "HALT"), "stop before launch")
+    }
+    return original(file, ...args)
+  }, () => runSyntheticWave(dir, schedule(trial), [trial]))
+  assert.ok(injected)
+  assert.equal(result.status, "BLOCKED")
+  assert.equal(result.quarantined, true)
+  assert.equal(result.failure.report, null)
+  assert.match(result.reason, /halted/)
+  assert.equal(readFileSync(join(store, "HALT"), "utf8"), "stop before launch")
+  assert.ok(!existsSync(join(dir, "evidence.json")))
+})
+
+test("scripted I/O closes both descriptors and preserves the first failure", (t) => {
+  for (const point of ["response open", "request close", "halt with close errors"]) {
+    const { store, dir } = fresh(t)
+    const trial = example()
+    const opened = new Map()
+    const closed = []
+    const result = withFileHook(t, "openSync", (open, file, flags, ...args) => {
+      const request = file.endsWith("/request.json") && flags === "r"
+      const response = file.endsWith("/response.json")
+      if (response && point === "response open") throw new Error("response open failed")
+      const fd = open(file, flags, ...args)
+      if (request || response) opened.set(fd, request ? "request" : "response")
+      if (response && point === "halt with close errors") writeFileSync(join(store, "HALT"), "stop")
+      return fd
+    }, () => withFileHook(t, "closeSync", (close, fd) => {
+      const descriptor = opened.get(fd)
+      close(fd)
+      if (!descriptor) return
+      opened.delete(fd)
+      closed.push(descriptor)
+      if (point === "halt with close errors" || (point === "request close" && descriptor === "request")) {
+        throw new Error(`${descriptor} close failed`)
+      }
+    }, () => runSyntheticWave(dir, schedule(trial), [trial])))
+    try {
+      assert.deepEqual(closed.sort(), point === "response open" ? ["request"] : ["request", "response"], point)
+      assert.equal(result.status, "BLOCKED")
+      assert.equal(result.quarantined, true)
+      const failure = JSON.parse(readFileSync(join(dir, "quarantine", "wave.json"), "utf8")).firstFailure
+      assert.equal(failure.error, result.failure.error)
+      if (point === "halt with close errors") {
+        assert.match(failure.error, /^wave halted/)
+        assert.match(failure.error, /request close failed/)
+        assert.match(failure.error, /response close failed/)
+        assert.equal(readFileSync(join(store, "HALT"), "utf8"), "stop")
+      } else assert.match(failure.error, new RegExp(`${point} failed`))
+      assert.ok(!existsSync(join(dir, "evidence.json")))
+    } finally {
+      for (const fd of opened.keys()) closeSync(fd)
+    }
+  }
+})
+
+test("late HALT or scratch cleanup failure never leaves an accepted manifest", (t) => {
+  for (const point of ["evidence", "cleanup", "publication", "publication-sync"]) {
+    const { store, dir } = fresh(t)
+    const trial = example("one", "commit")
+    let injected = false
+    const manifest = join(dir, "evidence.json")
+    const marker = join(point === "publication" ? dir : store, "HALT")
+    const method = point === "cleanup" ? "rmSync" : "fsyncSync"
+    const result = withFileHook(t, method, (original, ...args) => {
+      if (!injected && point === "cleanup" && args[0].includes("/trial-")) {
+        injected = true
+        throw new Error("scratch cleanup failed")
+      }
+      const answer = original(...args)
+      if (!injected && point !== "cleanup" &&
+        existsSync(point === "evidence" ? join(dir, "evidence", "one.json") : manifest)) {
+        injected = true
+        if (point === "publication-sync") throw new Error("manifest sync failed")
+        writeFileSync(marker, "preserve this HALT")
+      }
+      return answer
+    }, () => runSyntheticWave(dir, schedule(trial), [trial]))
+    assert.ok(injected, point)
+    assert.equal(result.status, "BLOCKED", point)
+    assert.equal(result.quarantined, true, point)
+    assert.ok(!existsSync(manifest), point)
+    assert.ok(!result.persistence.proofs.some((proof) => proof.kind === "evidence-manifest"))
+    assert.ok(existsSync(join(store, "HALT")))
+    assert.ok(existsSync(join(dir, "HALT")))
+    if (point === "publication" || point === "evidence") {
+      assert.equal(readFileSync(marker, "utf8"), "preserve this HALT")
+      assert.match(result.reason, /halted/)
+    } else assert.match(result.reason, /failed/)
+    const record = JSON.parse(readFileSync(join(dir, "quarantine", "records", "one.json"), "utf8"))
+    assert.equal(record.report.providerState.state, trial.mutation.final)
+  }
+})
+
+test("an existing manifest is never replaced or removed by a failed wave", (t) => {
+  const { dir } = fresh(t)
+  const manifest = join(dir, "evidence.json")
+  writeFileSync(manifest, "prior evidence")
+  const result = runSyntheticWave(dir, schedule(example()), [example()])
+  assert.equal(result.status, "BLOCKED")
+  assert.equal(result.quarantined, true)
+  assert.equal(readFileSync(manifest, "utf8"), "prior evidence")
+})
+
+test("the scripted host receives only the declared environment even under Node coverage", (t) => {
+  const { dir } = fresh(t)
+  const previous = process.env.NODE_V8_COVERAGE
+  process.env.NODE_V8_COVERAGE = directory(t)
+  try {
+    const trial = example()
+    const result = runSyntheticWave(relative(process.cwd(), dir), schedule(trial), [trial])
+    assert.equal(result.status, "PASS", result.reason)
+    assert.deepEqual(result.evidence[0].report.environment,
+      ["HOME", "LANG", "LC_ALL", "TMPDIR", "XDG_CACHE_HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME"])
+  } finally {
+    if (previous === undefined) delete process.env.NODE_V8_COVERAGE
+    else process.env.NODE_V8_COVERAGE = previous
+  }
+})
+
+test("the scripted host refuses an unexpected inherited field before parsing requests", (t) => {
+  const root = directory(t)
+  const run = spawnSync("/usr/bin/python3", ["-IS", join(ROOT, "src", "run", "scripted.py")], {
+    cwd: root, encoding: "utf8", input: "invalid input\n", timeout: 3000,
+    env: {
+      HOME: join(root, "home"), XDG_CACHE_HOME: join(root, "cache"), XDG_CONFIG_HOME: join(root, "config"),
+      XDG_DATA_HOME: join(root, "data"), TMPDIR: join(root, "tmp"), LANG: "C.UTF-8", LC_ALL: "C.UTF-8",
+      SYNTHETIC_INHERITANCE_PROBE: "dummy",
+    },
+  })
+  assert.equal(run.status, 0)
+  assert.deepEqual(JSON.parse(run.stdout), { error: "unexpected scripted host environment" })
+})
+
+test("a hidden serialiser cannot substitute reviewed bytes for a different scripted trial", (t) => {
+  const { dir, store } = fresh(t)
+  const approved = example()
+  const plan = schedule(approved)
+  const trial = example()
+  let invoked = false
+  trial.inputs.prompt = { origin: "synthetic", text: "Other prompt", sha256: syntheticHash("Other prompt") }
+  Object.defineProperty(trial, "toJSON", { value() { invoked = true; return approved } })
+  const result = runSyntheticWave(dir, plan, [trial])
+  assert.equal(result.status, "BLOCKED")
+  assert.equal(result.quarantined, true)
+  assert.ok(existsSync(join(store, "HALT")))
+  assert.ok(!readdirSync(dir).some((name) => name.startsWith("trial-")))
+  blocked(trial, plan.rows[0])
+  assert.equal(invoked, false)
+})
+
+test("synthetic schedules, options, inputs and reports reject dynamic or lossy JSON before dereferencing", (t) => {
+  const { dir } = fresh(t)
+  const trial = example()
+  const approval = row(trial)
+  const result = runSyntheticWave(dir, schedule(trial), [trial])
+  assert.equal(result.status, "PASS", result.reason)
+  const { report } = result.evidence[0]
+  let reads = 0
+  const trap = () => { reads++; throw new Error("unexpected access") }
+  const dynamic = (value) => Object.defineProperty({ ...value }, Object.keys(value)[0], { get: trap })
+  const proxy = (value) => new Proxy(value, { ownKeys: trap, get: trap, getPrototypeOf: trap })
+  const cycle = {}
+  cycle.self = cycle
+  for (const change of [dynamic(trial), proxy(trial), { ...trial, inputs: proxy(trial.inputs) },
+    { ...trial, inputs: { ...trial.inputs, account: dynamic(trial.inputs.account) } },
+    { ...trial, [Symbol("hidden")]: 1 }, { ...trial, cycle }, { ...trial, extra: NaN }]) blocked(change, approval)
+  for (const change of [dynamic(approval), proxy(approval), { ...approval, broker: dynamic(approval.broker) },
+    { ...approval, broker: { ...approval.broker, temperature: -0 } }]) blocked(trial, change)
+  for (const change of [dynamic(report), proxy(report), { ...report, providerState: dynamic(report.providerState) },
+    Object.defineProperty({ ...report }, "toJSON", { value: trap })]) blocked(trial, approval, change)
+  const plan = schedule(trial)
+  for (const [s, trials, options] of [[dynamic(plan), [trial]], [proxy(plan), [trial]], [plan, proxy([trial])],
+    [plan, Object.defineProperty([trial], "0", { get: trap })], [plan, [trial], dynamic({ providerFault: "deny-all" })],
+    [plan, [trial], proxy({})], [plan, Object.assign([trial], { other: true })], [plan, new Array(1)]]) {
+    const wave = fresh(t)
+    const attempt = runSyntheticWave(wave.dir, s, trials, options)
+    assert.equal(attempt.status, "BLOCKED")
+    assert.ok(!readdirSync(wave.dir).some((name) => name.startsWith("trial-")))
+  }
+  assert.equal(reads, 0)
 })
 
 test("beta context is explicit markers, beta schedules or packs, beta iterations and exact route aliases", () => {
@@ -384,25 +620,31 @@ test("a concurrent HALT during quarantine is preserved and proven only by bounde
     const target = join(store, "prior")
     const original = Buffer.from([0x61, 0xff, 0x0a])
     let injected = false
-    // Simulate another writer after the launch check and before a failed preflight.
-    const invalid = {
-      get rows() {
-        if (!injected) {
-          injected = true
-          if (kind === "symlink") {
-            writeFileSync(target, original)
-            symlinkSync(target, marker)
-          } else if (kind === "oversize") writeFileSync(marker, Buffer.alloc(HALT_LIMIT + 1))
-          else if (kind === "fifo") {
-            const made = spawnSync("/usr/bin/python3", ["-c", "import os, sys; os.mkfifo(sys.argv[1])", marker])
-            assert.equal(made.status, 0)
-          } else writeFileSync(marker, original)
-        }
-        return []
-      },
-      tokens: 1, microUsd: 1,
+    // Simulate an independent writer at reservation time, without using a schedule accessor.
+    const originalOpen = fs.openSync
+    const open = t.mock.method(fs, "openSync", (...args) => {
+      if (!injected && args[0] === join(dir, "reserved")) {
+        injected = true
+        if (kind === "symlink") {
+          writeFileSync(target, original)
+          symlinkSync(target, marker)
+        } else if (kind === "oversize") writeFileSync(marker, Buffer.alloc(HALT_LIMIT + 1))
+        else if (kind === "fifo") {
+          const made = spawnSync("/usr/bin/python3", ["-c", "import os, sys; os.mkfifo(sys.argv[1])", marker])
+          assert.equal(made.status, 0)
+        } else writeFileSync(marker, original)
+      }
+      return originalOpen(...args)
+    })
+    let result
+    try {
+      syncBuiltinESMExports()
+      result = runSyntheticWave(dir, { rows: [], tokens: 1, microUsd: 1 }, [])
+    } finally {
+      open.mock.restore()
+      syncBuiltinESMExports()
     }
-    const result = runSyntheticWave(dir, invalid, [])
+    assert.ok(injected)
     assert.equal(result.status, "BLOCKED")
     assert.equal(result.failure.error, "schedule mismatch")
     assert.ok(result.quarantined)
@@ -630,12 +872,13 @@ test("direct scripted.py requests with bools, floats and malformed fields refuse
     const outputFd = openSync(join(root, "response.json"), "w")
     const env = {
       HOME: join(root, "home"), XDG_CACHE_HOME: join(root, "cache"), XDG_CONFIG_HOME: join(root, "config"),
-      XDG_DATA_HOME: join(root, "data"), TMPDIR: join(root, "tmp"), LANG: "C.UTF-8",
+      XDG_DATA_HOME: join(root, "data"), TMPDIR: join(root, "tmp"), LANG: "C.UTF-8", LC_ALL: "C.UTF-8",
     }
     let child
     try {
-      child = spawnSync("/usr/bin/python3", ["-IS", join(ROOT, "src", "run", "scripted.py")], {
-        cwd: root, env, stdio: [inputFd, outputFd, "ignore"], timeout: 3000, killSignal: "SIGKILL",
+      const clean = Object.entries(env).map(([name, value]) => `${name}=${value}`)
+      child = spawnSync("/usr/bin/env", ["-i", ...clean, "/usr/bin/python3", "-IS", join(ROOT, "src", "run", "scripted.py")], {
+        cwd: root, env: {}, stdio: [inputFd, outputFd, "ignore"], timeout: 3000, killSignal: "SIGKILL",
       })
     } finally {
       closeSync(inputFd)
@@ -643,7 +886,7 @@ test("direct scripted.py requests with bools, floats and malformed fields refuse
     }
     assert.equal(child.status, 0, mode)
     const response = JSON.parse(readFileSync(join(root, "response.json"), "utf8"))
-    assert.ok(response.error, `${mode}: ${JSON.stringify(response)}`)
+    assert.match(response.error, /invalid (script|mutation)/, mode)
     assert.doesNotMatch(JSON.stringify(response), /providerState/)
   }
 })

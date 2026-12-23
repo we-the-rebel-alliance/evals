@@ -43,6 +43,8 @@ not affiliated with OpenCode or Anomaly.
 ## What it does
 
 - Write a case once in Markdown and compile it to strict JSON, so a broken case never reaches a run.
+- Exercise the beta controls offline with a frozen copy of each reviewed scripted input. Live beta
+  inference stays disabled. See [Offline beta containment](docs/guides/running.md#offline-beta-containment).
 - Run each case and trial against a real model in its own container, with the recording kept in a private store
   outside the repository.
 - Turn a recording into a trace that keeps the structure of what happened and nothing private.
