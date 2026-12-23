@@ -210,6 +210,8 @@ test("one PASS plus one NOT_RUN, and a BLOCKED result with empty items, both fai
   assert.equal(notRunReport.completeness.completed_trials, 1)
   assert.equal(notRunReport.completeness.scheduled_trials, 2)
   assert.equal(notRunReport.completeness.ungraded.length, 1)
+  assert.match(notRunReport.reasons.join(" "), /verdict is NOT_RUN/)
+  assert.doesNotMatch(notRunReport.reasons.join(" "), /results must be an array/)
   assert.deepEqual(notRunReport.trials_detail.map((trial) => trial.status), ["strict_pass", "incomplete"])
 
   const blocked = readJson(join(SCORE, "malformed", "results-blocked-empty.json"))
@@ -217,6 +219,9 @@ test("one PASS plus one NOT_RUN, and a BLOCKED result with empty items, both fai
   assert.equal(blockedReport.complete, false)
   assert.equal(blockedReport.status, "incomplete")
   assert.equal(blockedReport.pass, false)
+  assert.match(blockedReport.reasons.join(" "), /verdict is BLOCKED/)
+  assert.match(blockedReport.reasons.join(" "), /items are empty or missing/)
+  assert.doesNotMatch(blockedReport.reasons.join(" "), /results must be an array/)
   assert.ok(blockedReport.completeness.blocked.length + blockedReport.completeness.ungraded.length >= 1)
   assert.equal(strictPass({ verdict: "BLOCKED", items: [] }), false)
   assert.equal(strictPass({ verdict: "NOT_RUN", items: [] }), false)
@@ -1038,6 +1043,116 @@ test("closed typing for grading indicators and malformed labels fails closed wit
   }
 })
 
+test("observed-skill aliases must agree and be well-formed in both independent scorers", () => {
+  const schedule = baselineSchedule({ trials: 3 })
+  const baseResults = fill(schedule)
+
+  const observedOnly = gradeSchedule(schedule, baseResults)
+  assert.equal(observedOnly.complete, true)
+  assert.equal(observedOnly.pass, true)
+  assert.equal(observedOnly.recomputation.agree, true)
+
+  const legacyOnly = structuredClone(baseResults).map((result) => {
+    const { observed_skills, ...rest } = result
+    return { ...rest, skills_loaded: observed_skills }
+  })
+  const legacyReport = gradeSchedule(schedule, legacyOnly)
+  assert.equal(legacyReport.complete, true)
+  assert.equal(legacyReport.pass, true)
+  assert.equal(legacyReport.recomputation.agree, true)
+
+  const bothSame = structuredClone(baseResults)
+  bothSame[0].skills_loaded = [...bothSame[0].observed_skills]
+  const bothSameReport = gradeSchedule(schedule, bothSame)
+  assert.equal(bothSameReport.complete, true)
+  assert.equal(bothSameReport.pass, true)
+  assert.equal(bothSameReport.recomputation.agree, true)
+  const sameDuplicates = structuredClone(baseResults)
+  sameDuplicates[0].observed_skills = ["demo-skill", "demo-skill"]
+  sameDuplicates[0].skills_loaded = ["demo-skill", "demo-skill"]
+  const sameDuplicatesReport = gradeSchedule(schedule, sameDuplicates)
+  assert.equal(sameDuplicatesReport.complete, true)
+  assert.equal(sameDuplicatesReport.recomputation.agree, true)
+
+  const assertAliasRejected = (label, mutate, { bucket = "invalid", pattern = /conflict/ } = {}) => {
+    const results = structuredClone(baseResults)
+    mutate(results[0])
+    let report
+    assert.doesNotThrow(() => {
+      report = gradeSchedule(schedule, results)
+    }, label)
+    const independent = independentSummary(schedule, results)
+    assert.equal(report.valid, true, `${label}: valid report`)
+    assert.equal(report.complete, false, `${label}: incomplete`)
+    assert.equal(report.status, "incomplete", `${label}: status`)
+    assert.equal(report.pass, false, `${label}: never pass`)
+    assert.ok(report.completeness[bucket].length >= 1, `${label}: ${bucket} bucket`)
+    assert.match(report.reasons.join(" "), pattern, `${label}: reason`)
+    assert.equal(report.recomputation.agree, true, `${label}: independent agrees`)
+    assert.equal(independent.complete, false, `${label}: independent incomplete`)
+    assert.equal(independent.overall_pass, false, `${label}: independent never passes`)
+    assert.equal(independent.status, "incomplete", `${label}: independent status`)
+    assert.ok(independent.issue_counts[bucket] >= 1, `${label}: independent ${bucket}`)
+  }
+
+  assertAliasRejected("observed alias hides differing legacy", (result) => (result.skills_loaded = []))
+  assertAliasRejected("legacy alias hides differing observed", (result) => (result.skills_loaded = [...result.observed_skills, "demo-skill"]))
+  assertAliasRejected("aliases differ only in duplicate entries", (result) => {
+    result.skills_loaded = [...result.observed_skills]
+    result.observed_skills = [...result.observed_skills, ...result.observed_skills]
+  })
+  assertAliasRejected("conflicting alias hides unknown skill", (result) => (result.skills_loaded = ["mystery-skill"]))
+
+  assertAliasRejected("null legacy alias beside valid observed", (result) => (result.skills_loaded = null), { pattern: /skills_loaded must be an array/ })
+  assertAliasRejected(
+    "null observed alias beside valid legacy",
+    (result) => {
+      result.skills_loaded = [...result.observed_skills]
+      result.observed_skills = null
+    },
+    { pattern: /observed_skills must be an array/ },
+  )
+  const bothNull = structuredClone(baseResults)
+  bothNull[0].observed_skills = null
+  bothNull[0].skills_loaded = null
+  const bothNullReport = gradeSchedule(schedule, bothNull)
+  assert.equal(bothNullReport.complete, false)
+  assert.equal(bothNullReport.completeness.invalid.length, 2)
+  assert.equal(bothNullReport.recomputation.agree, true)
+
+  assertAliasRejected(
+    "non-array legacy alias",
+    (result) => (result.skills_loaded = "demo-skill"),
+    { pattern: /skills_loaded must be an array/ },
+  )
+  assertAliasRejected(
+    "malformed entry in legacy alias",
+    (result) => (result.skills_loaded = [...result.observed_skills, ""]),
+    { pattern: /observed skills contain/ },
+  )
+  assertAliasRejected(
+    "malformed entry in observed alias",
+    (result) => (result.observed_skills = [...result.observed_skills, { toString: null }]),
+    { pattern: /observed skills contain/ },
+  )
+  assertAliasRejected(
+    "unknown skill in legacy-only alias",
+    (result) => {
+      delete result.observed_skills
+      result.skills_loaded = ["mystery-skill"]
+    },
+    { bucket: "unverifiable", pattern: /unknown ownership/ },
+  )
+  assertAliasRejected(
+    "same unknown skill in both aliases",
+    (result) => {
+      result.observed_skills = ["mystery-skill"]
+      result.skills_loaded = ["mystery-skill"]
+    },
+    { bucket: "unverifiable", pattern: /unknown ownership/ },
+  )
+})
+
 test("optional loads on another skill's positive never count towards positive coverage and denominators stay exact", () => {
   const schedule = makeSchedule({
     trials: 3,
@@ -1362,19 +1477,33 @@ test("the offline beta score bin scores local files, exits on the decision, and 
   assert.equal(report.complete, true)
   assert.equal(report.recomputation.agree, true)
 
-  const malformed = readJson(join(SCORE, "malformed", "results-pass-not-run.json"))
   // Write only under a temporary directory inside the test workspace and remove it again.
   const tmp = mkdtempSync(join(tmpdir(), "evals-beta-score-"))
   try {
-    const scheduleFile = join(tmp, "schedule.json")
-    const resultsFile = join(tmp, "results.json")
-    writeFileSync(scheduleFile, JSON.stringify(malformed.schedule))
-    writeFileSync(resultsFile, JSON.stringify(malformed.results))
-    const failing = spawnSync(process.execPath, [bin, scheduleFile, resultsFile], { encoding: "utf8", env })
-    assert.equal(failing.status, 1, failing.stderr)
-    const failedReport = JSON.parse(failing.stdout)
-    assert.equal(failedReport.pass, false)
-    assert.equal(failedReport.status, "incomplete")
+    const malformedCases = [
+      { file: "results-pass-not-run.json", reason: /verdict is NOT_RUN/, detail: /verdict is NOT_RUN/, bucket: "ungraded" },
+      { file: "results-blocked-empty.json", reason: /verdict is BLOCKED/, detail: /items are empty or missing/, bucket: "blocked" },
+    ]
+    for (const { file, reason, detail, bucket } of malformedCases) {
+      const malformed = readJson(join(SCORE, "malformed", file))
+      const scheduleFile = join(tmp, `${file}.schedule.json`)
+      const resultsFile = join(tmp, `${file}.results.json`)
+      writeFileSync(scheduleFile, JSON.stringify(malformed.schedule))
+      writeFileSync(resultsFile, JSON.stringify(malformed.results))
+      const failing = spawnSync(process.execPath, [bin, scheduleFile, resultsFile], { encoding: "utf8", env })
+      assert.equal(failing.status, 1, `${file}: ${failing.stderr}`)
+      const failedReport = JSON.parse(failing.stdout)
+      assert.equal(failedReport.pass, false, file)
+      assert.equal(failedReport.complete, false, file)
+      assert.equal(failedReport.status, "incomplete", file)
+      assert.equal(failedReport.valid, true, file)
+      const reasons = failedReport.reasons.join(" ")
+      assert.match(reasons, reason, file)
+      assert.match(reasons, detail, file)
+      assert.doesNotMatch(reasons, /results must be an array/, `${file}: not generic invalid array`)
+      assert.ok(failedReport.completeness[bucket].length >= 1, `${file}: ${bucket}`)
+      assert.equal(failedReport.recomputation.agree, true, file)
+    }
 
     const partialSchedule = makeSchedule()
     writeFileSync(join(tmp, "partial-schedule.json"), JSON.stringify(partialSchedule))

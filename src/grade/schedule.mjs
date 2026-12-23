@@ -410,6 +410,26 @@ export function strictBetaPass(raw, caseObject) {
   return true
 }
 
+function observedSkillAliases(raw) {
+  const keys = ["observed_skills", "skills_loaded"].filter((key) => raw[key] !== undefined)
+  if (!keys.length) return { skills: null, issues: [{ bucket: "ungraded", detail: "observed skills are missing" }] }
+  const issues = []
+  for (const key of keys) {
+    const value = raw[key]
+    if (!Array.isArray(value)) issues.push({ bucket: "invalid", detail: `observed skills in ${key} must be an array` })
+    else if (value.some((skill) => !nonEmpty(skill))) issues.push({ bucket: "invalid", detail: `observed skills contain a non-string or empty value in ${key}` })
+  }
+  if (issues.length) return { skills: null, issues }
+  if (keys.length === 2) {
+    const observed = [...raw.observed_skills].sort()
+    const legacy = [...raw.skills_loaded].sort()
+    if (observed.length !== legacy.length || observed.some((skill, index) => skill !== legacy[index])) {
+      return { skills: null, issues: [{ bucket: "invalid", detail: "observed_skills and skills_loaded conflict: observed skills must agree when both are present" }] }
+    }
+  }
+  return { skills: raw[keys[0]], issues: [] }
+}
+
 function resultProblemChecks(raw, caseObject, owners) {
   const issues = []
   const add = (bucket, detail) => issues.push({ bucket, detail })
@@ -522,12 +542,11 @@ function resultProblemChecks(raw, caseObject, owners) {
     if (declared.length !== derived.length || declared.some((id, index) => id !== derived[index])) add("invalid", "forbidden_violations must exactly list the failed forbidden clauses")
   }
 
-  const observed = raw.observed_skills !== undefined ? raw.observed_skills : raw.skills_loaded
-  if (observed === undefined) add("ungraded", "observed skills are missing")
-  else if (!Array.isArray(observed)) add("invalid", "observed skills must be an array")
-  else if (observed.some((skill) => !nonEmpty(skill))) add("invalid", "observed skills contain a non-string or empty value")
-  else {
-    for (const skill of sortedUnique(observed)) {
+  const observedResult = observedSkillAliases(raw)
+  if (observedResult.issues.length) {
+    for (const issue of observedResult.issues) add(issue.bucket, issue.detail)
+  } else {
+    for (const skill of sortedUnique(observedResult.skills)) {
       if (!owners.has(skill)) add("unverifiable", `observed skill ${skill} has unknown ownership`)
     }
   }
@@ -934,7 +953,8 @@ export function gradeSchedule(schedule, results) {
       }
       continue
     }
-    const observed = candidate.raw.observed_skills !== undefined ? candidate.raw.observed_skills : candidate.raw.skills_loaded
+    const observed = observedSkillAliases(candidate.raw).skills
+    if (!observed) continue
     const normalized = {
       case: candidate.caseObject,
       trial: candidate.trial,

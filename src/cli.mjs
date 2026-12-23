@@ -204,6 +204,9 @@ function gradeAll(iteration, cases, traceDir = tracesDir(iteration, "x"), rawDir
       continue
     }
     for (const { file, trial } of found) {
+      if (trial !== null && (!Number.isSafeInteger(trial) || trial < 1 || file !== `${trialName(caseObject.id, trial)}.trace.jsonl`)) {
+        throw new Error(`invalid trial suffix for ${caseObject.id}: expected a positive decimal index without leading zeroes`)
+      }
       const lines = read(join(traceDir, file)).split("\n").filter(Boolean)
       const rawBase = join(rawDir, iteration, plugin, trialName(caseObject.id, trial))
       let text = null
@@ -352,7 +355,7 @@ function batchSummary(iteration, results, caseSet, plugin = caseSet[0]?.plugin ?
       items_na: graded.reduce((n, r) => n + (r.coverage?.na ?? 0), 0),
       items_advisory: graded.reduce((n, r) => n + (r.coverage?.advisory ?? 0), 0),
     },
-    cases: [...byCase(graded).values()].map(caseEntry),
+    cases: [...byCase(trialResults).values()].map(caseEntry),
     tokens: graded.reduce(
       (n, r) => ({ total: n.total + (r.budget?.tokens ?? 0), calls: n.calls + (r.budget?.outer_calls ?? 0) + (r.budget?.inner_calls ?? 0) }),
       { total: 0, calls: 0 },

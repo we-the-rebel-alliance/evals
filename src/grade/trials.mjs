@@ -20,10 +20,10 @@ export const trialName = (caseId, trial) => (trial ? `${caseId}.t${trial}` : cas
 const STRICT_STATES = new Set(["pass", "na", "advisory"])
 
 /**
- * Strict pass: an explicit PASS result, with a non-empty item list, every applicable blocker and major item
- * passing (or explicitly not applicable or advisory), and no failed forbidden item at any severity. Verdict
- * `PASS` alone is weaker: a major finding still has verdict PASS. An empty list, BLOCKED, NOT_RUN or a missing
- * item never passes strictly.
+ * Strict pass: an explicit PASS result, with a non-empty well-formed item list, every applicable blocker and major
+ * item passing (or explicitly not applicable or advisory), and no failed forbidden item at any severity. Verdict
+ * `PASS` alone is weaker: a major finding still has verdict PASS. An empty list, malformed items, BLOCKED, NOT_RUN
+ * or a missing item never passes strictly.
  *
  * This is the legacy batch and `gradeCase` bar: a genuine optional clause whose `n/a_when` condition holds is
  * `na`, and a judge item is `advisory`. The strict beta schedule path in `schedule.mjs` adds its own predicate
@@ -33,9 +33,9 @@ export const strictPass = (result) => {
   if (!result || result.verdict !== "PASS") return false
   const items = result.items
   if (!Array.isArray(items) || items.length === 0) return false
+  if (itemProblems(items).length > 0) return false
   if (Array.isArray(result.forbidden_violations) && result.forbidden_violations.length > 0) return false
   for (const item of items) {
-    if (!item || typeof item !== "object") return false
     if (item.forbidden === true && item.state === "fail") return false
     if (!["blocker", "major"].includes(item.severity)) continue
     if (!STRICT_STATES.has(item.state)) return false
@@ -95,16 +95,43 @@ export function caseEntry(runs) {
 }
 
 const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value)
+const ITEM_STATES = new Set(["pass", "fail", "blocked", "na", "advisory"])
+const ITEM_SEVERITIES = new Set(["blocker", "major", "minor"])
+const isValidTrial = (trial) => typeof trial === "number" && Number.isSafeInteger(trial) && trial > 0
+const isLegacyTrial = (run) => run.trial === undefined || run.trial === null
+
+/** Why one graded trial's item list is not well-formed legacy evidence, if it is not. */
+function itemProblems(items) {
+  if (!Array.isArray(items) || items.length === 0) return ["ungraded"]
+  const seen = new Set()
+  let malformed = false
+  for (const item of items) {
+    if (!isObject(item)) {
+      malformed = true
+      continue
+    }
+    if (typeof item.id !== "string" || item.id.trim().length === 0) malformed = true
+    else if (seen.has(item.id)) malformed = true
+    else seen.add(item.id)
+    if (typeof item.state !== "string" || !ITEM_STATES.has(item.state)) malformed = true
+    if (typeof item.severity !== "string" || !ITEM_SEVERITIES.has(item.severity)) malformed = true
+    if (item.forbidden !== undefined && typeof item.forbidden !== "boolean") malformed = true
+  }
+  return malformed ? ["malformed_items"] : []
+}
 
 /** Why one graded trial is not complete evidence, if it is not. */
 function trialProblems(run) {
   const problems = []
   if (!isObject(run)) return ["not an object"]
+  if (run.case === undefined || run.case === null || (typeof run.case === "string" && run.case.trim().length === 0)) problems.push("missing_case")
+  else if (typeof run.case !== "string") problems.push("invalid_case")
+  if (!isLegacyTrial(run) && !isValidTrial(run.trial)) problems.push("invalid_trial")
   const verdict = run.verdict
   if (verdict === "NOT_RUN") problems.push("not_run")
   else if (verdict === "BLOCKED") problems.push("blocked")
   else if (verdict !== "PASS" && verdict !== "FAIL") problems.push(verdict === undefined ? "missing_verdict" : "invalid_verdict")
-  if ((verdict === "PASS" || verdict === "FAIL") && (!Array.isArray(run.items) || run.items.length === 0)) problems.push("ungraded")
+  if (verdict === "PASS" || verdict === "FAIL") problems.push(...itemProblems(run.items))
   return problems
 }
 
@@ -118,8 +145,9 @@ function trialProblems(run) {
  */
 export function trialStats(results) {
   const list = Array.isArray(results) ? results : []
-  const groups = [...byCase(list).values()]
-  const counts = groups.map((runs) => runs.length)
+  const grouped = [...byCase(list).entries()]
+  const groups = grouped.map(([, caseRuns]) => caseRuns)
+  const counts = groups.map((caseRuns) => caseRuns.length)
   const runs = groups.flat()
   const share = (n, d) => (d ? n / d : null)
   const incomplete = []
@@ -131,21 +159,28 @@ export function trialStats(results) {
     incomplete.push({ index, case: isObject(run) ? (run.case ?? null) : null, trial: isObject(run) ? (run.trial ?? null) : null, reason: problems[0], reasons: problems })
   })
 
-  for (const [caseId, caseRuns] of byCase(list)) {
+  for (const [caseId, caseRuns] of grouped) {
+    const objects = caseRuns.filter(isObject)
+    const legacy = objects.filter(isLegacyTrial)
+    const numbered = objects.filter((run) => isValidTrial(run.trial)).map((run) => run.trial)
+    if (legacy.length > 0 && numbered.length > 0) {
+      incomplete.push({ index: null, case: caseId, trial: null, reason: "mixed_trials", reasons: ["mixed_trials"] })
+    }
+    if (legacy.length > 1) {
+      incomplete.push({ index: null, case: caseId, trial: null, reason: "duplicate", reasons: ["duplicate"] })
+    }
     const seenTrials = new Map()
-    const numeric = caseRuns.map((run) => (isObject(run) && Number.isInteger(run.trial) && run.trial > 0 ? run.trial : null))
-    const allNumbered = numeric.length > 0 && numeric.every((trial) => trial !== null)
-    if (allNumbered) {
-      for (const trial of numeric) {
-        if (seenTrials.has(trial)) {
-          incomplete.push({ index: null, case: caseId, trial, reason: "duplicate", reasons: ["duplicate"] })
-        } else seenTrials.set(trial, true)
-      }
-      for (let trial = 1; trial <= Math.max(...numeric); trial++) {
+    for (const trial of numbered) {
+      if (seenTrials.has(trial)) {
+        incomplete.push({ index: null, case: caseId, trial, reason: "duplicate", reasons: ["duplicate"] })
+      } else seenTrials.set(trial, true)
+    }
+    if (numbered.length > 0) {
+      // Bound the missing-trial scan by the evidence count, never by an untrusted supplied index.
+      const bound = numbered.length
+      for (let trial = 1; trial <= bound; trial++) {
         if (!seenTrials.has(trial)) incomplete.push({ index: null, case: caseId, trial, reason: "missing_trial", reasons: ["missing_trial"] })
       }
-    } else if (new Set(caseRuns.map((run) => (isObject(run) && run.trial !== undefined && run.trial !== null ? run.trial : "legacy"))).size !== caseRuns.length) {
-      incomplete.push({ index: null, case: caseId, trial: null, reason: "duplicate", reasons: ["duplicate"] })
     }
     if (maxTrials > 0 && caseRuns.length < maxTrials) {
       incomplete.push({ index: null, case: caseId, trial: null, reason: "missing_trial", reasons: ["missing_trial"] })

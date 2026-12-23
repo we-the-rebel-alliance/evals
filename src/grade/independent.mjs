@@ -343,6 +343,28 @@ function strictlyPassed(result, caseObject) {
   return true
 }
 
+function observedSkillAliases(raw) {
+  const keys = []
+  if (raw.observed_skills !== undefined) keys.push("observed_skills")
+  if (raw.skills_loaded !== undefined) keys.push("skills_loaded")
+  if (!keys.length) return { skills: null, ungraded: 1, invalid: 0 }
+  let invalid = 0
+  for (const key of keys) {
+    const value = raw[key]
+    if (!Array.isArray(value)) invalid += 1
+    else if (value.some((skill) => !text(skill))) invalid += 1
+  }
+  if (invalid) return { skills: null, ungraded: 0, invalid }
+  if (keys.length === 2) {
+    const observed = [...raw.observed_skills].sort()
+    const legacy = [...raw.skills_loaded].sort()
+    if (observed.length !== legacy.length || observed.some((skill, index) => skill !== legacy[index])) {
+      return { skills: null, ungraded: 0, invalid: 1 }
+    }
+  }
+  return { skills: raw[keys[0]], ungraded: 0, invalid: 0 }
+}
+
 function checkGraded(raw, caseObject, owners) {
   const counts = { ungraded: 0, blocked: 0, manifest_mismatch: 0, invalid: 0, unverifiable: 0, waived: 0 }
   const bump = (bucket, n = 1) => {
@@ -445,12 +467,11 @@ function checkGraded(raw, caseObject, owners) {
     if (declared.length !== derived.length || declared.some((id, index) => id !== derived[index])) bump("invalid")
   }
 
-  const observed = raw.observed_skills !== undefined ? raw.observed_skills : raw.skills_loaded
-  if (observed === undefined) bump("ungraded")
-  else if (!Array.isArray(observed)) bump("invalid")
-  else if (observed.some((skill) => !text(skill))) bump("invalid")
-  else {
-    const unknown = uniqueSorted(observed).filter((skill) => !owners.has(skill))
+  const observedResult = observedSkillAliases(raw)
+  if (observedResult.ungraded) bump("ungraded", observedResult.ungraded)
+  if (observedResult.invalid) bump("invalid", observedResult.invalid)
+  if (observedResult.skills) {
+    const unknown = uniqueSorted(observedResult.skills).filter((skill) => !owners.has(skill))
     for (let i = 0; i < unknown.length; i++) bump("unverifiable")
   }
   return counts
@@ -683,7 +704,8 @@ export function independentSummary(schedule, results) {
   for (const slot of releaseSlots) {
     const caseObject = caseLookup.get(slot.caseId)
     const raw = accepted.get(slot.key)
-    const seen = new Set(raw ? (raw.observed_skills !== undefined ? raw.observed_skills : raw.skills_loaded) : [])
+    const observedSkills = raw ? observedSkillAliases(raw).skills : null
+    const seen = new Set(Array.isArray(observedSkills) ? observedSkills : [])
     const allowed = new Set([...listOf(caseObject.required_skills), ...listOf(caseObject.optional_skills)])
     const kind = kindOf(caseObject)
     const strict = raw ? strictlyPassed(raw, caseObject) : false
@@ -901,7 +923,7 @@ export function independentSummary(schedule, results) {
       verdict: raw.verdict,
       strict,
       failed: listOf(raw.items).filter((item) => isMap(item) && item.state === "fail").map((item) => item.id).sort(),
-      observed_skills: uniqueSorted(Array.isArray(raw.observed_skills) ? raw.observed_skills : Array.isArray(raw.skills_loaded) ? raw.skills_loaded : []),
+      observed_skills: uniqueSorted(listOf(observedSkillAliases(raw).skills)),
     }
   })
 

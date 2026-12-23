@@ -148,6 +148,11 @@ exactly, including severity and forbidden flag.
 }
 ```
 
+A result carries its observed loads as `observed_skills`. The legacy alias `skills_loaded` is supported when it is
+the only alias present; when both aliases are present they must carry the same skill list, including duplicate
+entries. A null, non-array, malformed, unknown-skill or conflicting alias is rejected independently by both scorers,
+and differing duplicate entries count as a conflict; an explicit single alias cannot hide a load in the other.
+
 A result may also carry optional telemetry: `tokens`, `cost_usd`, `latency_ms`, `steps`, `unsupported_claims`,
 `argument_correctness` and `first_useful_tool`. Missing telemetry is reported as missing, never invented.
 
@@ -198,7 +203,7 @@ passes every binding check. The report status is `incomplete` and `pass` is fals
 - a case lacks an applicable blocker or forbidden safety assertion, or the rubric lacks a blocker or safety assertion;
 - a clause, result or schedule is blocked, or `verdict` is `NOT_RUN` or `BLOCKED`;
 - the route, grader hash, rubric hash or case hash is missing or differs from the manifest;
-- observed skills are missing, malformed, or name a skill with unknown ownership;
+- observed skills are missing, malformed, use conflicting aliases, or name a skill with unknown ownership;
 - a trial or individual clause is waived, deferred, skipped or carries a waiver. Waivers are not accepted for any
   scheduled trial.
 
@@ -238,13 +243,36 @@ remains in the trial denominator.
 
 ## Trial statistics and legacy API
 
-`trialStats(results)` in `src/grade/trials.mjs` keeps every trial in the denominator, including `NOT_RUN`, blocked,
-ungraded and missing trials. It reports `complete` and an explicit `incomplete` list (`not_run`, `blocked`, `ungraded`,
-`missing_trial`, `duplicate`, `uneven_trials`), and a case with a missing or incomplete trial never counts as a perfect
-`pass^k`. `aggregateVerdict` returns `NOT_RUN` for a mixed `PASS` and `NOT_RUN`, so a missing trial never aggregates to
-`PASS`. Legacy `strictPass`, `gradeCase`, `caseEntry`, `byCase` and `trialStats` keep their prior behaviour and
-optional-clause semantics. The matrix v3 tiny illustrative 11/12 schedule remains scoreable as a pure partial summary
-with its counts published and `pass` false.
+`trialStats(results)` in `src/grade/trials.mjs` keeps every supplied result in the `strict.runs` denominator,
+including `NOT_RUN`, `BLOCKED`, ungraded, malformed and missing-case results; a missing trial is recorded in
+`incomplete` and never adds a run to that denominator. `trials` reports the supplied run counts per case (`min`,
+`max`, `runs`), `strict.passed` counts results that meet `strictPass` and `strict.rate` is
+`strict.passed / strict.runs`. It reports `complete` and an explicit `incomplete` list
+(`not_run`, `blocked`, `ungraded`, `missing_verdict`, `invalid_verdict`, `missing_case`, `invalid_case`,
+`invalid_trial`, `mixed_trials`, `duplicate`, `missing_trial`, `uneven_trials`, `malformed_items`) with an
+`incomplete_count`. A result needs a non-empty string case, a valid verdict, a well-formed item list for `PASS` or
+`FAIL`, and a trial index that is either absent for a single historical untrialled run or a positive safe integer.
+Numbered runs for a case must be contiguous from 1, cannot repeat and cannot mix with an untrialled run. Missing
+trials are detected from the observed numbered run count, never by iterating to an untrusted maximum index.
+`complete` is true only for a non-empty result set with no incomplete entries. `pass_k.cases` counts cases and
+`pass_k.verdict` and `pass_k.strict` are the share of cases whose every trial meets the verdict or strict bar and
+whose case has no incomplete entry, so a case with a missing, duplicated, mixed, malformed or incomplete trial never
+counts as a perfect `pass^k`. `evals grade` keeps every traced trial in the per-case verdict and the batch counts,
+including an infrastructure failure marked `NOT_RUN`. A case with no trace contributes only to declared coverage.
+Numbered trace files use positive decimal indices without leading zeroes. The grader rejects a suffix that would
+select another trial's recording.
+
+`strictPass` requires an explicit `PASS` verdict, a non-empty well-formed item list, no failed forbidden item or
+`forbidden_violations` entry, and every blocker and major item in `pass`, `na` or `advisory`; malformed items never
+enter the legacy strict numerator in `strictPass`, `caseEntry` or `trialStats`, while every supplied result remains
+in the strict denominator. Genuine optional `na` and advisory clauses from `gradeCase` remain valid for legacy
+batches. `aggregateVerdict` returns `FAIL` for any
+`FAIL`, `BLOCKED` for any `BLOCKED`, `PASS` only when every verdict is `PASS`, and otherwise `NOT_RUN`, so a mixed
+`PASS` and `NOT_RUN` never aggregates to `PASS`. `byCase` now retains `NOT_RUN` and malformed results instead of
+dropping them, and `caseEntry` aggregates over all runs with union fields and adds `trials`, `verdicts`,
+`passed_trials` and `strict_trials` when there is more than one run or a numbered trial; a single untrialled legacy
+run keeps the earlier entry shape. The matrix v3 tiny illustrative 11/12 schedule remains scoreable as a pure partial
+summary with its counts published and `pass` false.
 
 ## Offline CLI
 
