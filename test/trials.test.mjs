@@ -136,6 +136,24 @@ function failRun(caseId, trial) {
   return run("FAIL", [{ id: "A", severity: "blocker", state: "fail" }], { case: caseId, trial })
 }
 
+test("a case entry can pass only with complete evidence for that case", () => {
+  const pass = run("PASS", [{ id: "A", severity: "blocker", state: "pass" }])
+  const first = { ...pass, trial: 1 }
+  const second = { ...pass, trial: 2 }
+  for (const runs of [
+    [second], [first, first], [pass, pass], [pass, second], [first, { ...pass, trial: 3 }],
+    [{ ...first, trial: 0 }], [{ ...first, items: [] }], [{ ...first, items: [{}] }], [{ ...first, case: "" }],
+  ]) {
+    assert.equal(trialStats(runs).complete, false)
+    assert.equal(caseEntry(runs).verdict, "NOT_RUN", JSON.stringify(runs))
+  }
+  assert.equal(caseEntry([first, { ...second, case: "d", trial: 1 }]).verdict, "NOT_RUN")
+  assert.equal(caseEntry([first, failRun("c", 3)]).verdict, "FAIL")
+  assert.equal(caseEntry([{ ...second, verdict: "BLOCKED" }]).verdict, "BLOCKED")
+  assert.equal(caseEntry([pass]).verdict, "PASS")
+  assert.equal(caseEntry([second, first]).verdict, "PASS")
+})
+
 test("trialStats rejects mixed, invalid, duplicate, missing and malformed trial evidence but keeps genuine legacy trials", () => {
   const pass = run("PASS", [{ id: "A", severity: "blocker", state: "pass" }])
   const numbered = (trial, caseId = "c") => ({ ...pass, case: caseId, trial })
@@ -279,6 +297,40 @@ test("three trials in one iteration: three recordings, three traces, three verdi
   assert.equal(batch.cases[0].verdict, "FAIL", "one failing trial fails the case")
   assert.deepEqual(batch.cases[0].verdicts, ["PASS", "FAIL", "PASS"])
   rmSync(root, { recursive: true, force: true })
+})
+
+test("the CLI withholds per-case passes for gaps and shorter runs, keeping failures and complete peers", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "evals-uneven-"))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const store = join(root, "store")
+  const cases = join(root, "cases")
+  const raw = join(store, "raw", "it", "demo")
+  mkdirSync(cases)
+  mkdirSync(raw, { recursive: true })
+  for (const [id, trials] of Object.entries({ complete: [1, 2], short: [1], gap: [1, 3], failed: [2] })) {
+    const body = CASE.replace("# c\n", `# ${id}\n`)
+    writeFileSync(join(cases, `${id}.md`), body)
+    writeFileSync(join(cases, `${id}.json`), JSON.stringify(compileCase(`cases/demo/${id}.md`, body)))
+    for (const trial of trials) {
+      const base = join(raw, `${id}.t${trial}`)
+      const text = id === "failed" ? "seven" : "eight"
+      writeFileSync(`${base}.jsonl`, `${JSON.stringify({ type: "text", timestamp: 1000 + trial, part: { text } })}\n`)
+      writeFileSync(`${base}.summary.json`, JSON.stringify({ trial, model: "mock/m1", runner: "evals run", exit: 0 }))
+    }
+  }
+  const env = { PATH: process.env.PATH, EVALS_STORE: store, EVALS_MODELS_CATALOG: join(root, "absent.json") }
+  for (const args of [["trace"], ["grade", "--cases", cases]]) {
+    const result = spawnSync(process.execPath, [BIN, ...args, "--iteration", "it", "--plugin", "demo"], { encoding: "utf8", env })
+    assert.equal(result.status, 0, result.stderr)
+  }
+  const summary = JSON.parse(readFileSync(join(store, "results", "it", "batch.json"), "utf8"))
+  assert.equal(summary.complete, false)
+  assert.deepEqual(summary.trials, { min: 1, max: 2, runs: 6 })
+  assert.equal(summary.pass_k.verdict, 1 / 4)
+  assert.deepEqual(Object.fromEntries(summary.cases.map((entry) => [entry.case, entry.verdict])), {
+    complete: "PASS", short: "NOT_RUN", gap: "NOT_RUN", failed: "FAIL",
+  })
+  assert.deepEqual(summary.cases.find((entry) => entry.case === "gap").verdicts, ["PASS", "PASS"])
 })
 
 test("a traced infrastructure failure stays in the CLI case summary and in the trial counts", (t) => {

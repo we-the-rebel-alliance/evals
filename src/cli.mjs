@@ -307,6 +307,7 @@ function batchSummary(iteration, results, caseSet, plugin = caseSet[0]?.plugin ?
   const graded = results.filter((r) => r.verdict !== "NOT_RUN")
   // A declared case with no trace in this iteration is reported under coverage, not as one of this batch's trials.
   const trialResults = results.filter((r) => !(r.verdict === "NOT_RUN" && !r.trial && r.note === "no trace for this case in the iteration"))
+  const stats = trialStats(trialResults)
   const pairs = graded.flatMap((r) => r.pairs ?? [])
   const provenance = iterationProvenance(iteration, plugin)
   return {
@@ -335,7 +336,7 @@ function batchSummary(iteration, results, caseSet, plugin = caseSet[0]?.plugin ?
       quality: provenance.head?.provenance?.quality ?? "unrecorded",
     },
     // Trials per case, strict pass (every blocker and major item) and pass^k: what one PASS cannot say.
-    ...trialStats(trialResults),
+    ...stats,
     case_set: {
       plugin: caseSet[0]?.plugin ?? "x",
       cases: caseSet.length,
@@ -355,7 +356,7 @@ function batchSummary(iteration, results, caseSet, plugin = caseSet[0]?.plugin ?
       items_na: graded.reduce((n, r) => n + (r.coverage?.na ?? 0), 0),
       items_advisory: graded.reduce((n, r) => n + (r.coverage?.advisory ?? 0), 0),
     },
-    cases: [...byCase(trialResults).values()].map(caseEntry),
+    cases: [...byCase(trialResults).values()].map((runs) => caseEntry(runs, { expectedTrials: stats.trials.max })),
     tokens: graded.reduce(
       (n, r) => ({ total: n.total + (r.budget?.tokens ?? 0), calls: n.calls + (r.budget?.outer_calls ?? 0) + (r.budget?.inner_calls ?? 0) }),
       { total: 0, calls: 0 },

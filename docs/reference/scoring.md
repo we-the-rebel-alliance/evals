@@ -259,6 +259,10 @@ trials are detected from the observed numbered run count, never by iterating to 
 whose case has no incomplete entry, so a case with a missing, duplicated, mixed, malformed or incomplete trial never
 counts as a perfect `pass^k`. `evals grade` keeps every traced trial in the per-case verdict and the batch counts,
 including an infrastructure failure marked `NOT_RUN`. A case with no trace contributes only to declared coverage.
+The per-case verdict preserves `FAIL` and `BLOCKED`. An otherwise passing case gets `NOT_RUN` if its evidence is
+incomplete or it has fewer trials than the largest case in that batch. The individual verdicts and counts stay
+intact. This comparison can only detect gaps in observed evidence. Use the frozen schedule to check the full set
+of expected trials.
 Numbered trace files use positive decimal indices without leading zeroes. The grader rejects a suffix that would
 select another trial's recording.
 

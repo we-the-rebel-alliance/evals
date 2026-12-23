@@ -69,13 +69,17 @@ export function byCase(results) {
   return groups
 }
 
-/** The batch's entry for one case, from all of its trials. A single trial gives the entry it always gave. */
-export function caseEntry(runs) {
+/** Preserve every supplied verdict. A batch can require more trials than this case supplied. */
+export function caseEntry(runs, { expectedTrials = runs.length } = {}) {
   const first = runs[0]
   const field = (name) => union(runs.map((run) => run?.[name] ?? []))
+  const verdict = aggregateVerdict(runs.map((run) => run?.verdict))
+  const incompletePass = verdict === "PASS" && (
+    runs.length !== expectedTrials || runs.some((run) => run.case !== first.case) || !trialStats(runs).complete
+  )
   const entry = {
     case: first?.case ?? null,
-    verdict: aggregateVerdict(runs.map((run) => run?.verdict)),
+    verdict: incompletePass ? "NOT_RUN" : verdict,
     failed: field("failed"),
     failed_blockers: field("failed_blockers"),
     failed_majors: field("failed_majors"),

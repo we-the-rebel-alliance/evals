@@ -47,7 +47,7 @@ not affiliated with OpenCode or Anomaly.
   outside the repository.
 - Turn a recording into a trace that keeps the structure of what happened and nothing private.
 - Grade every item in code from the trace, the answer and the files the run wrote; a clause that cannot be settled
-  is `BLOCKED`, never a pass.
+  is `BLOCKED`, never a pass. A case needs a complete set of trials to pass the batch grade.
 - Compare two batches only when they differ in the one axis under test, with the cost, provenance and caps in the
   ledger.
 - Keep a pack for each plugin and check it against the plugin's own release.
